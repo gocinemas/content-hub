@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
 import {
   ArrowRight,
@@ -10,14 +10,26 @@ import {
   MessageSquare,
   PlayCircle,
   Search,
+  Moon,
+  Sun,
+  Laptop,
 } from "lucide-react";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Textarea } from "@/components/ui/textarea";
 import { Separator } from "@/components/ui/separator";
+import {
+  CommandDialog,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+  CommandSeparator,
+} from "@/components/ui/command";
 
 const brand = {
   name: "Your Name",
@@ -161,6 +173,133 @@ const services = [
   },
 ];
 
+function ThemeToggle() {
+  const [theme, setTheme] = useState<"light" | "dark" | "system">(() => {
+    return (localStorage.getItem("theme") as "light" | "dark" | "system") || "system";
+  });
+
+  useEffect(() => {
+    const root = window.document.documentElement;
+    root.classList.remove("light", "dark");
+
+    if (theme === "system") {
+      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      root.classList.add(systemTheme);
+    } else {
+      root.classList.add(theme);
+    }
+
+    localStorage.setItem("theme", theme);
+  }, [theme]);
+
+  return (
+    <div className="flex items-center gap-1 rounded-full border bg-muted/50 p-1" data-testid="theme-toggle">
+      <Button
+        variant={theme === "light" ? "secondary" : "ghost"}
+        size="icon"
+        className="h-7 w-7 rounded-full"
+        onClick={() => setTheme("light")}
+        data-testid="button-theme-light"
+      >
+        <Sun className="h-3.5 w-3.5" />
+      </Button>
+      <Button
+        variant={theme === "system" ? "secondary" : "ghost"}
+        size="icon"
+        className="h-7 w-7 rounded-full"
+        onClick={() => setTheme("system")}
+        data-testid="button-theme-system"
+      >
+        <Laptop className="h-3.5 w-3.5" />
+      </Button>
+      <Button
+        variant={theme === "dark" ? "secondary" : "ghost"}
+        size="icon"
+        className="h-7 w-7 rounded-full"
+        onClick={() => setTheme("dark")}
+        data-testid="button-theme-dark"
+      >
+        <Moon className="h-3.5 w-3.5" />
+      </Button>
+    </div>
+  );
+}
+
+function CommandMenu() {
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const down = (e: KeyboardEvent) => {
+      if (e.key === "k" && (e.metaKey || e.ctrlKey)) {
+        e.preventDefault();
+        setOpen((open) => !open);
+      }
+    };
+    document.addEventListener("keydown", down);
+    return () => document.removeEventListener("keydown", down);
+  }, []);
+
+  const runCommand = (command: () => void) => {
+    setOpen(false);
+    command();
+  };
+
+  const scrollTo = (id: string) => {
+    const el = document.getElementById(id);
+    el?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
+
+  return (
+    <>
+      <Button
+        variant="outline"
+        className="relative h-9 w-full justify-start rounded-[0.5rem] bg-background text-sm font-normal text-muted-foreground shadow-none sm:pr-12 md:w-40 lg:w-64"
+        onClick={() => setOpen(true)}
+        data-testid="button-command-k"
+      >
+        <Search className="mr-2 h-4 w-4" />
+        <span className="hidden lg:inline-flex">Search...</span>
+        <span className="inline-flex lg:hidden">Search...</span>
+        <kbd className="pointer-events-none absolute right-[0.3rem] top-[0.3rem] hidden h-6 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:flex">
+          <span className="text-xs">⌘</span>K
+        </kbd>
+      </Button>
+      <CommandDialog open={open} onOpenChange={setOpen}>
+        <CommandInput placeholder="Type a command or search..." />
+        <CommandList>
+          <CommandEmpty>No results found.</CommandEmpty>
+          <CommandGroup heading="Sections">
+            <CommandItem onSelect={() => runCommand(() => scrollTo("newsletter"))}>
+              <BookOpen className="mr-2 h-4 w-4" />
+              <span>Newsletter</span>
+            </CommandItem>
+            <CommandItem onSelect={() => runCommand(() => scrollTo("agency"))}>
+              <Briefcase className="mr-2 h-4 w-4" />
+              <span>AI Agency</span>
+            </CommandItem>
+            <CommandItem onSelect={() => runCommand(() => scrollTo("artifacts"))}>
+              <FileText className="mr-2 h-4 w-4" />
+              <span>Artifacts</span>
+            </CommandItem>
+          </CommandGroup>
+          <CommandSeparator />
+          <CommandGroup heading="Artifacts">
+            {artifacts.map((a) => (
+              <CommandItem key={a.id} onSelect={() => runCommand(() => console.log(a.title))}>
+                <FileText className="mr-2 h-4 w-4" />
+                <span>{a.title}</span>
+                <Badge variant="outline" className="ml-auto text-[10px]">
+                  {a.kind}
+                </Badge>
+              </CommandItem>
+            ))}
+          </CommandGroup>
+        </CommandList>
+      </CommandDialog>
+    </>
+  );
+}
+
 function Pill({ children }: { children: React.ReactNode }) {
   return (
     <span
@@ -197,38 +336,31 @@ function TopNav() {
           </span>
         </Link>
 
-        <nav className="hidden items-center gap-4 md:flex" data-testid="nav-primary">
-          {items.map((it) => {
-            const active = location === it.href;
-            return (
-              <Link
-                key={it.href}
-                href={it.href}
-                data-testid={`link-nav-${it.label.toLowerCase()}`}
-                className={
-                  "underline-fx text-sm text-muted-foreground hover:text-foreground" +
-                  (active ? " text-foreground" : "")
-                }
-              >
-                {it.label}
-              </Link>
-            );
-          })}
-        </nav>
+        <div className="flex items-center gap-4">
+          <nav className="hidden items-center gap-4 md:flex" data-testid="nav-primary">
+            {items.map((it) => {
+              const active = location === it.href;
+              return (
+                <Link
+                  key={it.href}
+                  href={it.href}
+                  data-testid={`link-nav-${it.label.toLowerCase()}`}
+                  className={
+                    "underline-fx text-sm text-muted-foreground hover:text-foreground" +
+                    (active ? " text-foreground" : "")
+                  }
+                >
+                  {it.label}
+                </Link>
+              );
+            })}
+          </nav>
+          <div className="hidden h-4 w-[1px] bg-border md:block" />
+          <CommandMenu />
+          <ThemeToggle />
+        </div>
 
         <div className="flex items-center gap-2" data-testid="actions-top">
-          <Button
-            variant="outline"
-            size="sm"
-            className="hidden sm:inline-flex"
-            data-testid="button-subscribe"
-            onClick={() => {
-              const el = document.getElementById("subscribe");
-              el?.scrollIntoView({ behavior: "smooth", block: "start" });
-            }}
-          >
-            Subscribe
-          </Button>
           <Button
             size="sm"
             data-testid="button-contact"
@@ -549,7 +681,7 @@ function CaseStudiesSection() {
   }, [sector]);
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-14" data-testid="section-case-studies">
+    <section id="case-studies" className="mx-auto max-w-6xl px-4 pt-14" data-testid="section-case-studies">
       <SectionHeading
         eyebrow="Case studies"
         title="By sector"
@@ -629,7 +761,7 @@ function ArtifactsSection() {
   }, [q]);
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-14" data-testid="section-artifacts">
+    <section id="artifacts" className="mx-auto max-w-6xl px-4 pt-14" data-testid="section-artifacts">
       <SectionHeading
         eyebrow="Artifacts"
         title="Links to everything"
@@ -695,7 +827,7 @@ function ArtifactsSection() {
 
 function VideosSection() {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-14" data-testid="section-videos">
+    <section id="videos" className="mx-auto max-w-6xl px-4 pt-14" data-testid="section-videos">
       <SectionHeading
         eyebrow="Videos"
         title="Interviews + self-produced"

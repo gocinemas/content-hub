@@ -1071,7 +1071,12 @@ function ContactSection() {
             <Button variant="outline" className="gap-2" data-testid="button-email">
               Email <ArrowRight className="h-4 w-4" />
             </Button>
-            <Button variant="outline" className="gap-2" data-testid="button-calendly">
+            <Button
+              variant="outline"
+              className="gap-2"
+              data-testid="button-calendly"
+              onClick={() => window.open('https://calendly.com/human-agency/30min', '_blank')}
+            >
               Book a call <ArrowRight className="h-4 w-4" />
             </Button>
           </div>

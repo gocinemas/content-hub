@@ -96,6 +96,51 @@ const artifacts: Artifact[] = [
     note: "Reusable prompts for research, drafting, and analysis.",
     tag: "ai",
   },
+  {
+    id: "l1",
+    title: "Vercel Deployment Guide",
+    kind: "doc",
+    href: "https://vercel.com/docs",
+    note: "Official documentation for deploying modern web apps.",
+    tag: "dev",
+  },
+  {
+    id: "l2",
+    title: "Tailwind CSS Ref",
+    kind: "doc",
+    href: "https://tailwindcss.com/docs",
+    note: "The complete guide to utility-first CSS.",
+    tag: "design",
+  },
+  {
+    id: "l3",
+    title: "Lucide Icon Library",
+    kind: "tool",
+    href: "https://lucide.dev/icons",
+    note: "Searchable vector icons for clean UI design.",
+    tag: "design",
+  },
+];
+
+const newsletterIssues = [
+  {
+    week: "Week 06, 2026",
+    title: "The Human Element in AI Ops",
+    blurb: "Why automation fails without clear human-in-the-loop checkpoints.",
+    tags: ["AI", "Strategy"],
+  },
+  {
+    week: "Week 05, 2026",
+    title: "Building a Searchable Artifact Hub",
+    blurb: "How to organize your digital brain for maximum retrieval speed.",
+    tags: ["Productivity", "Ops"],
+  },
+  {
+    week: "Week 04, 2026",
+    title: "Minimalism in Agency Design",
+    blurb: "Lessons from udara.io on creating premium, calm interfaces.",
+    tags: ["Design", "Agency"],
+  },
 ];
 
 const caseStudies: CaseStudy[] = [
@@ -527,30 +572,6 @@ function SectionHeading({
 }
 
 function NewsletterSection() {
-  const items = [
-    {
-      id: "n1",
-      title: "What I learned building reliable AI workflows",
-      date: "Jan 2026",
-      blurb: "A pragmatic approach: evaluate, constrain, and keep humans in the loop.",
-      tags: ["AI", "Ops"],
-    },
-    {
-      id: "n2",
-      title: "The agency playbook for small teams",
-      date: "Dec 2025",
-      blurb: "A minimal stack that still feels premium: clarity, cadence, and templates.",
-      tags: ["Agency"],
-    },
-    {
-      id: "n3",
-      title: "A better way to write case studies",
-      date: "Nov 2025",
-      blurb: "Make impact legible by sticking to a tight narrative spine.",
-      tags: ["Writing"],
-    },
-  ];
-
   return (
     <section
       id="newsletter"
@@ -558,52 +579,52 @@ function NewsletterSection() {
       data-testid="section-newsletter"
     >
       <SectionHeading
-        eyebrow="Newsletter"
-        title="Essays, notes, and field reports"
-        desc="A personal newsletter plus a home for longer pieces. Clean reading, zero clutter."
+        eyebrow="Weekly Newsletter"
+        title="Field reports by the week"
+        desc="A chronological log of research, builds, and mental models. Clean reading, zero clutter."
         icon={<BookOpen className="h-6 w-6 text-muted-foreground" />}
       />
 
       <div className="grid gap-3" data-testid="grid-newsletter">
-        {items.map((it) => (
+        {newsletterIssues.map((it, idx) => (
           <Card
-            key={it.id}
+            key={idx}
             className="hover:shadow-sm transition-shadow border bg-card/70"
-            data-testid={`card-newsletter-${it.id}`}
+            data-testid={`card-newsletter-${idx}`}
           >
             <div className="p-5">
               <div
                 className="flex flex-wrap items-center justify-between gap-3"
-                data-testid={`row-newsletter-top-${it.id}`}
+                data-testid={`row-newsletter-top-${idx}`}
               >
                 <div>
-                  <div className="text-xs text-muted-foreground" data-testid={`text-newsletter-date-${it.id}`}>
-                    {it.date}
+                  <div className="text-xs font-mono text-muted-foreground" data-testid={`text-newsletter-week-${idx}`}>
+                    {it.week}
                   </div>
-                  <div className="mt-1 font-medium" data-testid={`text-newsletter-title-${it.id}`}>
+                  <div className="mt-1 font-medium" data-testid={`text-newsletter-title-${idx}`}>
                     {it.title}
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2" data-testid={`row-newsletter-tags-${it.id}`}>
+                <div className="flex flex-wrap gap-2" data-testid={`row-newsletter-tags-${idx}`}>
                   {it.tags.map((t) => (
-                    <Badge key={t} variant="secondary" data-testid={`badge-newsletter-${it.id}-${t}`}>
+                    <Badge key={t} variant="secondary" data-testid={`badge-newsletter-${idx}-${t}`}>
                       {t}
                     </Badge>
                   ))}
                 </div>
               </div>
-              <p className="mt-3 text-sm text-muted-foreground" data-testid={`text-newsletter-blurb-${it.id}`}>
+              <p className="mt-3 text-sm text-muted-foreground" data-testid={`text-newsletter-blurb-${idx}`}>
                 {it.blurb}
               </p>
-              <div className="mt-4 flex items-center justify-between" data-testid={`row-newsletter-actions-${it.id}`}>
-                <Button variant="ghost" className="px-0 gap-2" data-testid={`button-read-${it.id}`}>
-                  Read <ArrowRight className="h-4 w-4" />
+              <div className="mt-4 flex items-center justify-between" data-testid={`row-newsletter-actions-${idx}`}>
+                <Button variant="ghost" className="px-0 gap-2" data-testid={`button-read-${idx}`}>
+                  Read issue <ArrowRight className="h-4 w-4" />
                 </Button>
                 <Button
                   variant="outline"
                   size="sm"
                   className="gap-2"
-                  data-testid={`button-chat-${it.id}`}
+                  data-testid={`button-chat-${idx}`}
                   onClick={() => {
                     const el = document.getElementById("article-chat");
                     el?.scrollIntoView({ behavior: "smooth", block: "start" });

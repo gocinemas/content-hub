@@ -32,7 +32,7 @@ import {
 } from "@/components/ui/command";
 
 const brand = {
-  name: "Your Name",
+  name: "Human Agency",
   tagline: "Newsletter + AI Agency",
   bio: "A minimal home for essays, case studies, services, and the artifacts behind the work.",
 };

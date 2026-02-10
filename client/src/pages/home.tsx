@@ -576,6 +576,21 @@ function SectionHeading({
   );
 }
 
+const advisorRoles = [
+  {
+    product: "Vercel",
+    role: "Product Advisor",
+    desc: "Advising on DX and frontend infrastructure scaling.",
+    link: "#",
+  },
+  {
+    product: "Linear",
+    role: "Strategic Advisor",
+    desc: "Helping refine product velocity and team workflows.",
+    link: "#",
+  },
+];
+
 function NewsletterSection() {
   return (
     <section
@@ -590,7 +605,19 @@ function NewsletterSection() {
         icon={<BookOpen className="h-8 w-8" />}
       />
 
-      <div className="space-y-px border-y" data-testid="grid-newsletter">
+      <div className="mb-12 flex items-center justify-between border-b pb-8">
+        <p className="text-sm text-muted-foreground">Join 2,000+ readers getting weekly insights.</p>
+        <div className="flex gap-2">
+          <input
+            type="email"
+            placeholder="email@example.com"
+            className="h-9 w-64 rounded-md border bg-transparent px-3 text-sm outline-none focus:ring-1 focus:ring-primary"
+          />
+          <Button size="sm">Subscribe</Button>
+        </div>
+      </div>
+
+      <div className="space-y-px border-b" data-testid="grid-newsletter">
         {newsletterIssues.map((it, idx) => (
           <div
             key={idx}
@@ -632,6 +659,35 @@ function NewsletterSection() {
                 </button>
               </div>
             </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function AdvisorSection() {
+  return (
+    <section id="advisor" className="mx-auto max-w-6xl px-4 pt-24 pb-24" data-testid="section-advisor">
+      <SectionHeading
+        eyebrow="Advisory"
+        title="Other products"
+        desc="Helping teams bridge the gap between product strategy and engineering."
+        icon={<Briefcase className="h-8 w-8" />}
+      />
+      <div className="grid gap-12 md:grid-cols-2">
+        {advisorRoles.map((role) => (
+          <div key={role.product} className="group border-l border-border/40 pl-6 transition-colors hover:border-primary">
+            <div className="flex items-center justify-between">
+              <h3 className="font-serif text-2xl">{role.product}</h3>
+              <ExternalLink className="h-4 w-4 text-muted-foreground/20 group-hover:text-primary" />
+            </div>
+            <div className="mt-2 font-mono text-[10px] uppercase tracking-widest text-primary">
+              {role.role}
+            </div>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+              {role.desc}
+            </p>
           </div>
         ))}
       </div>
@@ -1220,6 +1276,7 @@ export default function HomePage() {
       <main>
         <Hero />
         <NewsletterSection />
+        <AdvisorSection />
         <AgencySection />
         <CaseStudiesSection />
         <ArtifactsSection />

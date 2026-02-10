@@ -8,6 +8,7 @@ import HomePage from "@/pages/home";
 import NewsletterPage from "@/pages/newsletter";
 import AgencyPage from "@/pages/agency";
 import ArtifactsPage from "@/pages/artifacts";
+import IdeasPage from "@/pages/ideas";
 
 function Router() {
   return (
@@ -16,6 +17,7 @@ function Router() {
       <Route path="/newsletter" component={NewsletterPage} />
       <Route path="/agency" component={AgencyPage} />
       <Route path="/artifacts" component={ArtifactsPage} />
+      <Route path="/ideas" component={IdeasPage} />
       <Route component={NotFound} />
     </Switch>
   );

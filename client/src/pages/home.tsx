@@ -546,30 +546,30 @@ function SectionHeading({
 }) {
   return (
     <div
-      className="mb-5 flex items-end justify-between gap-6"
+      className="mb-12 flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between md:gap-8"
       data-testid={`heading-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
     >
-      <div>
+      <div className="max-w-2xl">
         <div
-          className="text-xs uppercase tracking-widest text-muted-foreground"
+          className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/60"
           data-testid={`text-eyebrow-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
         >
           {eyebrow}
         </div>
         <h2
-          className="mt-2 font-serif text-2xl tracking-tight sm:text-3xl"
+          className="mt-3 font-serif text-3xl tracking-tight sm:text-4xl"
           data-testid={`text-section-title-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
         >
           {title}
         </h2>
         <p
-          className="mt-2 max-w-2xl text-sm text-muted-foreground"
+          className="mt-3 text-base leading-relaxed text-muted-foreground/80"
           data-testid={`text-section-desc-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
         >
           {desc}
         </p>
       </div>
-      <div className="hidden sm:flex" data-testid={`icon-section-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}>
+      <div className="hidden text-muted-foreground/30 md:block" data-testid={`icon-section-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}>
         {icon}
       </div>
     </div>
@@ -580,66 +580,59 @@ function NewsletterSection() {
   return (
     <section
       id="newsletter"
-      className="mx-auto max-w-6xl px-4 pt-14"
+      className="mx-auto max-w-6xl px-4 pt-24"
       data-testid="section-newsletter"
     >
       <SectionHeading
-        eyebrow="Weekly Newsletter"
+        eyebrow="Newsletter"
         title="Field reports by the week"
-        desc="A chronological log of research, builds, and mental models. Clean reading, zero clutter."
-        icon={<BookOpen className="h-6 w-6 text-muted-foreground" />}
+        desc="A chronological log of research, builds, and mental models."
+        icon={<BookOpen className="h-8 w-8" />}
       />
 
-      <div className="grid gap-3" data-testid="grid-newsletter">
+      <div className="space-y-px border-y" data-testid="grid-newsletter">
         {newsletterIssues.map((it, idx) => (
-          <Card
+          <div
             key={idx}
-            className="hover:shadow-sm transition-shadow border bg-card/70"
+            className="group flex flex-col gap-4 py-8 transition-colors hover:bg-muted/30 md:flex-row md:items-start md:gap-12 md:px-6"
             data-testid={`card-newsletter-${idx}`}
           >
-            <div className="p-5">
-              <div
-                className="flex flex-wrap items-center justify-between gap-3"
-                data-testid={`row-newsletter-top-${idx}`}
-              >
-                <div>
-                  <div className="text-xs font-mono text-muted-foreground" data-testid={`text-newsletter-week-${idx}`}>
-                    {it.week}
-                  </div>
-                  <div className="mt-1 font-medium" data-testid={`text-newsletter-title-${idx}`}>
-                    {it.title}
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2" data-testid={`row-newsletter-tags-${idx}`}>
+            <div className="shrink-0 font-mono text-xs text-muted-foreground/60 md:w-32 md:pt-1">
+              {it.week}
+            </div>
+            <div className="flex-1">
+              <div className="flex flex-wrap items-center gap-3">
+                <h3 className="font-serif text-xl group-hover:text-primary transition-colors">
+                  {it.title}
+                </h3>
+                <div className="flex gap-2">
                   {it.tags.map((t) => (
-                    <Badge key={t} variant="secondary" data-testid={`badge-newsletter-${idx}-${t}`}>
-                      {t}
-                    </Badge>
+                    <span key={t} className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground/40">
+                      #{t}
+                    </span>
                   ))}
                 </div>
               </div>
-              <p className="mt-3 text-sm text-muted-foreground" data-testid={`text-newsletter-blurb-${idx}`}>
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
                 {it.blurb}
               </p>
-              <div className="mt-4 flex items-center justify-between" data-testid={`row-newsletter-actions-${idx}`}>
-                <Button variant="ghost" className="px-0 gap-2" data-testid={`button-read-${idx}`}>
-                  Read issue <ArrowRight className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-2"
+              <div className="mt-6 flex items-center gap-6">
+                <button className="underline-fx text-xs font-medium uppercase tracking-widest text-foreground" data-testid={`button-read-${idx}`}>
+                  Read issue
+                </button>
+                <button
+                  className="text-xs font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
                   data-testid={`button-chat-${idx}`}
                   onClick={() => {
                     const el = document.getElementById("article-chat");
                     el?.scrollIntoView({ behavior: "smooth", block: "start" });
                   }}
                 >
-                  Chat <MessageSquare className="h-4 w-4" />
-                </Button>
+                  Chat with context
+                </button>
               </div>
             </div>
-          </Card>
+          </div>
         ))}
       </div>
     </section>
@@ -648,45 +641,43 @@ function NewsletterSection() {
 
 function AgencySection() {
   return (
-    <section id="agency" className="mx-auto max-w-6xl px-4 pt-14" data-testid="section-agency">
+    <section id="agency" className="mx-auto max-w-6xl px-4 pt-24" data-testid="section-agency">
       <SectionHeading
         eyebrow="AI Agency"
         title="Services, packaged"
         desc="A small set of offers designed to produce clear outcomes fast."
-        icon={<Briefcase className="h-6 w-6 text-muted-foreground" />}
+        icon={<Briefcase className="h-8 w-8" />}
       />
 
-      <div className="grid gap-3 lg:grid-cols-3" data-testid="grid-services">
+      <div className="grid gap-12 lg:grid-cols-3" data-testid="grid-services">
         {services.map((s) => (
-          <Card key={s.id} className="border bg-card/70" data-testid={`card-service-${s.id}`}>
-            <div className="p-5">
-              <div className="text-xs text-muted-foreground" data-testid={`text-service-label-${s.id}`}>
-                Service
-              </div>
-              <div className="mt-1 font-medium" data-testid={`text-service-title-${s.id}`}>
-                {s.title}
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground" data-testid={`text-service-desc-${s.id}`}>
-                {s.desc}
-              </p>
-              <ul className="mt-4 space-y-2 text-sm" data-testid={`list-service-bullets-${s.id}`}>
-                {s.bullets.map((b) => (
-                  <li key={b} className="flex items-center gap-2" data-testid={`item-service-${s.id}-${b}`}>
-                    <span className="h-1.5 w-1.5 rounded-full bg-foreground/70" />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-5 flex items-center justify-between" data-testid={`row-service-actions-${s.id}`}>
-                <Button variant="outline" size="sm" data-testid={`button-scope-${s.id}`}>
-                  See scope
-                </Button>
-                <Button size="sm" className="gap-2" data-testid={`button-book-${s.id}`}>
-                  Book <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
+          <div key={s.id} className="group" data-testid={`card-service-${s.id}`}>
+            <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60">
+              Service
             </div>
-          </Card>
+            <h3 className="mt-3 font-serif text-2xl tracking-tight">
+              {s.title}
+            </h3>
+            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+              {s.desc}
+            </p>
+            <ul className="mt-8 space-y-3" data-testid={`list-service-bullets-${s.id}`}>
+              {s.bullets.map((b) => (
+                <li key={b} className="flex items-start gap-3 text-sm" data-testid={`item-service-${s.id}-${b}`}>
+                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-primary/40" />
+                  <span className="text-muted-foreground/80">{b}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-10 flex items-center gap-6">
+              <button className="underline-fx text-xs font-medium uppercase tracking-widest text-foreground" data-testid={`button-book-${s.id}`}>
+                Book sprint
+              </button>
+              <button className="text-xs font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors" data-testid={`button-scope-${s.id}`}>
+                See scope
+              </button>
+            </div>
+          </div>
         ))}
       </div>
     </section>
@@ -787,64 +778,52 @@ function ArtifactsSection() {
   }, [q]);
 
   return (
-    <section id="artifacts" className="mx-auto max-w-6xl px-4 pt-14" data-testid="section-artifacts">
+    <section id="artifacts" className="mx-auto max-w-6xl px-4 pt-24" data-testid="section-artifacts">
       <SectionHeading
         eyebrow="Artifacts"
-        title="Links to everything"
-        desc="Documents, templates, repos, and tools—kept tidy and searchable."
-        icon={<BookOpen className="h-6 w-6 text-muted-foreground" />}
+        title="Searchable library"
+        desc="Documents, templates, and curated links."
+        icon={<BookOpen className="h-8 w-8" />}
       />
 
-      <div
-        className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-        data-testid="row-artifacts-controls"
-      >
-        <div className="relative w-full sm:max-w-md" data-testid="wrap-search">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
+      <div className="mb-12 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="relative w-full sm:max-w-md">
+          <Search className="pointer-events-none absolute left-0 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/40" />
+          <input
             value={q}
             onChange={(e) => setQ(e.target.value)}
-            placeholder="Search artifacts…"
-            className="pl-9"
+            placeholder="Search artifacts..."
+            className="w-full border-b border-border/60 bg-transparent pb-2 pl-7 text-sm outline-none transition-colors focus:border-primary"
             data-testid="input-artifacts-search"
           />
         </div>
-        <div className="flex flex-wrap gap-2" data-testid="row-artifacts-tags">
+        <div className="flex flex-wrap gap-4">
           {["agency", "ops", "writing", "ai"].map((t) => (
-            <Badge key={t} variant="secondary" data-testid={`badge-tag-${t}`}>
-              {t}
-            </Badge>
+            <button key={t} className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground/40 hover:text-foreground transition-colors">
+              #{t}
+            </button>
           ))}
         </div>
       </div>
 
-      <div className="grid gap-3 lg:grid-cols-2" data-testid="grid-artifacts">
+      <div className="grid gap-x-12 gap-y-12 lg:grid-cols-2" data-testid="grid-artifacts">
         {filtered.map((a) => (
-          <Card key={a.id} className="border bg-card/70" data-testid={`card-artifact-${a.id}`}>
-            <div className="p-5">
-              <div className="flex items-start justify-between gap-4" data-testid={`row-artifact-top-${a.id}`}>
-                <div>
-                  <div className="text-xs text-muted-foreground" data-testid={`text-artifact-kind-${a.id}`}>
-                    {a.kind.toUpperCase()} • {a.tag}
-                  </div>
-                  <div className="mt-1 font-medium" data-testid={`text-artifact-title-${a.id}`}>
-                    {a.title}
-                  </div>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-2"
-                  data-testid={`button-open-artifact-${a.id}`}
-                >
-                  Open <ExternalLink className="h-4 w-4" />
-                </Button>
+          <div key={a.id} className="group flex items-start gap-6 border-l border-border/40 pl-6 transition-colors hover:border-primary" data-testid={`card-artifact-${a.id}`}>
+            <div className="flex-1">
+              <div className="flex items-center justify-between gap-4">
+                <h4 className="font-serif text-lg tracking-tight group-hover:text-primary transition-colors">
+                  {a.title}
+                </h4>
+                <ExternalLink className="h-3.5 w-3.5 text-muted-foreground/20 group-hover:text-primary transition-colors" />
               </div>
-              <p className="mt-3 text-sm text-muted-foreground" data-testid={`text-artifact-note-${a.id}`}>
+              <div className="mt-2 font-mono text-[10px] uppercase tracking-widest text-muted-foreground/50">
+                {a.kind} • {a.tag}
+              </div>
+              <p className="mt-3 text-sm leading-relaxed text-muted-foreground/80">
                 {a.note}
               </p>
             </div>
-          </Card>
+          </div>
         ))}
       </div>
     </section>

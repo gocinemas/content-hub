@@ -361,12 +361,12 @@ function Pill({ children }: { children: React.ReactNode }) {
   );
 }
 
-function TopNav() {
+export function TopNav() {
   const [location] = useLocation();
 
   const items = [
     { href: "/", label: "Home" },
-    { href: "/articles", label: "Newsletter" },
+    { href: "/newsletter", label: "Newsletter" },
     { href: "/agency", label: "AI Agency" },
     { href: "/artifacts", label: "Artifacts" },
   ];
@@ -394,7 +394,7 @@ function TopNav() {
                 <Link
                   key={it.href}
                   href={it.href}
-                  data-testid={`link-nav-${it.label.toLowerCase()}`}
+                  data-testid={`link-nav-${it.label.toLowerCase().replace(" ", "-")}`}
                   className={
                     "underline-fx text-sm text-muted-foreground hover:text-foreground" +
                     (active ? " text-foreground" : "")

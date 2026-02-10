@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useRef } from "react";
 import { Link, useLocation } from "wouter";
 import {
   ArrowRight,
@@ -13,6 +13,11 @@ import {
   Moon,
   Sun,
   Laptop,
+  X,
+  Send,
+  User,
+  Bot,
+  Sparkles,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -1123,6 +1128,112 @@ function ContactSection() {
   );
 }
 
+function FloatingChat() {
+  const [isOpen, setIsOpen] = useState(false);
+  const [messages, setMessages] = useState<{ role: "user" | "assistant"; text: string }[]>([
+    { role: "assistant", text: "Hi! I'm the Human Agency assistant. Ask me anything about our services, articles, or artifacts." },
+  ]);
+  const [input, setInput] = useState("");
+  const scrollRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (scrollRef.current) {
+      scrollRef.current.scrollTop = scrollRef.current.scrollHeight;
+    }
+  }, [messages]);
+
+  const handleSend = () => {
+    if (!input.trim()) return;
+    const userMsg = input.trim();
+    setMessages(prev => [...prev, { role: "user", text: userMsg }]);
+    setInput("");
+
+    setTimeout(() => {
+      setMessages(prev => [...prev, {
+        role: "assistant",
+        text: "This is a mockup response. In the full version, I would be connected to an AI model trained on Human Agency's content to answer your specific questions."
+      }]);
+    }, 600);
+  };
+
+  return (
+    <div className="fixed bottom-6 right-6 z-[100]" data-testid="floating-chat">
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9, y: 20 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.9, y: 20 }}
+            className="mb-4 w-[350px] overflow-hidden rounded-2xl border bg-card shadow-2xl md:w-[400px]"
+          >
+            <div className="flex items-center justify-between border-b bg-primary p-4 text-primary-foreground">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-4 w-4" />
+                <span className="font-serif font-medium">Human Agency AI</span>
+              </div>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="h-8 w-8 text-primary-foreground hover:bg-primary-foreground/10"
+                onClick={() => setIsOpen(false)}
+              >
+                <X className="h-4 w-4" />
+              </Button>
+            </div>
+
+            <div
+              ref={scrollRef}
+              className="h-[400px] space-y-4 overflow-y-auto p-4 scrollbar-thin"
+            >
+              {messages.map((m, i) => (
+                <div
+                  key={i}
+                  className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+                >
+                  <div className={`flex max-w-[80%] gap-2 ${m.role === "user" ? "flex-row-reverse" : "flex-row"}`}>
+                    <div className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border ${m.role === "user" ? "bg-primary text-primary-foreground" : "bg-muted"}`}>
+                      {m.role === "user" ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
+                    </div>
+                    <div className={`rounded-2xl px-3 py-2 text-sm ${m.role === "user" ? "bg-primary text-primary-foreground rounded-tr-none" : "bg-muted rounded-tl-none"}`}>
+                      {m.text}
+                    </div>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <div className="border-t p-4">
+              <form
+                onSubmit={(e) => { e.preventDefault(); handleSend(); }}
+                className="flex gap-2"
+              >
+                <Input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder="Ask me anything..."
+                  className="rounded-full"
+                />
+                <Button type="submit" size="icon" className="shrink-0 rounded-full">
+                  <Send className="h-4 w-4" />
+                </Button>
+              </form>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      <Button
+        size="icon"
+        className="h-14 w-14 rounded-full shadow-lg"
+        onClick={() => setIsOpen(!isOpen)}
+        data-testid="button-chat-toggle"
+      >
+        {isOpen ? <X className="h-6 w-6" /> : <MessageSquare className="h-6 w-6" />}
+      </Button>
+    </div>
+  );
+}
+
 export default function HomePage() {
   return (
     <div className="min-h-screen" data-testid="page-home">
@@ -1168,6 +1279,7 @@ export default function HomePage() {
           </div>
         </div>
       </footer>
+      <FloatingChat />
     </div>
   );
 }

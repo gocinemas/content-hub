@@ -47,49 +47,41 @@ export default function IdeasPage() {
   return (
     <div className="min-h-screen">
       <TopNav />
-      <main className="mx-auto max-w-6xl px-4 py-24">
-        <div className="mb-12 max-w-2xl">
-          <h1 className="font-serif text-4xl tracking-tight sm:text-6xl mb-6">Ideas</h1>
-          <p className="text-xl text-muted-foreground">
+      <main className="mx-auto max-w-6xl px-4 py-32">
+        <div className="mb-24 max-w-2xl">
+          <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground/40 mb-4">Concepts</div>
+          <h1 className="font-serif text-5xl tracking-tight mb-8">Ideas</h1>
+          <p className="text-xl text-muted-foreground/60 leading-relaxed">
             Early-stage concepts, experiments, and future projects. Subscribe to specific threads to get notified as they ship.
           </p>
         </div>
 
-        <div className="grid gap-12 border-t pt-12 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-20 border-t border-border/40 pt-20 md:grid-cols-2 lg:grid-cols-3">
           {ideas.map((idea) => {
             const isSubscribed = subscribed.includes(idea.id);
             return (
               <div key={idea.id} className="group flex flex-col">
-                <div className="flex items-center justify-between mb-4">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-primary">
+                <div className="flex items-center justify-between mb-6">
+                  <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-primary/60">
                     {idea.status}
                   </span>
-                  <div className="flex items-center gap-1.5 text-muted-foreground/40 text-[10px] font-mono">
+                  <div className="flex items-center gap-2 text-muted-foreground/20 text-[9px] font-mono tracking-[0.2em]">
                     <Bell className="h-3 w-3" />
                     {idea.subscribers + (isSubscribed ? 1 : 0)}
                   </div>
                 </div>
-                <h3 className="font-serif text-2xl tracking-tight mb-4 group-hover:text-primary transition-colors">
+                <h3 className="font-serif text-3xl tracking-tight mb-6 group-hover:text-primary transition-colors">
                   {idea.title}
                 </h3>
-                <p className="text-sm leading-relaxed text-muted-foreground/80 mb-8 flex-1">
+                <p className="text-base leading-relaxed text-muted-foreground/60 mb-10 flex-1">
                   {idea.desc}
                 </p>
-                <Button 
-                  variant={isSubscribed ? "secondary" : "outline"}
-                  className="w-full gap-2"
+                <button 
+                  className={`underline-fx w-fit text-[10px] font-medium uppercase tracking-[0.2em] ${isSubscribed ? 'text-primary' : 'text-foreground'}`}
                   onClick={() => toggleSubscribe(idea.id, idea.title)}
                 >
-                  {isSubscribed ? (
-                    <>
-                      <CheckCircle2 className="h-4 w-4" /> Subscribed
-                    </>
-                  ) : (
-                    <>
-                      <Bell className="h-4 w-4" /> Subscribe to Updates
-                    </>
-                  )}
-                </Button>
+                  {isSubscribed ? "Subscribed" : "Subscribe to Updates"}
+                </button>
               </div>
             );
           })}

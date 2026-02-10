@@ -18,6 +18,7 @@ import {
   User,
   Bot,
   Sparkles,
+  Bell,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { Button } from "@/components/ui/button";
@@ -511,18 +512,18 @@ function Hero() {
             <Pill>Artifacts + links</Pill>
           </div>
           <h1
-            className="font-serif text-4xl tracking-tight sm:text-6xl"
-            data-testid="text-hero-title"
-          >
-            A calm home for
-            <span className="block">writing + shipped work.</span>
-          </h1>
-          <p
-            className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg"
-            data-testid="text-hero-subtitle"
-          >
-            {brand.bio} Browse by sector, save artifacts, and (soon) chat with articles.
-          </p>
+          className="font-serif text-6xl tracking-tighter sm:text-8xl"
+          data-testid="text-hero-title"
+        >
+          A calm home for
+          <span className="block mt-4">writing + shipped work.</span>
+        </h1>
+        <p
+          className="mt-12 max-w-xl text-xl text-muted-foreground/30 leading-relaxed font-light italic"
+          data-testid="text-hero-subtitle"
+        >
+          {brand.bio} Browse by sector, save artifacts, and (soon) chat with articles.
+        </p>
           <div className="mt-6 flex flex-wrap gap-2" data-testid="row-hero-cta">
             <Button
               className="gap-2"
@@ -604,41 +605,34 @@ function SectionHeading({
   eyebrow,
   title,
   desc,
-  icon,
 }: {
   eyebrow: string;
   title: string;
   desc: string;
-  icon: React.ReactNode;
 }) {
   return (
     <div
-      className="mb-12 flex flex-col items-start gap-4 md:flex-row md:items-end md:justify-between md:gap-8"
+      className="mb-16 max-w-2xl"
       data-testid={`heading-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
     >
-      <div className="max-w-2xl">
-        <div
-          className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/60"
-          data-testid={`text-eyebrow-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
-        >
-          {eyebrow}
-        </div>
-        <h2
-          className="mt-3 font-serif text-3xl tracking-tight sm:text-4xl"
-          data-testid={`text-section-title-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
-        >
-          {title}
-        </h2>
-        <p
-          className="mt-3 text-base leading-relaxed text-muted-foreground/80"
-          data-testid={`text-section-desc-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
-        >
-          {desc}
-        </p>
+      <div
+        className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground/40"
+        data-testid={`text-eyebrow-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
+      >
+        {eyebrow}
       </div>
-      <div className="hidden text-muted-foreground/30 md:block" data-testid={`icon-section-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}>
-        {icon}
-      </div>
+      <h2
+        className="mt-4 font-serif text-4xl tracking-tight"
+        data-testid={`text-section-title-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
+      >
+        {title}
+      </h2>
+      <p
+        className="mt-4 text-lg text-muted-foreground/60 leading-relaxed"
+        data-testid={`text-section-desc-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
+      >
+        {desc}
+      </p>
     </div>
   );
 }
@@ -662,60 +656,59 @@ function NewsletterSection() {
   return (
     <section
       id="newsletter"
-      className="mx-auto max-w-6xl px-4 pt-24"
+      className="mx-auto max-w-6xl px-4 pt-48"
       data-testid="section-newsletter"
     >
       <SectionHeading
         eyebrow="Newsletter"
         title="Field reports by the week"
         desc="A chronological log of research, builds, and mental models."
-        icon={<BookOpen className="h-8 w-8" />}
       />
 
-      <div className="mb-12 flex items-center justify-between border-b pb-8">
-        <p className="text-sm text-muted-foreground">Join 2,000+ readers getting weekly insights.</p>
-        <div className="flex gap-2">
+      <div className="mb-32 flex flex-col gap-10 sm:flex-row sm:items-center sm:justify-between border-b border-border/40 pb-16">
+        <p className="text-base text-muted-foreground/40 italic">Join 2,000+ readers getting weekly insights.</p>
+        <div className="flex w-full sm:w-auto gap-6">
           <input
             type="email"
             placeholder="email@example.com"
-            className="h-9 w-64 rounded-md border bg-transparent px-3 text-sm outline-none focus:ring-1 focus:ring-primary"
+            className="h-12 w-full sm:w-80 rounded-none border-b border-border/40 bg-transparent px-0 text-base outline-none transition-colors focus:border-primary placeholder:text-muted-foreground/20"
           />
-          <Button size="sm">Subscribe</Button>
+          <button className="underline-fx text-xs font-medium uppercase tracking-[0.3em] text-foreground/80">Subscribe</button>
         </div>
       </div>
 
-      <div className="space-y-px border-b" data-testid="grid-newsletter">
+      <div className="space-y-px border-b border-border/40" data-testid="grid-newsletter">
         {newsletterIssues.map((it, idx) => (
           <div
             key={idx}
-            className="group flex flex-col gap-4 py-8 transition-colors hover:bg-muted/30 md:flex-row md:items-start md:gap-12 md:px-6"
+            className="group flex flex-col gap-10 py-20 transition-colors hover:bg-muted/10 md:flex-row md:items-start md:gap-32 md:px-12"
             data-testid={`card-newsletter-${idx}`}
           >
-            <div className="shrink-0 font-mono text-xs text-muted-foreground/60 md:w-32 md:pt-1">
+            <div className="shrink-0 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground/20 md:w-40 md:pt-2">
               {it.week}
             </div>
             <div className="flex-1">
-              <div className="flex flex-wrap items-center gap-3">
-                <h3 className="font-serif text-xl group-hover:text-primary transition-colors">
+              <div className="flex flex-wrap items-baseline gap-6">
+                <h3 className="font-serif text-3xl group-hover:text-primary transition-colors leading-none">
                   {it.title}
                 </h3>
-                <div className="flex gap-2">
+                <div className="flex gap-4">
                   {it.tags.map((t) => (
-                    <span key={t} className="font-mono text-[10px] uppercase tracking-wider text-muted-foreground/40">
-                      #{t}
+                    <span key={t} className="font-mono text-[9px] uppercase tracking-[0.3em] text-muted-foreground/10">
+                      {t}
                     </span>
                   ))}
                 </div>
               </div>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted-foreground">
+              <p className="mt-8 max-w-2xl text-lg leading-relaxed text-muted-foreground/40 font-light">
                 {it.blurb}
               </p>
-              <div className="mt-6 flex items-center gap-6">
-                <button className="underline-fx text-xs font-medium uppercase tracking-widest text-foreground" data-testid={`button-read-${idx}`}>
+              <div className="mt-12 flex items-center gap-16">
+                <button className="underline-fx text-[10px] font-medium uppercase tracking-[0.3em] text-foreground/60 hover:text-foreground transition-colors" data-testid={`button-read-${idx}`}>
                   Read issue
                 </button>
                 <button
-                  className="text-xs font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors"
+                  className="text-[10px] font-medium uppercase tracking-[0.3em] text-muted-foreground/20 hover:text-foreground transition-colors"
                   data-testid={`button-chat-${idx}`}
                   onClick={() => {
                     const el = document.getElementById("article-chat");
@@ -735,24 +728,23 @@ function NewsletterSection() {
 
 function AdvisorSection() {
   return (
-    <section id="advisor" className="mx-auto max-w-6xl px-4 pt-24 pb-24" data-testid="section-advisor">
+    <section id="advisor" className="mx-auto max-w-6xl px-4 pt-48 pb-24" data-testid="section-advisor">
       <SectionHeading
         eyebrow="Advisory"
         title="Other products"
         desc="Helping teams bridge the gap between product strategy and engineering."
-        icon={<Briefcase className="h-8 w-8" />}
       />
-      <div className="grid gap-12 md:grid-cols-2">
+      <div className="grid gap-20 md:grid-cols-2">
         {advisorRoles.map((role) => (
-          <div key={role.product} className="group border-l border-border/40 pl-6 transition-colors hover:border-primary">
+          <div key={role.product} className="group border-l border-border/20 pl-10 transition-colors hover:border-primary/40">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-2xl">{role.product}</h3>
-              <ExternalLink className="h-4 w-4 text-muted-foreground/20 group-hover:text-primary" />
+              <h3 className="font-serif text-4xl tracking-tight">{role.product}</h3>
+              <ExternalLink className="h-4 w-4 text-muted-foreground/10 group-hover:text-primary transition-colors" />
             </div>
-            <div className="mt-2 font-mono text-[10px] uppercase tracking-widest text-primary">
+            <div className="mt-4 font-mono text-[9px] uppercase tracking-[0.3em] text-primary/40">
               {role.role}
             </div>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-8 text-lg leading-relaxed text-muted-foreground/40 font-light">
               {role.desc}
             </p>
           </div>
@@ -764,39 +756,38 @@ function AdvisorSection() {
 
 function AgencySection() {
   return (
-    <section id="agency" className="mx-auto max-w-6xl px-4 pt-24" data-testid="section-agency">
+    <section id="agency" className="mx-auto max-w-6xl px-4 pt-48" data-testid="section-agency">
       <SectionHeading
         eyebrow="AI Agency"
         title="Services, packaged"
         desc="A small set of offers designed to produce clear outcomes fast."
-        icon={<Briefcase className="h-8 w-8" />}
       />
 
-      <div className="grid gap-12 lg:grid-cols-3" data-testid="grid-services">
+      <div className="grid gap-20 lg:grid-cols-3" data-testid="grid-services">
         {services.map((s) => (
           <div key={s.id} className="group" data-testid={`card-service-${s.id}`}>
-            <div className="font-mono text-[10px] uppercase tracking-widest text-muted-foreground/60">
+            <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground/20">
               Service
             </div>
-            <h3 className="mt-3 font-serif text-2xl tracking-tight">
+            <h3 className="mt-6 font-serif text-3xl tracking-tight">
               {s.title}
             </h3>
-            <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+            <p className="mt-6 text-base leading-relaxed text-muted-foreground/40 font-light">
               {s.desc}
             </p>
-            <ul className="mt-8 space-y-3" data-testid={`list-service-bullets-${s.id}`}>
+            <ul className="mt-10 space-y-4" data-testid={`list-service-bullets-${s.id}`}>
               {s.bullets.map((b) => (
-                <li key={b} className="flex items-start gap-3 text-sm" data-testid={`item-service-${s.id}-${b}`}>
-                  <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-primary/40" />
-                  <span className="text-muted-foreground/80">{b}</span>
+                <li key={b} className="flex items-start gap-4 text-sm" data-testid={`item-service-${s.id}-${b}`}>
+                  <span className="mt-2 h-0.5 w-3 shrink-0 bg-primary/20" />
+                  <span className="text-muted-foreground/60 font-light leading-relaxed">{b}</span>
                 </li>
               ))}
             </ul>
-            <div className="mt-10 flex items-center gap-6">
-              <button className="underline-fx text-xs font-medium uppercase tracking-widest text-foreground" data-testid={`button-book-${s.id}`}>
+            <div className="mt-16 flex items-center gap-10">
+              <button className="underline-fx text-[10px] font-medium uppercase tracking-[0.3em] text-foreground/80" data-testid={`button-book-${s.id}`}>
                 Book sprint
               </button>
-              <button className="text-xs font-medium uppercase tracking-widest text-muted-foreground hover:text-foreground transition-colors" data-testid={`button-scope-${s.id}`}>
+              <button className="text-[10px] font-medium uppercase tracking-[0.3em] text-muted-foreground/20 hover:text-foreground transition-colors" data-testid={`button-scope-${s.id}`}>
                 See scope
               </button>
             </div>
@@ -826,7 +817,6 @@ function CaseStudiesSection() {
         eyebrow="Case studies"
         title="By sector"
         desc="A few representative builds. Filter by the kind of team you’re running."
-        icon={<FileText className="h-6 w-6 text-muted-foreground" />}
       />
 
       <div className="mb-4 flex flex-wrap items-center gap-2" data-testid="row-sector-filters">
@@ -906,7 +896,6 @@ function ArtifactsSection() {
         eyebrow="Artifacts"
         title="Searchable library"
         desc="Documents, templates, and curated links."
-        icon={<BookOpen className="h-8 w-8" />}
       />
 
       <div className="mb-12 flex flex-col gap-6 sm:flex-row sm:items-center sm:justify-between">
@@ -960,7 +949,6 @@ function VideosSection() {
         eyebrow="Videos"
         title="Interviews + self-produced"
         desc="A place for conversations and short walkthroughs."
-        icon={<PlayCircle className="h-6 w-6 text-muted-foreground" />}
       />
 
       <div className="grid gap-3 lg:grid-cols-3" data-testid="grid-videos">

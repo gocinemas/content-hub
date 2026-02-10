@@ -33,8 +33,9 @@ import {
 
 const brand = {
   name: "Human Agency",
-  tagline: "Newsletter + AI Agency",
-  bio: "A minimal home for essays, case studies, services, and the artifacts behind the work.",
+  tagline: "Building a better internet.",
+  location: "London, UK",
+  bio: "I'm building a better internet. Before that I pottered about at the FT.",
 };
 
 type Artifact = {
@@ -124,19 +125,19 @@ const artifacts: Artifact[] = [
 
 const newsletterIssues = [
   {
-    week: "Week 06, 2026",
+    date: "24 Dec 2025",
     title: "The Human Element in AI Ops",
     blurb: "Why automation fails without clear human-in-the-loop checkpoints.",
     tags: ["AI", "Strategy"],
   },
   {
-    week: "Week 05, 2026",
+    date: "8 Oct 2025",
     title: "Building a Searchable Artifact Hub",
     blurb: "How to organize your digital brain for maximum retrieval speed.",
     tags: ["Productivity", "Ops"],
   },
   {
-    week: "Week 04, 2026",
+    date: "10 Aug 2025",
     title: "Minimalism in Agency Design",
     blurb: "Lessons from udara.io on creating premium, calm interfaces.",
     tags: ["Design", "Agency"],
@@ -345,43 +346,22 @@ function CommandMenu() {
   );
 }
 
-function Pill({ children }: { children: React.ReactNode }) {
-  return (
-    <span
-      className="inline-flex items-center rounded-full border bg-card px-2.5 py-1 text-xs text-muted-foreground"
-      data-testid="badge-pill"
-    >
-      {children}
-    </span>
-  );
-}
-
 function TopNav() {
   const [location] = useLocation();
 
   const items = [
     { href: "/", label: "Home" },
-    { href: "/articles", label: "Newsletter" },
-    { href: "/agency", label: "AI Agency" },
-    { href: "/artifacts", label: "Artifacts" },
+    { href: "/articles", label: "Blog" },
+    { href: "/projects", label: "Projects" },
   ];
 
   return (
     <div className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-      <div className="mx-auto flex h-14 max-w-6xl items-center justify-between px-4">
-        <Link href="/" data-testid="link-home" className="group inline-flex items-center gap-2">
-          <span className="font-serif text-lg tracking-tight" data-testid="text-brand">
+      <div className="mx-auto flex h-14 max-w-4xl items-center justify-between px-4">
+        <div className="flex items-center gap-6">
+          <Link href="/" data-testid="link-home" className="font-medium">
             {brand.name}
-          </span>
-          <span
-            className="hidden text-sm text-muted-foreground sm:inline"
-            data-testid="text-tagline"
-          >
-            {brand.tagline}
-          </span>
-        </Link>
-
-        <div className="flex items-center gap-4">
+          </Link>
           <nav className="hidden items-center gap-4 md:flex" data-testid="nav-primary">
             {items.map((it) => {
               const active = location === it.href;
@@ -391,7 +371,7 @@ function TopNav() {
                   href={it.href}
                   data-testid={`link-nav-${it.label.toLowerCase()}`}
                   className={
-                    "underline-fx text-sm text-muted-foreground hover:text-foreground" +
+                    "text-sm text-muted-foreground transition-colors hover:text-foreground" +
                     (active ? " text-foreground" : "")
                   }
                 >
@@ -400,12 +380,11 @@ function TopNav() {
               );
             })}
           </nav>
-          <div className="hidden h-4 w-[1px] bg-border md:block" />
-          <CommandMenu />
-          <ThemeToggle />
         </div>
 
-        <div className="flex items-center gap-2" data-testid="actions-top">
+        <div className="flex items-center gap-4">
+          <CommandMenu />
+          <ThemeToggle />
           <Button
             size="sm"
             data-testid="button-contact"
@@ -424,346 +403,100 @@ function TopNav() {
 
 function Hero() {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-14 sm:pt-18" data-testid="section-hero">
-      <div className="grid items-end gap-10 lg:grid-cols-12">
-        <motion.div
-          className="lg:col-span-7"
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
-        >
-          <div className="mb-4 flex flex-wrap gap-2" data-testid="row-hero-pills">
-            <Pill>Weekly newsletter</Pill>
-            <Pill>AI agency services</Pill>
-            <Pill>Case studies by sector</Pill>
-            <Pill>Artifacts + links</Pill>
+    <section className="mx-auto max-w-4xl px-4 py-20" data-testid="section-hero">
+      <motion.div
+        initial={{ opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: "easeOut" }}
+        className="flex flex-col gap-6"
+      >
+        <div className="flex items-center gap-4">
+          <div className="h-20 w-20 overflow-hidden rounded-full border">
+             <img src="https://tk.gg/cdn-cgi/image/onerror=redirect,width=800,height=800,format=webp/_astro/avatar.D7-NIyJd.jpg" alt="Profile" className="h-full w-full object-cover" />
           </div>
-          <h1
-            className="font-serif text-4xl tracking-tight sm:text-6xl"
-            data-testid="text-hero-title"
-          >
-            A calm home for
-            <span className="block">writing + shipped work.</span>
-          </h1>
-          <p
-            className="mt-4 max-w-xl text-base text-muted-foreground sm:text-lg"
-            data-testid="text-hero-subtitle"
-          >
-            {brand.bio} Browse by sector, save artifacts, and (soon) chat with articles.
-          </p>
-          <div className="mt-6 flex flex-wrap gap-2" data-testid="row-hero-cta">
-            <Button
-              className="gap-2"
-              data-testid="button-view-articles"
-              onClick={() => {
-                const el = document.getElementById("newsletter");
-                el?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-            >
-              Browse newsletter <ArrowRight className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              className="gap-2"
-              data-testid="button-view-services"
-              onClick={() => {
-                const el = document.getElementById("agency");
-                el?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-            >
-              AI agency services <Briefcase className="h-4 w-4" />
-            </Button>
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">{brand.name}</h1>
+            <p className="text-muted-foreground">{brand.location}</p>
           </div>
-        </motion.div>
-
-        <motion.div
-          className="lg:col-span-5"
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.05, ease: "easeOut" }}
-        >
-          <Card
-            className="grain overflow-hidden border bg-card/70 p-5 shadow-sm"
-            data-testid="card-hero"
-          >
-            <div
-              className="flex items-start justify-between gap-4"
-              data-testid="row-hero-card-top"
-            >
-              <div>
-                <div className="text-xs text-muted-foreground" data-testid="text-hero-card-label">
-                  Now shipping
-                </div>
-                <div className="mt-1 font-medium" data-testid="text-hero-card-title">
-                  Article chat (prototype)
-                </div>
-              </div>
-              <Badge variant="secondary" data-testid="badge-hero-card">
-                Mock
-              </Badge>
-            </div>
-            <p className="mt-3 text-sm text-muted-foreground" data-testid="text-hero-card-desc">
-              In this prototype, chats are local (no API). In a full app we’d connect your
-              real articles and an AI model.
-            </p>
-            <Separator className="my-4" />
-            <div className="grid gap-3" data-testid="grid-hero-card-actions">
-              <div className="flex items-center gap-2 text-sm" data-testid="row-hero-card-item-1">
-                <MessageSquare className="h-4 w-4 text-muted-foreground" />
-                <span>Ask questions about any article.</span>
-              </div>
-              <div className="flex items-center gap-2 text-sm" data-testid="row-hero-card-item-2">
-                <Filter className="h-4 w-4 text-muted-foreground" />
-                <span>Filter case studies by sector.</span>
-              </div>
-              <div className="flex items-center gap-2 text-sm" data-testid="row-hero-card-item-3">
-                <Search className="h-4 w-4 text-muted-foreground" />
-                <span>Search your artifact library.</span>
-              </div>
-            </div>
-          </Card>
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-function SectionHeading({
-  eyebrow,
-  title,
-  desc,
-  icon,
-}: {
-  eyebrow: string;
-  title: string;
-  desc: string;
-  icon: React.ReactNode;
-}) {
-  return (
-    <div
-      className="mb-5 flex items-end justify-between gap-6"
-      data-testid={`heading-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
-    >
-      <div>
-        <div
-          className="text-xs uppercase tracking-widest text-muted-foreground"
-          data-testid={`text-eyebrow-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
-        >
-          {eyebrow}
         </div>
-        <h2
-          className="mt-2 font-serif text-2xl tracking-tight sm:text-3xl"
-          data-testid={`text-section-title-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
-        >
-          {title}
-        </h2>
-        <p
-          className="mt-2 max-w-2xl text-sm text-muted-foreground"
-          data-testid={`text-section-desc-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}
-        >
-          {desc}
+        <p className="max-w-2xl text-xl text-muted-foreground leading-relaxed">
+          {brand.bio}
         </p>
-      </div>
-      <div className="hidden sm:flex" data-testid={`icon-section-${eyebrow.toLowerCase().replaceAll(" ", "-")}`}>
-        {icon}
-      </div>
-    </div>
+        <div className="flex gap-4">
+          <Button variant="outline" className="gap-2" onClick={() => window.open('https://bsky.app/profile/tk.gg', '_blank')}>
+            Bluesky
+          </Button>
+          <Button variant="outline" className="gap-2" onClick={() => window.open('https://github.com/MattieTK', '_blank')}>
+            GitHub
+          </Button>
+          <Button variant="outline" className="gap-2" onClick={() => window.open('mailto:matt@tk.gg', '_blank')}>
+            Email
+          </Button>
+        </div>
+      </motion.div>
+    </section>
   );
 }
 
 function NewsletterSection() {
   return (
-    <section
-      id="newsletter"
-      className="mx-auto max-w-6xl px-4 pt-14"
-      data-testid="section-newsletter"
-    >
-      <SectionHeading
-        eyebrow="Weekly Newsletter"
-        title="Field reports by the week"
-        desc="A chronological log of research, builds, and mental models. Clean reading, zero clutter."
-        icon={<BookOpen className="h-6 w-6 text-muted-foreground" />}
-      />
-
-      <div className="grid gap-3" data-testid="grid-newsletter">
+    <section id="newsletter" className="mx-auto max-w-4xl px-4 py-12" data-testid="section-newsletter">
+      <h2 className="mb-8 text-2xl font-bold tracking-tight">Blog</h2>
+      <div className="space-y-4">
         {newsletterIssues.map((it, idx) => (
-          <Card
-            key={idx}
-            className="hover:shadow-sm transition-shadow border bg-card/70"
-            data-testid={`card-newsletter-${idx}`}
-          >
-            <div className="p-5">
-              <div
-                className="flex flex-wrap items-center justify-between gap-3"
-                data-testid={`row-newsletter-top-${idx}`}
-              >
-                <div>
-                  <div className="text-xs font-mono text-muted-foreground" data-testid={`text-newsletter-week-${idx}`}>
-                    {it.week}
-                  </div>
-                  <div className="mt-1 font-medium" data-testid={`text-newsletter-title-${idx}`}>
-                    {it.title}
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2" data-testid={`row-newsletter-tags-${idx}`}>
-                  {it.tags.map((t) => (
-                    <Badge key={t} variant="secondary" data-testid={`badge-newsletter-${idx}-${t}`}>
-                      {t}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground" data-testid={`text-newsletter-blurb-${idx}`}>
-                {it.blurb}
-              </p>
-              <div className="mt-4 flex items-center justify-between" data-testid={`row-newsletter-actions-${idx}`}>
-                <Button variant="ghost" className="px-0 gap-2" data-testid={`button-read-${idx}`}>
-                  Read issue <ArrowRight className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-2"
-                  data-testid={`button-chat-${idx}`}
-                  onClick={() => {
-                    const el = document.getElementById("article-chat");
-                    el?.scrollIntoView({ behavior: "smooth", block: "start" });
-                  }}
-                >
-                  Chat <MessageSquare className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </Card>
+          <div key={idx} className="group flex flex-col gap-1 sm:flex-row sm:items-baseline sm:gap-6">
+            <span className="font-mono text-sm text-muted-foreground bg-muted/50 px-2 py-0.5 rounded w-fit">
+              {it.date}
+            </span>
+            <Link href="#" className="text-lg font-medium underline-offset-4 hover:underline">
+              {it.title}
+            </Link>
+          </div>
         ))}
       </div>
+      <Button variant="ghost" className="mt-8 px-0 text-muted-foreground hover:text-foreground">
+        More posts <ArrowRight className="ml-2 h-4 w-4" />
+      </Button>
     </section>
   );
 }
 
-function AgencySection() {
-  return (
-    <section id="agency" className="mx-auto max-w-6xl px-4 pt-14" data-testid="section-agency">
-      <SectionHeading
-        eyebrow="AI Agency"
-        title="Services, packaged"
-        desc="A small set of offers designed to produce clear outcomes fast."
-        icon={<Briefcase className="h-6 w-6 text-muted-foreground" />}
-      />
-
-      <div className="grid gap-3 lg:grid-cols-3" data-testid="grid-services">
-        {services.map((s) => (
-          <Card key={s.id} className="border bg-card/70" data-testid={`card-service-${s.id}`}>
-            <div className="p-5">
-              <div className="text-xs text-muted-foreground" data-testid={`text-service-label-${s.id}`}>
-                Service
-              </div>
-              <div className="mt-1 font-medium" data-testid={`text-service-title-${s.id}`}>
-                {s.title}
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground" data-testid={`text-service-desc-${s.id}`}>
-                {s.desc}
-              </p>
-              <ul className="mt-4 space-y-2 text-sm" data-testid={`list-service-bullets-${s.id}`}>
-                {s.bullets.map((b) => (
-                  <li key={b} className="flex items-center gap-2" data-testid={`item-service-${s.id}-${b}`}>
-                    <span className="h-1.5 w-1.5 rounded-full bg-foreground/70" />
-                    <span>{b}</span>
-                  </li>
-                ))}
-              </ul>
-              <div className="mt-5 flex items-center justify-between" data-testid={`row-service-actions-${s.id}`}>
-                <Button variant="outline" size="sm" data-testid={`button-scope-${s.id}`}>
-                  See scope
-                </Button>
-                <Button size="sm" className="gap-2" data-testid={`button-book-${s.id}`}>
-                  Book <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </Card>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function CaseStudiesSection() {
-  const sectors = useMemo(() => {
-    const s = Array.from(new Set(caseStudies.map((c) => c.sector)));
-    return ["All", ...s];
-  }, []);
-
-  const [sector, setSector] = useState("All");
-
-  const filtered = useMemo(() => {
-    if (sector === "All") return caseStudies;
-    return caseStudies.filter((c) => c.sector === sector);
-  }, [sector]);
+function ProjectsSection() {
+  const projects = [
+    {
+      title: "VidGrid",
+      desc: "Flexible multiviewer for editors focused on news networks",
+      image: "https://tk.gg/cdn-cgi/image/onerror=redirect,width=1918,height=958,format=webp/_astro/vidgrid.wqdMUhND.png"
+    },
+    {
+      title: "Project Push",
+      desc: "Over 200,000 news push notifications tracked and categorised",
+      image: "https://tk.gg/cdn-cgi/image/onerror=redirect,width=444,height=194,format=webp/_astro/project-push.CJyfzys-.png"
+    },
+    {
+      title: "Bsky Explorer",
+      desc: "An app to explore the Bluesky API visually",
+      image: "https://tk.gg/cdn-cgi/image/onerror=redirect,width=1222,height=625,format=webp/_astro/bsky-explorer.CeO0FXWB.png"
+    }
+  ];
 
   return (
-    <section id="case-studies" className="mx-auto max-w-6xl px-4 pt-14" data-testid="section-case-studies">
-      <SectionHeading
-        eyebrow="Case studies"
-        title="By sector"
-        desc="A few representative builds. Filter by the kind of team you’re running."
-        icon={<FileText className="h-6 w-6 text-muted-foreground" />}
-      />
-
-      <div className="mb-4 flex flex-wrap items-center gap-2" data-testid="row-sector-filters">
-        {sectors.map((s) => (
-          <Button
-            key={s}
-            size="sm"
-            variant={s === sector ? "default" : "outline"}
-            data-testid={`button-sector-${s.toLowerCase().replaceAll(" ", "-")}`}
-            onClick={() => setSector(s)}
-          >
-            {s}
-          </Button>
-        ))}
-      </div>
-
-      <div className="grid gap-3 lg:grid-cols-3" data-testid="grid-case-studies">
-        {filtered.map((cs) => (
-          <Card key={cs.id} className="border bg-card/70" data-testid={`card-case-${cs.id}`}>
-            <div className="p-5">
-              <div className="flex items-center justify-between" data-testid={`row-case-top-${cs.id}`}>
-                <Badge variant="secondary" data-testid={`badge-case-sector-${cs.id}`}>
-                  {cs.sector}
-                </Badge>
-                <div className="text-xs text-muted-foreground" data-testid={`text-case-year-${cs.id}`}>
-                  {cs.year}
-                </div>
-              </div>
-              <div className="mt-2 font-medium" data-testid={`text-case-title-${cs.id}`}>
-                {cs.title}
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground" data-testid={`text-case-summary-${cs.id}`}>
-                {cs.summary}
-              </p>
-              <div className="mt-4 flex flex-wrap gap-2" data-testid={`row-case-outcomes-${cs.id}`}>
-                {cs.outcomes.map((o) => (
-                  <Badge key={o} variant="outline" data-testid={`badge-case-outcome-${cs.id}-${o}`}>
-                    {o}
-                  </Badge>
-                ))}
-              </div>
-              <div className="mt-5 flex items-center justify-between" data-testid={`row-case-actions-${cs.id}`}>
-                <Button variant="ghost" className="px-0 gap-2" data-testid={`button-case-read-${cs.id}`}>
-                  View <ArrowRight className="h-4 w-4" />
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-2"
-                  data-testid={`button-case-links-${cs.id}`}
-                >
-                  Links <ExternalLink className="h-4 w-4" />
-                </Button>
-              </div>
+    <section id="agency" className="mx-auto max-w-4xl px-4 py-12" data-testid="section-projects">
+      <h2 className="mb-8 text-2xl font-bold tracking-tight">Projects</h2>
+      <div className="grid gap-12">
+        {projects.map((p, idx) => (
+          <div key={idx} className="group flex flex-col gap-6 md:flex-row md:items-center">
+            <div className="flex-1 overflow-hidden rounded-lg border bg-muted">
+              <img src={p.image} alt={p.title} className="aspect-video w-full object-cover transition-transform duration-500 group-hover:scale-105" />
             </div>
-          </Card>
+            <div className="flex-1">
+              <h3 className="text-xl font-bold">{p.title}</h3>
+              <p className="mt-2 text-muted-foreground">{p.desc}</p>
+              <Button variant="outline" size="sm" className="mt-4">
+                View project
+              </Button>
+            </div>
+          </div>
         ))}
       </div>
     </section>
@@ -771,353 +504,41 @@ function CaseStudiesSection() {
 }
 
 function ArtifactsSection() {
-  const [q, setQ] = useState("");
-
-  const filtered = useMemo(() => {
-    const qq = q.trim().toLowerCase();
-    if (!qq) return artifacts;
-    return artifacts.filter((a) =>
-      [a.title, a.note, a.kind, a.tag].some((v) => v.toLowerCase().includes(qq)),
-    );
-  }, [q]);
-
   return (
-    <section id="artifacts" className="mx-auto max-w-6xl px-4 pt-14" data-testid="section-artifacts">
-      <SectionHeading
-        eyebrow="Artifacts"
-        title="Links to everything"
-        desc="Documents, templates, repos, and tools—kept tidy and searchable."
-        icon={<BookOpen className="h-6 w-6 text-muted-foreground" />}
-      />
-
-      <div
-        className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between"
-        data-testid="row-artifacts-controls"
-      >
-        <div className="relative w-full sm:max-w-md" data-testid="wrap-search">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search artifacts…"
-            className="pl-9"
-            data-testid="input-artifacts-search"
-          />
-        </div>
-        <div className="flex flex-wrap gap-2" data-testid="row-artifacts-tags">
-          {["agency", "ops", "writing", "ai"].map((t) => (
-            <Badge key={t} variant="secondary" data-testid={`badge-tag-${t}`}>
-              {t}
-            </Badge>
-          ))}
-        </div>
-      </div>
-
-      <div className="grid gap-3 lg:grid-cols-2" data-testid="grid-artifacts">
-        {filtered.map((a) => (
-          <Card key={a.id} className="border bg-card/70" data-testid={`card-artifact-${a.id}`}>
-            <div className="p-5">
-              <div className="flex items-start justify-between gap-4" data-testid={`row-artifact-top-${a.id}`}>
-                <div>
-                  <div className="text-xs text-muted-foreground" data-testid={`text-artifact-kind-${a.id}`}>
-                    {a.kind.toUpperCase()} • {a.tag}
-                  </div>
-                  <div className="mt-1 font-medium" data-testid={`text-artifact-title-${a.id}`}>
-                    {a.title}
-                  </div>
-                </div>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  className="gap-2"
-                  data-testid={`button-open-artifact-${a.id}`}
-                >
-                  Open <ExternalLink className="h-4 w-4" />
-                </Button>
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground" data-testid={`text-artifact-note-${a.id}`}>
-                {a.note}
-              </p>
-            </div>
+    <section id="artifacts" className="mx-auto max-w-4xl px-4 py-12" data-testid="section-artifacts">
+      <h2 className="mb-8 text-2xl font-bold tracking-tight">Artifacts</h2>
+      <div className="grid gap-4 sm:grid-cols-2">
+        {artifacts.map((a) => (
+          <Card key={a.id} className="p-4 bg-muted/30 hover:bg-muted/50 transition-colors border-none shadow-none rounded-none border-l-2 border-primary/20">
+             <div className="flex justify-between items-start">
+               <div>
+                 <span className="text-[10px] uppercase tracking-wider text-muted-foreground font-bold">{a.kind}</span>
+                 <h3 className="font-bold text-lg leading-tight mt-1">{a.title}</h3>
+               </div>
+               <ExternalLink className="h-4 w-4 text-muted-foreground" />
+             </div>
+             <p className="mt-2 text-sm text-muted-foreground">{a.note}</p>
           </Card>
         ))}
       </div>
-    </section>
-  );
-}
-
-function VideosSection() {
-  return (
-    <section id="videos" className="mx-auto max-w-6xl px-4 pt-14" data-testid="section-videos">
-      <SectionHeading
-        eyebrow="Videos"
-        title="Interviews + self-produced"
-        desc="A place for conversations and short walkthroughs."
-        icon={<PlayCircle className="h-6 w-6 text-muted-foreground" />}
-      />
-
-      <div className="grid gap-3 lg:grid-cols-3" data-testid="grid-videos">
-        {videos.map((v) => (
-          <Card key={v.id} className="border bg-card/70" data-testid={`card-video-${v.id}`}>
-            <div className="p-5">
-              <div className="flex items-center justify-between" data-testid={`row-video-top-${v.id}`}>
-                <Badge variant="secondary" data-testid={`badge-video-kind-${v.id}`}>
-                  {v.kind}
-                </Badge>
-                <div className="text-xs text-muted-foreground" data-testid={`text-video-duration-${v.id}`}>
-                  {v.duration}
-                </div>
-              </div>
-              <div className="mt-2 font-medium" data-testid={`text-video-title-${v.id}`}>
-                {v.title}
-              </div>
-              <p className="mt-3 text-sm text-muted-foreground" data-testid={`text-video-topic-${v.id}`}>
-                Topic: {v.topic}
-              </p>
-              <div className="mt-5 flex items-center justify-between" data-testid={`row-video-actions-${v.id}`}>
-                <Button variant="outline" size="sm" className="gap-2" data-testid={`button-watch-${v.id}`}>
-                  Watch <PlayCircle className="h-4 w-4" />
-                </Button>
-                <Button variant="ghost" className="px-0 gap-2" data-testid={`button-video-notes-${v.id}`}>
-                  Notes <ArrowRight className="h-4 w-4" />
-                </Button>
-              </div>
-            </div>
-          </Card>
-        ))}
-      </div>
-    </section>
-  );
-}
-
-function ArticleChatSection() {
-  const [selected, setSelected] = useState("What I learned building reliable AI workflows");
-  const [input, setInput] = useState("");
-  const [messages, setMessages] = useState<
-    { role: "user" | "assistant"; text: string }[]
-  >([
-    {
-      role: "assistant",
-      text: "Pick an article and ask a question. This is a UI-only prototype (no real AI yet).",
-    },
-  ]);
-
-  const suggested = [
-    "Summarize the main takeaways",
-    "What’s the checklist I should follow?",
-    "Give me a 5-bullet action plan",
-  ];
-
-  function send(text: string) {
-    const t = text.trim();
-    if (!t) return;
-
-    setMessages((m) => [...m, { role: "user", text: t }]);
-    setInput("");
-
-    window.setTimeout(() => {
-      setMessages((m) => [
-        ...m,
-        {
-          role: "assistant",
-          text:
-            "Mock answer: In the full version, this would cite the article and respond with grounded excerpts. For now, try changing the article and asking a more specific question.",
-        },
-      ]);
-    }, 450);
-  }
-
-  return (
-    <section id="article-chat" className="mx-auto max-w-6xl px-4 pt-14" data-testid="section-article-chat">
-      <SectionHeading
-        eyebrow="Chat"
-        title="Chat with articles"
-        desc="Prototype interaction: pick an essay and ask questions."
-        icon={<MessageSquare className="h-6 w-6 text-muted-foreground" />}
-      />
-
-      <div className="grid gap-3 lg:grid-cols-12" data-testid="grid-chat">
-        <Card className="border bg-card/70 lg:col-span-4" data-testid="card-chat-sidebar">
-          <div className="p-5">
-            <div className="text-xs uppercase tracking-widest text-muted-foreground" data-testid="text-chat-sidebar-label">
-              Articles
-            </div>
-            <div className="mt-3 grid gap-2" data-testid="list-articles">
-              {[
-                "What I learned building reliable AI workflows",
-                "The agency playbook for small teams",
-                "A better way to write case studies",
-              ].map((t) => (
-                <Button
-                  key={t}
-                  variant={t === selected ? "default" : "outline"}
-                  className="justify-start"
-                  data-testid={`button-article-${t.toLowerCase().replaceAll(" ", "-")}`}
-                  onClick={() => setSelected(t)}
-                >
-                  {t}
-                </Button>
-              ))}
-            </div>
-            <Separator className="my-4" />
-            <div className="text-xs text-muted-foreground" data-testid="text-chat-sidebar-note">
-              Selected:
-            </div>
-            <div className="mt-1 font-medium" data-testid="text-chat-selected">
-              {selected}
-            </div>
-          </div>
-        </Card>
-
-        <Card className="border bg-card/70 lg:col-span-8" data-testid="card-chat-main">
-          <div className="flex h-[420px] flex-col p-5">
-            <div className="flex items-center justify-between" data-testid="row-chat-top">
-              <div>
-                <div className="text-xs text-muted-foreground" data-testid="text-chat-context">
-                  Context
-                </div>
-                <div className="mt-1 font-medium" data-testid="text-chat-title">
-                  {selected}
-                </div>
-              </div>
-              <Badge variant="secondary" data-testid="badge-chat-mode">
-                UI prototype
-              </Badge>
-            </div>
-
-            <div className="mt-4 flex-1 space-y-3 overflow-auto pr-2" data-testid="list-chat-messages">
-              {messages.map((m, idx) => (
-                <div
-                  key={idx}
-                  className={
-                    "max-w-[88%] rounded-xl border px-3 py-2 text-sm " +
-                    (m.role === "user"
-                      ? "ml-auto bg-foreground text-background border-foreground/10"
-                      : "bg-background")
-                  }
-                  data-testid={`message-${m.role}-${idx}`}
-                >
-                  {m.text}
-                </div>
-              ))}
-            </div>
-
-            <div className="mt-4" data-testid="row-chat-suggested">
-              <div className="mb-2 text-xs text-muted-foreground" data-testid="text-suggested-label">
-                Suggested
-              </div>
-              <div className="flex flex-wrap gap-2" data-testid="row-suggested-chips">
-                {suggested.map((s) => (
-                  <Button
-                    key={s}
-                    variant="outline"
-                    size="sm"
-                    className="gap-2"
-                    data-testid={`button-suggested-${s.toLowerCase().replaceAll(" ", "-")}`}
-                    onClick={() => send(s)}
-                  >
-                    {s}
-                  </Button>
-                ))}
-              </div>
-            </div>
-
-            <div className="mt-3 flex gap-2" data-testid="row-chat-input">
-              <Textarea
-                value={input}
-                onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask something…"
-                className="min-h-[44px] resize-none"
-                data-testid="input-chat"
-              />
-              <Button className="gap-2" data-testid="button-send" onClick={() => send(input)}>
-                Send <ArrowRight className="h-4 w-4" />
-              </Button>
-            </div>
-          </div>
-        </Card>
-      </div>
-    </section>
-  );
-}
-
-function SubscribeSection() {
-  return (
-    <section id="subscribe" className="mx-auto max-w-6xl px-4 pt-14" data-testid="section-subscribe">
-      <Card className="grain border bg-card/70" data-testid="card-subscribe">
-        <div className="grid gap-8 p-6 sm:p-8 lg:grid-cols-12">
-          <div className="lg:col-span-7">
-            <div className="text-xs uppercase tracking-widest text-muted-foreground" data-testid="text-subscribe-label">
-              Newsletter
-            </div>
-            <div className="mt-2 font-serif text-3xl tracking-tight" data-testid="text-subscribe-title">
-              Get one useful thing each week
-            </div>
-            <p className="mt-2 text-sm text-muted-foreground" data-testid="text-subscribe-desc">
-              No spam. Just field notes, case studies, and the occasional template.
-            </p>
-          </div>
-          <div className="lg:col-span-5">
-            <div className="grid gap-2" data-testid="form-subscribe">
-              <Input type="email" placeholder="you@domain.com" data-testid="input-email" />
-              <Button className="gap-2" data-testid="button-join">
-                Join <ArrowRight className="h-4 w-4" />
-              </Button>
-              <div className="text-xs text-muted-foreground" data-testid="text-subscribe-footnote">
-                Prototype form (no backend). We can wire this to your email tool later.
-              </div>
-            </div>
-          </div>
-        </div>
-      </Card>
     </section>
   );
 }
 
 function ContactSection() {
   return (
-    <section id="contact" className="mx-auto max-w-6xl px-4 py-16" data-testid="section-contact">
-      <div className="grid gap-8 lg:grid-cols-12">
-        <div className="lg:col-span-6">
-          <div className="text-xs uppercase tracking-widest text-muted-foreground" data-testid="text-contact-label">
-            Contact
-          </div>
-          <div className="mt-2 font-serif text-3xl tracking-tight" data-testid="text-contact-title">
-            Let’s build something useful
-          </div>
-          <p className="mt-2 text-sm text-muted-foreground" data-testid="text-contact-desc">
-            If you’re exploring AI copilots, internal tools, or knowledge search, send a note with context and constraints.
-          </p>
-          <div className="mt-5 flex flex-wrap gap-2" data-testid="row-contact-links">
-            <Button variant="outline" className="gap-2" data-testid="button-email">
-              Email <ArrowRight className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              className="gap-2"
-              data-testid="button-calendly"
-              onClick={() => window.open('https://calendly.com/human-agency/30min', '_blank')}
-            >
-              Book a call <ArrowRight className="h-4 w-4" />
-            </Button>
-          </div>
+    <section id="contact" className="mx-auto max-w-4xl px-4 py-20" data-testid="section-contact">
+      <div className="rounded-lg border bg-muted/30 p-8">
+        <h2 className="text-2xl font-bold tracking-tight">Get in touch</h2>
+        <p className="mt-2 text-muted-foreground">If you're exploring AI copilots or internal tools, I'd love to chat.</p>
+        <div className="mt-6 flex flex-wrap gap-4">
+           <Button className="gap-2" onClick={() => window.open('https://calendly.com/human-agency/30min', '_blank')}>
+            Book a call <ArrowRight className="h-4 w-4" />
+           </Button>
+           <Button variant="outline" onClick={() => window.open('mailto:matt@tk.gg', '_blank')}>
+            Send email
+           </Button>
         </div>
-
-        <Card className="border bg-card/70 lg:col-span-6" data-testid="card-contact">
-          <div className="p-6" data-testid="form-contact">
-            <div className="grid gap-3">
-              <Input placeholder="Name" data-testid="input-name" />
-              <Input placeholder="Email" data-testid="input-contact-email" />
-              <Textarea placeholder="What are you building?" data-testid="input-message" />
-              <Button className="gap-2" data-testid="button-send-contact">
-                Send message <ArrowRight className="h-4 w-4" />
-              </Button>
-              <div className="text-xs text-muted-foreground" data-testid="text-contact-footnote">
-                Prototype form (no backend). We’ll wire it up when you’re ready.
-              </div>
-            </div>
-          </div>
-        </Card>
       </div>
     </section>
   );
@@ -1125,48 +546,19 @@ function ContactSection() {
 
 export default function HomePage() {
   return (
-    <div className="min-h-screen" data-testid="page-home">
+    <div className="min-h-screen selection:bg-primary selection:text-primary-foreground" data-testid="page-home">
       <TopNav />
       <main>
         <Hero />
         <NewsletterSection />
-        <AgencySection />
-        <CaseStudiesSection />
+        <ProjectsSection />
         <ArtifactsSection />
-        <VideosSection />
-        <ArticleChatSection />
-        <SubscribeSection />
         <ContactSection />
       </main>
-      <footer className="border-t" data-testid="footer">
-        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-10 sm:flex-row sm:items-center sm:justify-between">
-          <div className="text-sm text-muted-foreground" data-testid="text-footer-left">
-            © {new Date().getFullYear()} {brand.name}. Minimal by design.
-          </div>
-          <div className="flex flex-wrap items-center gap-4 text-sm" data-testid="row-footer-links">
-            <a
-              href="#"
-              className="underline-fx text-muted-foreground hover:text-foreground"
-              data-testid="link-footer-x"
-            >
-              X
-            </a>
-            <a
-              href="#"
-              className="underline-fx text-muted-foreground hover:text-foreground"
-              data-testid="link-footer-linkedin"
-            >
-              LinkedIn
-            </a>
-            <a
-              href="#"
-              className="underline-fx text-muted-foreground hover:text-foreground"
-              data-testid="link-footer-github"
-            >
-              GitHub
-            </a>
-          </div>
-        </div>
+      <footer className="mx-auto max-w-4xl border-t px-4 py-10" data-testid="footer">
+        <p className="text-sm text-muted-foreground">
+          © {new Date().getFullYear()} {brand.name}. Minimal by design.
+        </p>
       </footer>
     </div>
   );

@@ -361,8 +361,64 @@ function Pill({ children }: { children: React.ReactNode }) {
   );
 }
 
+function LoginModal({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+  return (
+    <AnimatePresence>
+      {isOpen && (
+        <div className="fixed inset-0 z-[110] flex items-center justify-center p-4">
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={onClose}
+            className="absolute inset-0 bg-background/80 backdrop-blur-sm"
+          />
+          <motion.div
+            initial={{ opacity: 0, scale: 0.95, y: 10 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.95, y: 10 }}
+            className="relative w-full max-w-md overflow-hidden rounded-2xl border bg-card p-8 shadow-2xl"
+          >
+            <Button
+              variant="ghost"
+              size="icon"
+              className="absolute right-4 top-4"
+              onClick={onClose}
+            >
+              <X className="h-4 w-4" />
+            </Button>
+            <div className="mb-8 text-center">
+              <h2 className="font-serif text-3xl tracking-tight">Client Login</h2>
+              <p className="mt-2 text-sm text-muted-foreground">
+                Access your project dashboard, shared artifacts, and billing.
+              </p>
+            </div>
+            <div className="space-y-4">
+              <div className="space-y-2">
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Email</label>
+                <Input type="email" placeholder="client@company.com" className="bg-muted/50" />
+              </div>
+              <div className="space-y-2">
+                <label className="text-xs font-mono uppercase tracking-widest text-muted-foreground">Password</label>
+                <Input type="password" placeholder="••••••••" className="bg-muted/50" />
+              </div>
+              <Button className="w-full" onClick={onClose}>
+                Sign In
+              </Button>
+            </div>
+            <div className="mt-6 text-center text-xs text-muted-foreground">
+              New client? <a href="#contact" onClick={onClose} className="text-primary underline-fx">Get in touch</a> to start a project.
+            </div>
+          </motion.div>
+        </div>
+      )}
+    </AnimatePresence>
+  );
+}
+
 export function TopNav() {
   const [location] = useLocation();
+  const [showLogin, setShowLogin] = useState(false);
 
   const items = [
     { href: "/", label: "Home" },
@@ -412,6 +468,15 @@ export function TopNav() {
 
         <div className="flex items-center gap-2" data-testid="actions-top">
           <Button
+            variant="ghost"
+            size="sm"
+            className="hidden sm:flex"
+            onClick={() => setShowLogin(true)}
+            data-testid="button-login"
+          >
+            Login
+          </Button>
+          <Button
             size="sm"
             data-testid="button-contact"
             onClick={() => {
@@ -423,6 +488,7 @@ export function TopNav() {
           </Button>
         </div>
       </div>
+      <LoginModal isOpen={showLogin} onClose={() => setShowLogin(false)} />
     </div>
   );
 }

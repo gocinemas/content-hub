@@ -423,10 +423,10 @@ export function TopNav() {
 
   const items = [
     { href: "/", label: "Home" },
+    { href: "/ai", label: "AI" },
     { href: "/newsletter", label: "Newsletter" },
-    { href: "/agency", label: "AI Agency" },
-    { href: "/artifacts", label: "Artifacts" },
     { href: "/ideas", label: "Ideas" },
+    { href: "/artifacts", label: "Artifacts" },
   ];
 
   return (
@@ -1332,7 +1332,6 @@ export default function HomePage() {
         <Hero />
         <NewsletterSection />
         <AdvisorSection />
-        <AgencySection />
         <CaseStudiesSection />
         <ArtifactsSection />
         <VideosSection />

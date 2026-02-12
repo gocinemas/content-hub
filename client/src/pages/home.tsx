@@ -731,22 +731,27 @@ function AdvisorSection() {
     <section id="advisor" className="mx-auto max-w-6xl px-4 pt-48 pb-24" data-testid="section-advisor">
       <SectionHeading
         eyebrow="Advisory"
-        title="Other products"
-        desc="Helping teams bridge the gap between product strategy and engineering."
+        title="Portfolio & Partnerships"
+        desc="Helping teams bridge the gap between product strategy and engineering. I actively advise and recommend these platforms."
       />
       <div className="grid gap-20 md:grid-cols-2">
         {advisorRoles.map((role) => (
           <div key={role.product} className="group border-l border-border/20 pl-10 transition-colors hover:border-primary/40">
             <div className="flex items-center justify-between">
-              <h3 className="font-serif text-4xl tracking-tight">{role.product}</h3>
+              <h3 className="font-serif text-4xl tracking-tight italic">{role.product}</h3>
               <ExternalLink className="h-4 w-4 text-muted-foreground/10 group-hover:text-primary transition-colors" />
             </div>
             <div className="mt-4 font-mono text-[9px] uppercase tracking-[0.3em] text-primary/40">
               {role.role}
             </div>
-            <p className="mt-8 text-lg leading-relaxed text-muted-foreground/40 font-light">
+            <p className="mt-8 text-lg leading-relaxed text-muted-foreground/40 font-light italic">
               {role.desc}
             </p>
+            <div className="mt-8">
+              <button className="underline-fx text-[10px] font-medium uppercase tracking-[0.3em] text-foreground/60 hover:text-foreground transition-colors">
+                Explore {role.product}
+              </button>
+            </div>
           </div>
         ))}
       </div>
@@ -1028,7 +1033,6 @@ function ArticleChatSection() {
         eyebrow="Chat"
         title="Chat with articles"
         desc="Prototype interaction: pick an essay and ask questions."
-        icon={<MessageSquare className="h-6 w-6 text-muted-foreground" />}
       />
 
       <div className="grid gap-3 lg:grid-cols-12" data-testid="grid-chat">

@@ -91,10 +91,10 @@ export default function IdeasPage() {
       <TopNav />
       <main className="mx-auto max-w-6xl px-4 py-32">
         <div className="mb-24 max-w-2xl">
-          <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground/40 mb-4">Concepts</div>
-          <h1 className="font-serif text-5xl tracking-tight mb-8 italic">Open Ideas</h1>
+          <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground/40 mb-4">Database</div>
+          <h1 className="font-serif text-5xl tracking-tight mb-8 italic">Idea Database</h1>
           <p className="text-xl text-muted-foreground/60 leading-relaxed font-light italic">
-            A curated set of concepts for anyone to build. Categorized by industry to help you find your next project.
+            A curated database of concepts for you to build. Get inspired, iterate, or steal them to bring something new to life.
           </p>
         </div>
 

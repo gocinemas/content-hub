@@ -497,104 +497,54 @@ export function TopNav() {
 
 function Hero() {
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-14 sm:pt-18" data-testid="section-hero">
-      <div className="grid items-end gap-10 lg:grid-cols-12">
+    <section className="mx-auto max-w-6xl px-4 pt-32 sm:pt-40" data-testid="section-hero">
+      <div className="flex flex-col items-center text-center">
         <motion.div
-          className="lg:col-span-7"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: "easeOut" }}
+          transition={{ duration: 0.8, ease: "easeOut" }}
         >
-          <div className="mb-4 flex flex-wrap gap-2" data-testid="row-hero-pills">
+          <div className="mb-8 flex flex-wrap justify-center gap-4" data-testid="row-hero-pills">
             <Pill>Weekly newsletter</Pill>
             <Pill>AI agency services</Pill>
-            <Pill>Case studies by sector</Pill>
+            <Pill>Portfolio & Partnerships</Pill>
             <Pill>Artifacts + links</Pill>
           </div>
           <h1
-          className="font-serif text-6xl tracking-tighter sm:text-8xl"
-          data-testid="text-hero-title"
-        >
-          A calm home for
-          <span className="block mt-4">writing + shipped work.</span>
-        </h1>
-        <p
-          className="mt-12 max-w-xl text-xl text-muted-foreground/30 leading-relaxed font-light italic"
-          data-testid="text-hero-subtitle"
-        >
-          {brand.bio} Browse by sector, save artifacts, and (soon) chat with articles.
-        </p>
-          <div className="mt-6 flex flex-wrap gap-2" data-testid="row-hero-cta">
-            <Button
-              className="gap-2"
+            className="font-serif text-6xl tracking-tighter sm:text-8xl"
+            data-testid="text-hero-title"
+          >
+            A calm home for
+            <span className="block mt-4 italic">writing + shipped work.</span>
+          </h1>
+          <p
+            className="mt-12 max-w-2xl text-xl text-muted-foreground/30 leading-relaxed font-light italic"
+            data-testid="text-hero-subtitle"
+          >
+            {brand.bio} Access the newsletter, explore our AI services, and browse my portfolio of strategic partnerships.
+          </p>
+          <div className="mt-16 flex flex-wrap justify-center gap-10" data-testid="row-hero-cta">
+            <button
+              className="underline-fx text-xs font-medium uppercase tracking-[0.3em]"
               data-testid="button-view-articles"
               onClick={() => {
                 const el = document.getElementById("newsletter");
                 el?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
             >
-              Browse newsletter <ArrowRight className="h-4 w-4" />
-            </Button>
-            <Button
-              variant="outline"
-              className="gap-2"
-              data-testid="button-view-services"
+              Browse newsletter
+            </button>
+            <button
+              className="underline-fx text-xs font-medium uppercase tracking-[0.3em]"
+              data-testid="button-view-portfolio"
               onClick={() => {
-                const el = document.getElementById("agency");
+                const el = document.getElementById("advisor");
                 el?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
             >
-              AI agency services <Briefcase className="h-4 w-4" />
-            </Button>
+              View Portfolio
+            </button>
           </div>
-        </motion.div>
-
-        <motion.div
-          className="lg:col-span-5"
-          initial={{ opacity: 0, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.7, delay: 0.05, ease: "easeOut" }}
-        >
-          <Card
-            className="grain overflow-hidden border bg-card/70 p-5 shadow-sm"
-            data-testid="card-hero"
-          >
-            <div
-              className="flex items-start justify-between gap-4"
-              data-testid="row-hero-card-top"
-            >
-              <div>
-                <div className="text-xs text-muted-foreground" data-testid="text-hero-card-label">
-                  Now shipping
-                </div>
-                <div className="mt-1 font-medium" data-testid="text-hero-card-title">
-                  Article chat (prototype)
-                </div>
-              </div>
-              <Badge variant="secondary" data-testid="badge-hero-card">
-                Mock
-              </Badge>
-            </div>
-            <p className="mt-3 text-sm text-muted-foreground" data-testid="text-hero-card-desc">
-              In this prototype, chats are local (no API). In a full app we’d connect your
-              real articles and an AI model.
-            </p>
-            <Separator className="my-4" />
-            <div className="grid gap-3" data-testid="grid-hero-card-actions">
-              <div className="flex items-center gap-2 text-sm" data-testid="row-hero-card-item-1">
-                <MessageSquare className="h-4 w-4 text-muted-foreground" />
-                <span>Ask questions about any article.</span>
-              </div>
-              <div className="flex items-center gap-2 text-sm" data-testid="row-hero-card-item-2">
-                <Filter className="h-4 w-4 text-muted-foreground" />
-                <span>Filter case studies by sector.</span>
-              </div>
-              <div className="flex items-center gap-2 text-sm" data-testid="row-hero-card-item-3">
-                <Search className="h-4 w-4 text-muted-foreground" />
-                <span>Search your artifact library.</span>
-              </div>
-            </div>
-          </Card>
         </motion.div>
       </div>
     </section>

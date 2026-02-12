@@ -9,6 +9,7 @@ import NewsletterPage from "@/pages/newsletter";
 import AIPage from "@/pages/ai";
 import ArtifactsPage from "@/pages/artifacts";
 import IdeasPage from "@/pages/ideas";
+import PortfolioPage from "@/pages/portfolio";
 
 function Router() {
   return (
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/ai" component={AIPage} />
       <Route path="/artifacts" component={ArtifactsPage} />
       <Route path="/ideas" component={IdeasPage} />
+      <Route path="/portfolio" component={PortfolioPage} />
       <Route component={NotFound} />
     </Switch>
   );

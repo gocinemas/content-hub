@@ -426,6 +426,7 @@ export function TopNav() {
     { href: "/ai", label: "AI" },
     { href: "/newsletter", label: "Newsletter" },
     { href: "/ideas", label: "Ideas" },
+    { href: "/portfolio", label: "Portfolio" },
     { href: "/artifacts", label: "Artifacts" },
   ];
 
@@ -1285,10 +1286,6 @@ export default function HomePage() {
       <main>
         <Hero />
         <NewsletterSection />
-        <AdvisorSection />
-        <CaseStudiesSection />
-        <ArtifactsSection />
-        <VideosSection />
         <ArticleChatSection />
         <SubscribeSection />
         <ContactSection />

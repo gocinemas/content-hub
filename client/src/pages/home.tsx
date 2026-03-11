@@ -72,8 +72,13 @@ export function TopNav() {
 
         <div className="flex items-center gap-4">
           <ThemeToggle />
-          <Button className="h-9 px-6 bg-foreground text-background rounded-full hover:bg-foreground/90 font-medium text-sm" size="sm" data-testid="button-contact" onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}>
-            Contact
+          <Link href="/client-portal">
+            <Button variant="ghost" size="sm" className="hidden sm:inline-flex text-sm font-medium hover:bg-foreground/5 rounded-full px-4" data-testid="button-portal">
+              Client Portal
+            </Button>
+          </Link>
+          <Button className="h-10 px-6 bg-foreground text-background rounded-full hover:bg-foreground/90 font-medium text-sm shadow-md" size="sm" data-testid="button-contact" onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}>
+            Book Consultation
           </Button>
         </div>
       </div>

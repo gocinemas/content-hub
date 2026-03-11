@@ -9,6 +9,7 @@ import NewsletterPage from "@/pages/newsletter";
 import AIPage from "@/pages/ai";
 import IdeasPage from "@/pages/ideas";
 import CaseStudiesPage from "@/pages/case-studies";
+import ClientPortalPage from "@/pages/client-portal";
 
 function Router() {
   return (
@@ -18,6 +19,7 @@ function Router() {
       <Route path="/ai" component={AIPage} />
       <Route path="/ideas" component={IdeasPage} />
       <Route path="/case-studies" component={CaseStudiesPage} />
+      <Route path="/client-portal" component={ClientPortalPage} />
       <Route component={NotFound} />
     </Switch>
   );

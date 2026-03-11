@@ -49,19 +49,19 @@ export default function CaseStudiesPage() {
     <div className="min-h-screen">
       <TopNav />
       <main className="mx-auto max-w-7xl px-8">
-        <section className="py-32 md:py-48" data-testid="section-header">
-          <h1 className="text-6xl md:text-7xl font-light tracking-tight leading-tight mb-8">
+        <section className="py-16 md:py-24" data-testid="section-header">
+          <h1 className="text-4xl md:text-5xl font-medium tracking-tight mb-4">
             Case Studies
           </h1>
-          <p className="text-xl text-foreground/60 leading-relaxed max-w-2xl">
-            Real projects. Measurable impact. Built for teams that care about reliability.
+          <p className="text-base text-foreground/70 max-w-2xl">
+            Real projects. Measurable impact. Built for reliability.
           </p>
         </section>
 
-        <div className="flex flex-wrap gap-4 py-8 border-t border-b border-border/40 mb-12" data-testid="filters">
+        <div className="flex flex-wrap gap-2 py-6 border-t border-b border-border/40 mb-8" data-testid="filters">
           <button
             onClick={() => setSelectedSector(null)}
-            className={`px-4 py-2 rounded-full text-sm font-light transition-colors ${
+            className={`px-3 py-2 rounded-full text-xs font-medium transition-colors ${
               selectedSector === null
                 ? "bg-foreground text-background"
                 : "text-foreground/60 hover:text-foreground border border-foreground/20"
@@ -74,7 +74,7 @@ export default function CaseStudiesPage() {
             <button
               key={sector}
               onClick={() => setSelectedSector(selectedSector === sector ? null : sector)}
-              className={`px-4 py-2 rounded-full text-sm font-light transition-colors ${
+              className={`px-3 py-2 rounded-full text-xs font-medium transition-colors ${
                 selectedSector === sector
                   ? "bg-foreground text-background"
                   : "text-foreground/60 hover:text-foreground border border-foreground/20"
@@ -88,13 +88,13 @@ export default function CaseStudiesPage() {
 
         <div className="space-y-0" data-testid="studies">
           {filtered.map((cs) => (
-            <div key={cs.id} className="border-b border-border/40 py-12 hover:bg-foreground/2 transition-colors px-8 -mx-8" data-testid={`case-${cs.id}`}>
-              <p className="text-xs text-foreground/40 uppercase tracking-widest mb-3">{cs.sector} • {cs.year}</p>
-              <h3 className="text-3xl font-light tracking-tight mb-4">{cs.title}</h3>
-              <p className="text-lg text-foreground/60 max-w-2xl mb-8">{cs.summary}</p>
-              <div className="grid sm:grid-cols-3 gap-8">
+            <div key={cs.id} className="border-b border-border/40 py-8 hover:bg-foreground/2 transition-colors px-8 -mx-8" data-testid={`case-${cs.id}`}>
+              <p className="text-xs text-foreground/50 uppercase tracking-widest mb-2">{cs.sector} • {cs.year}</p>
+              <h3 className="text-lg font-medium mb-2">{cs.title}</h3>
+              <p className="text-sm text-foreground/70 max-w-2xl mb-4">{cs.summary}</p>
+              <div className="grid sm:grid-cols-3 gap-6">
                 {cs.outcomes.map((outcome, idx) => (
-                  <div key={idx} className="text-sm text-foreground/60 font-light">
+                  <div key={idx} className="text-xs text-foreground/70">
                     {outcome}
                   </div>
                 ))}
@@ -103,6 +103,17 @@ export default function CaseStudiesPage() {
           ))}
         </div>
       </main>
+
+      {/* Floating CTA */}
+      <div className="fixed bottom-8 right-8 z-40 flex flex-col gap-2">
+        <button
+          onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
+          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all shadow-lg hover:shadow-xl font-medium text-sm"
+          data-testid="button-floating-contact"
+        >
+          Get Started
+        </button>
+      </div>
     </div>
   );
 }

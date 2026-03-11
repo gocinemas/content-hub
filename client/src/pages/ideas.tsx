@@ -1,6 +1,6 @@
 import { TopNav } from "./home";
 import { useState, useMemo } from "react";
-import { Search, Download } from "lucide-react";
+import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
 
 type Artifact = {
@@ -33,11 +33,11 @@ export default function IdeasPage() {
   }, [searchQuery, selectedTag]);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-background via-background to-muted/50">
+    <div className="min-h-screen">
       <TopNav />
-      <main className="mx-auto max-w-7xl px-6 py-24">
+      <main className="mx-auto max-w-6xl px-6 py-24">
         <section className="mb-16" data-testid="section-header">
-          <h1 className="text-5xl sm:text-6xl font-bold tracking-tight mb-6 bg-gradient-to-r from-foreground to-foreground/70 bg-clip-text text-transparent">
+          <h1 className="text-5xl sm:text-6xl font-bold tracking-tight mb-6">
             Resources & Templates
           </h1>
           <p className="text-lg text-muted-foreground/80 leading-relaxed max-w-2xl">
@@ -56,10 +56,10 @@ export default function IdeasPage() {
               <button
                 key={tag}
                 onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
-                className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
+                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
                   selectedTag === tag
-                    ? "bg-gradient-to-r from-blue-500 to-purple-600 text-white shadow-lg shadow-blue-500/20"
-                    : "bg-muted/50 text-foreground hover:bg-muted/70"
+                    ? "bg-foreground text-background"
+                    : "border hover:bg-muted/50"
                 }`}
                 data-testid={`tag-${tag}`}
               >
@@ -72,17 +72,13 @@ export default function IdeasPage() {
         <div className="space-y-4" data-testid="artifacts">
           {filtered.length > 0 ? (
             filtered.map((artifact) => (
-              <div key={artifact.id} className="group relative overflow-hidden rounded-xl border bg-card hover:border-blue-500/50 transition-all duration-300 p-6 sm:p-8" data-testid={`artifact-${artifact.id}`}>
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/0 to-purple-500/0 group-hover:from-blue-500/5 group-hover:to-purple-500/5 transition-all" />
-                <div className="relative flex items-start justify-between gap-4">
+              <div key={artifact.id} className="border rounded-lg p-6 sm:p-8 hover:bg-muted/50 transition-colors" data-testid={`artifact-${artifact.id}`}>
+                <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
-                    <h3 className="text-xl font-bold mb-2 group-hover:text-blue-500 transition-colors">{artifact.title}</h3>
+                    <h3 className="text-xl font-bold mb-2">{artifact.title}</h3>
                     <p className="text-muted-foreground/80 text-sm mb-4">{artifact.note}</p>
                     <span className="text-xs font-semibold px-3 py-1 rounded-full bg-muted/50 text-muted-foreground/80">{artifact.kind}</span>
                   </div>
-                  <button className="flex items-center justify-center w-10 h-10 rounded-lg bg-gradient-to-r from-blue-500/20 to-purple-600/20 hover:from-blue-500/40 hover:to-purple-600/40 transition-all shrink-0 group-hover:shadow-lg group-hover:shadow-blue-500/20" data-testid={`download-${artifact.id}`}>
-                    <Download className="h-5 w-5 text-blue-500" />
-                  </button>
                 </div>
               </div>
             ))

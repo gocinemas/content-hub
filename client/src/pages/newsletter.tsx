@@ -28,44 +28,45 @@ export default function NewsletterPage() {
   ];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-background">
       <TopNav />
       <main className="mx-auto max-w-7xl px-8">
-        <section className="py-16 md:py-24" data-testid="section-header">
-          <h1 className="text-4xl md:text-5xl font-medium tracking-tight mb-4">
-            Articles
+        <section className="py-24 md:py-32" data-testid="section-header">
+          <h1 className="text-5xl md:text-7xl font-light tracking-tight mb-8">
+            Articles.
           </h1>
-          <p className="text-base text-foreground/70 max-w-2xl">
-            Deep dives into AI strategy, implementation, and IT service management.
+          <p className="text-xl md:text-2xl text-foreground/60 max-w-3xl font-light leading-relaxed">
+            Deep dives into AI strategy, implementation, and IT service management. No fluff, just field reports.
           </p>
         </section>
 
-        <section className="py-16 border-t border-border/40" data-testid="section-subscribe">
-          <h2 className="text-2xl font-medium mb-3">Join our readers</h2>
-          <p className="text-sm text-foreground/70 mb-6 max-w-xl">
-            Get weekly field reports in your inbox. No spam, just good work.
-          </p>
-          <div className="flex flex-col sm:flex-row gap-2 max-w-sm">
-            <Input type="email" placeholder="you@company.com" className="h-10 rounded-full border-foreground/20 bg-background placeholder:text-foreground/40 text-sm flex-1" data-testid="input-email" />
-            <Button className="h-10 px-6 rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium text-sm" data-testid="button-subscribe">
-              Subscribe
-            </Button>
+        <section className="py-12 border-t border-border/40" data-testid="section-issues">
+          <div className="grid md:grid-cols-2 gap-8 md:gap-12">
+            {issues.map((issue, idx) => (
+              <div key={idx} className="p-10 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all group cursor-pointer" data-testid={`issue-${idx}`}>
+                <p className="text-xs font-medium text-foreground/40 uppercase tracking-widest mb-6 bg-foreground/5 inline-block px-4 py-2 rounded-full">{issue.week}</p>
+                <h3 className="text-2xl font-medium mb-4 group-hover:text-foreground transition-colors">{issue.title}</h3>
+                <p className="text-base text-foreground/60 leading-relaxed mb-8">{issue.excerpt}</p>
+                <div className="flex items-center gap-2 text-sm font-medium text-foreground/50 group-hover:text-foreground transition-colors">
+                  Read Article <ArrowRight className="h-4 w-4" />
+                </div>
+              </div>
+            ))}
           </div>
         </section>
 
-        <section className="py-16 border-t border-border/40" data-testid="section-issues">
-          <h2 className="text-2xl font-medium mb-8">Recent Issues</h2>
-          <div className="space-y-0">
-            {issues.map((issue, idx) => (
-              <div key={idx} className="border-b border-border/40 py-8 hover:bg-foreground/2 transition-colors px-8 -mx-8" data-testid={`issue-${idx}`}>
-                <p className="text-xs text-foreground/50 uppercase tracking-widest mb-2">{issue.week}</p>
-                <h3 className="text-lg font-medium mb-2">{issue.title}</h3>
-                <p className="text-sm text-foreground/70 max-w-2xl mb-4">{issue.excerpt}</p>
-                <button className="inline-flex items-center gap-2 text-xs font-medium text-foreground/70 hover:text-foreground transition-colors">
-                  Read <ArrowRight className="h-3 w-3" />
-                </button>
-              </div>
-            ))}
+        <section className="py-32" data-testid="section-subscribe">
+          <div className="bg-foreground text-background rounded-[3rem] p-16 text-center max-w-4xl mx-auto">
+            <h2 className="text-4xl md:text-5xl font-light mb-6">Join our readers</h2>
+            <p className="text-lg text-background/70 mb-10 max-w-xl mx-auto">
+              Get monthly field reports directly in your inbox. No spam, just high-signal enterprise AI insights.
+            </p>
+            <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
+              <Input type="email" placeholder="you@company.com" className="h-14 px-6 rounded-full border-background/20 bg-background/10 placeholder:text-background/40 text-base text-background focus:bg-background focus:text-foreground transition-colors flex-1" data-testid="input-email" />
+              <Button className="h-14 px-8 rounded-full bg-background text-foreground hover:bg-background/90 font-medium text-base shadow-xl" data-testid="button-subscribe">
+                Subscribe
+              </Button>
+            </div>
           </div>
         </section>
       </main>

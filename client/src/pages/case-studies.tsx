@@ -46,38 +46,39 @@ export default function CaseStudiesPage() {
   }, [selectedSector]);
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-background">
       <TopNav />
       <main className="mx-auto max-w-7xl px-8">
-        <section className="py-16 md:py-24" data-testid="section-header">
-          <h1 className="text-4xl md:text-5xl font-medium tracking-tight mb-4">
-            Case Studies
+        <section className="py-24 md:py-32" data-testid="section-header">
+          <h1 className="text-5xl md:text-7xl font-light tracking-tight mb-8">
+            Case Studies.
           </h1>
-          <p className="text-base text-foreground/70 max-w-2xl">
-            Real projects. Measurable impact. Built for reliability.
+          <p className="text-xl md:text-2xl text-foreground/60 max-w-3xl font-light leading-relaxed">
+            Real enterprise projects. Measurable business impact. Built for absolute reliability.
           </p>
         </section>
 
-        <div className="flex flex-wrap gap-2 py-6 border-t border-b border-border/40 mb-8" data-testid="filters">
+        <div className="flex flex-wrap gap-3 py-10 border-t border-border/40" data-testid="filters">
+          <span className="text-xs text-foreground/40 uppercase tracking-widest font-medium self-center mr-4">Filter By Sector</span>
           <button
             onClick={() => setSelectedSector(null)}
-            className={`px-3 py-2 rounded-full text-xs font-medium transition-colors ${
+            className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
               selectedSector === null
-                ? "bg-foreground text-background"
-                : "text-foreground/60 hover:text-foreground border border-foreground/20"
+                ? "bg-foreground text-background shadow-md"
+                : "bg-foreground/5 text-foreground/70 hover:bg-foreground/10"
             }`}
             data-testid="filter-all"
           >
-            All
+            All Sectors
           </button>
           {sectors.map((sector) => (
             <button
               key={sector}
               onClick={() => setSelectedSector(selectedSector === sector ? null : sector)}
-              className={`px-3 py-2 rounded-full text-xs font-medium transition-colors ${
+              className={`px-4 py-2 rounded-full text-sm font-medium transition-all ${
                 selectedSector === sector
-                  ? "bg-foreground text-background"
-                  : "text-foreground/60 hover:text-foreground border border-foreground/20"
+                  ? "bg-foreground text-background shadow-md"
+                  : "bg-foreground/5 text-foreground/70 hover:bg-foreground/10"
               }`}
               data-testid={`filter-${sector.toLowerCase()}`}
             >
@@ -86,18 +87,28 @@ export default function CaseStudiesPage() {
           ))}
         </div>
 
-        <div className="space-y-0" data-testid="studies">
+        <div className="grid gap-12 pb-32" data-testid="studies">
           {filtered.map((cs) => (
-            <div key={cs.id} className="border-b border-border/40 py-8 hover:bg-foreground/2 transition-colors px-8 -mx-8" data-testid={`case-${cs.id}`}>
-              <p className="text-xs text-foreground/50 uppercase tracking-widest mb-2">{cs.sector} • {cs.year}</p>
-              <h3 className="text-lg font-medium mb-2">{cs.title}</h3>
-              <p className="text-sm text-foreground/70 max-w-2xl mb-4">{cs.summary}</p>
-              <div className="grid sm:grid-cols-3 gap-6">
-                {cs.outcomes.map((outcome, idx) => (
-                  <div key={idx} className="text-xs text-foreground/70">
-                    {outcome}
+            <div key={cs.id} className="p-12 rounded-[3rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all group" data-testid={`case-${cs.id}`}>
+              <div className="flex flex-col md:flex-row gap-12">
+                <div className="md:w-1/3 space-y-6">
+                  <span className="inline-block px-4 py-2 bg-foreground/5 rounded-full text-xs font-medium text-foreground/40 uppercase tracking-widest">{cs.sector} • {cs.year}</span>
+                  <h3 className="text-3xl font-medium tracking-tight group-hover:text-foreground transition-colors">{cs.title}</h3>
+                </div>
+                <div className="md:w-2/3">
+                  <p className="text-xl text-foreground/60 leading-relaxed mb-12">{cs.summary}</p>
+                  
+                  <div className="grid sm:grid-cols-3 gap-6 pt-8 border-t border-border/40">
+                    {cs.outcomes.map((outcome, idx) => (
+                      <div key={idx} className="space-y-2">
+                        <div className="h-1 w-8 bg-foreground/20 rounded-full"></div>
+                        <div className="text-sm font-medium text-foreground/80">
+                          {outcome}
+                        </div>
+                      </div>
+                    ))}
                   </div>
-                ))}
+                </div>
               </div>
             </div>
           ))}

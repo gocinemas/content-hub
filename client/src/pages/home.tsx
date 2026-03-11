@@ -87,89 +87,145 @@ export default function HomePage() {
       <TopNav />
       <main className="mx-auto max-w-7xl px-8">
         {/* Hero */}
-        <section className="py-16 md:py-24" data-testid="section-hero">
+        <section className="py-24 md:py-32" data-testid="section-hero">
           <div className="max-w-4xl">
-            <h1 className="text-4xl md:text-6xl font-medium tracking-tight leading-tight mb-4">
-              AI transformation for SMBs, backed by 25 years of IT wisdom.
+            <h1 className="text-5xl md:text-7xl font-serif tracking-tight leading-[1.1] mb-8 text-foreground">
+              Enterprise wisdom.<br />
+              <span className="text-foreground/50 italic">Applied to AI.</span>
             </h1>
-            <p className="text-lg text-foreground/70 leading-relaxed max-w-2xl mb-8">
-              We bring decades of proven enterprise IT delivery to the wild west of Artificial Intelligence. Pragmatic services, zero hype.
+            <p className="text-xl md:text-2xl text-foreground/60 leading-relaxed max-w-2xl mb-12 font-light">
+              We guide SMBs through the noise of AI. Backed by 25 years of rigorous IT delivery, we build systems that actually work in production.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3">
-              <a href="/ai" className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-colors font-medium text-sm" data-testid="button-services">
+            <div className="flex flex-col sm:flex-row gap-4">
+              <a href="/ai" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all hover:scale-105 font-medium text-sm shadow-xl shadow-foreground/10" data-testid="button-services">
                 Explore Services <ArrowRight className="h-4 w-4" />
               </a>
-              <a href="/ideas" className="inline-flex items-center justify-center gap-2 px-7 py-3 border border-foreground/20 rounded-full hover:bg-foreground/5 transition-colors font-medium text-sm" data-testid="button-hub">
-                Explore Knowledge Hub
+              <a href="/ideas" className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-foreground/10 rounded-full hover:bg-foreground/5 transition-colors font-medium text-sm" data-testid="button-hub">
+                Knowledge Hub
               </a>
             </div>
           </div>
         </section>
 
-        {/* Recent Work */}
-        <section className="py-16 border-t border-border/40" data-testid="section-work">
-          <h2 className="text-2xl font-medium tracking-tight mb-8">Recent Work</h2>
-          <div className="grid gap-8 md:grid-cols-3 mb-8">
+        {/* Value Prop */}
+        <section className="py-24 border-t border-border/40" data-testid="section-value">
+          <div className="grid md:grid-cols-3 gap-12">
             {[
-              { title: "Support Triage Copilot", sector: "SaaS", metric: "31% faster response" },
-              { title: "Knowledge Base Search", sector: "Healthcare", metric: "2.3x faster discovery" },
-              { title: "Proposal Generator", sector: "Services", metric: "60% time saved" },
-            ].map((item, idx) => (
-              <div key={idx} className="space-y-3" data-testid={`work-${idx}`}>
-                <p className="text-xs text-foreground/50 uppercase tracking-widest">{item.sector}</p>
-                <h3 className="text-lg font-medium">{item.title}</h3>
-                <p className="text-sm text-foreground/70">{item.metric}</p>
+              {
+                title: "Zero Hype",
+                desc: "We focus on pragmatic, high-ROI use cases. No vaporware, just measurable business value."
+              },
+              {
+                title: "Proven Delivery",
+                desc: "25 years of IT service management applied to the chaos of modern AI development."
+              },
+              {
+                title: "Production Ready",
+                desc: "We don't build toys. Our solutions include rigorous testing, fallbacks, and human-in-the-loop design."
+              }
+            ].map((prop, i) => (
+              <div key={i} className="space-y-4">
+                <div className="h-12 w-12 rounded-full border border-foreground/20 flex items-center justify-center mb-6 font-serif italic text-lg text-foreground/60">
+                  {i + 1}
+                </div>
+                <h3 className="text-xl font-medium">{prop.title}</h3>
+                <p className="text-foreground/60 leading-relaxed font-light">{prop.desc}</p>
               </div>
             ))}
           </div>
-          <a href="/case-studies" className="inline-flex items-center gap-2 text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">
-            View all work →
-          </a>
+        </section>
+
+        {/* Recent Work */}
+        <section className="py-24 border-t border-border/40" data-testid="section-work">
+          <div className="flex items-end justify-between mb-16">
+            <h2 className="text-4xl md:text-5xl font-serif tracking-tight">Recent Work</h2>
+            <a href="/case-studies" className="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-foreground/50 hover:text-foreground transition-colors">
+              View all work →
+            </a>
+          </div>
+          <div className="grid gap-6 md:grid-cols-3 mb-8">
+            {[
+              { title: "Support Triage Copilot", sector: "Technology", metric: "31% faster response" },
+              { title: "Knowledge Base AI", sector: "Services", metric: "2.3x faster discovery" },
+              { title: "Invoice Automation", sector: "Finance", metric: "60% time saved" },
+            ].map((item, idx) => (
+              <div key={idx} className="group cursor-pointer space-y-4 p-10 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all" data-testid={`work-${idx}`}>
+                <p className="text-xs text-foreground/40 uppercase tracking-widest font-medium">{item.sector}</p>
+                <h3 className="text-2xl font-serif group-hover:text-foreground transition-colors">{item.title}</h3>
+                <p className="text-sm text-foreground/60 font-light">{item.metric}</p>
+              </div>
+            ))}
+          </div>
         </section>
 
         {/* Services */}
-        <section className="py-16 border-t border-border/40" data-testid="section-services">
-          <h2 className="text-2xl font-medium tracking-tight mb-6">Our Services</h2>
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 mb-6">
-            {["AI Basics & Primer", "User Research", "Use Case Discovery", "Project & Program Mgmt", "AI Development", "Testing & Validation"].map((service, idx) => (
-              <a key={idx} href="/ai" className="text-sm text-foreground/70 hover:text-foreground transition-colors p-3 border border-foreground/10 rounded-lg hover:border-foreground/30 flex items-center justify-center text-center" data-testid={`service-${idx}`}>
-                {service}
+        <section className="py-24 border-t border-border/40" data-testid="section-services">
+          <div className="flex flex-col md:flex-row gap-12 items-start justify-between mb-16">
+            <div>
+              <h2 className="text-4xl md:text-5xl font-serif tracking-tight mb-4">Capabilities</h2>
+              <p className="text-foreground/60 max-w-xl font-light text-lg">End-to-end transformation. From leadership alignment to production deployment.</p>
+            </div>
+            <a href="/ai" className="inline-flex items-center gap-2 px-8 py-4 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all hover:scale-105 font-medium text-sm shadow-xl shadow-foreground/10" data-testid="button-services-detail">
+              View All Services <ArrowRight className="h-4 w-4" />
+            </a>
+          </div>
+          
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {[
+              { name: "Basics & Primer", desc: "Executive education & alignment" },
+              { name: "User Research", desc: "Operational workflow analysis" },
+              { name: "Use Case Discovery", desc: "ROI mapping & prioritization" },
+              { name: "Program Mgmt", desc: "Rigorous enterprise delivery" },
+              { name: "AI Development", desc: "Custom tool & agent builds" },
+              { name: "Testing & Validation", desc: "Production quality assurance" }
+            ].map((service, idx) => (
+              <a key={idx} href="/ai" className="group block p-10 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all" data-testid={`service-${idx}`}>
+                <h3 className="text-xl font-serif mb-3 group-hover:translate-x-1 transition-transform">{service.name}</h3>
+                <p className="text-sm text-foreground/50 font-light leading-relaxed">{service.desc}</p>
               </a>
             ))}
           </div>
-          <a href="/ai" className="inline-flex items-center gap-2 px-6 py-2.5 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-colors font-medium text-sm" data-testid="button-services-detail">
-            View All Services <ArrowRight className="h-4 w-4" />
-          </a>
         </section>
 
         {/* Knowledge Hub */}
-        <section className="py-16 border-t border-border/40" data-testid="section-resources">
-          <h2 className="text-2xl font-medium tracking-tight mb-2">Knowledge Hub</h2>
-          <p className="text-sm text-foreground/70 mb-6 max-w-2xl">A complete repository of AI use cases, primers, courses, and articles.</p>
-          <a href="/ideas" className="inline-flex items-center gap-2 text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">
-            Browse the Library →
-          </a>
+        <section className="py-24 border-t border-border/40" data-testid="section-resources">
+          <div className="bg-foreground text-background rounded-[3rem] p-12 md:p-24 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-background/10 to-transparent opacity-20 pointer-events-none" />
+            <div className="relative z-10 max-w-2xl">
+              <h2 className="text-4xl md:text-6xl font-serif tracking-tight mb-8">The Knowledge Hub</h2>
+              <p className="text-xl text-background/70 mb-12 font-light leading-relaxed">Access our complete repository of AI use cases, implementation frameworks, executive primers, and IT strategy articles.</p>
+              <a href="/ideas" className="inline-flex items-center gap-2 px-8 py-4 bg-background text-foreground rounded-full hover:bg-background/90 transition-all hover:scale-105 font-medium text-sm shadow-xl">
+                Enter the Hub <ArrowRight className="h-4 w-4" />
+              </a>
+            </div>
+          </div>
         </section>
 
         {/* Contact */}
-        <section id="contact" className="py-16 border-t border-border/40" data-testid="section-contact">
-          <div className="max-w-2xl">
-            <h2 className="text-2xl font-medium tracking-tight mb-6">Let's build something.</h2>
-            <div className="space-y-4">
-              <Input placeholder="Your name" className="h-10 rounded-full border-foreground/20 bg-background placeholder:text-foreground/40 text-sm" data-testid="input-name" />
-              <Input type="email" placeholder="your@email.com" className="h-10 rounded-full border-foreground/20 bg-background placeholder:text-foreground/40 text-sm" data-testid="input-email-contact" />
-              <textarea placeholder="Tell us about your project..." className="w-full p-3 rounded-2xl border border-foreground/20 bg-background text-foreground placeholder:text-foreground/40 text-sm resize-none focus:outline-none focus:ring-1 focus:ring-foreground/40" rows={4} data-testid="input-message" />
-              <Button className="h-10 px-6 rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium text-sm" data-testid="button-send">
-                Send Message
+        <section id="contact" className="py-24 border-t border-border/40" data-testid="section-contact">
+          <div className="max-w-3xl mx-auto text-center">
+            <h2 className="text-4xl md:text-6xl font-serif tracking-tight mb-6">Start your transformation.</h2>
+            <p className="text-lg text-foreground/60 mb-12 font-light">Let's discuss how AI can drive measurable value for your business.</p>
+            <div className="space-y-4 max-w-md mx-auto text-left">
+              <Input placeholder="Your name" className="h-14 px-6 rounded-full border-foreground/10 bg-foreground/[0.02] hover:bg-foreground/[0.04] transition-colors focus:bg-background placeholder:text-foreground/40 text-base" data-testid="input-name" />
+              <Input type="email" placeholder="your@email.com" className="h-14 px-6 rounded-full border-foreground/10 bg-foreground/[0.02] hover:bg-foreground/[0.04] transition-colors focus:bg-background placeholder:text-foreground/40 text-base" data-testid="input-email-contact" />
+              <textarea placeholder="Tell us about your challenges..." className="w-full p-6 rounded-[2rem] border border-foreground/10 bg-foreground/[0.02] hover:bg-foreground/[0.04] transition-colors focus:bg-background text-foreground placeholder:text-foreground/40 text-base resize-none focus:outline-none focus:ring-1 focus:ring-foreground/20" rows={4} data-testid="input-message" />
+              <Button className="w-full h-14 rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium text-base mt-4 shadow-xl shadow-foreground/10" data-testid="button-send">
+                Schedule a Consultation
               </Button>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-border/40 py-8" data-testid="footer">
-        <div className="mx-auto max-w-7xl px-8 text-center text-xs text-foreground/40">
-          <p>© {new Date().getFullYear()} {brand.name}.</p>
+      <footer className="border-t border-border/40 py-12" data-testid="footer">
+        <div className="mx-auto max-w-7xl px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-foreground/40 font-medium tracking-widest uppercase">
+          <p>© {new Date().getFullYear()} {brand.name}. IT & AI ADVISORY.</p>
+          <div className="flex gap-6">
+            <a href="#" className="hover:text-foreground transition-colors">LinkedIn</a>
+            <a href="#" className="hover:text-foreground transition-colors">Twitter</a>
+            <a href="#" className="hover:text-foreground transition-colors">Contact</a>
+          </div>
         </div>
       </footer>
 

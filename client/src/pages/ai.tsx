@@ -36,40 +36,47 @@ export default function AIPage() {
   ];
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen bg-background">
       <TopNav />
       <main className="mx-auto max-w-7xl px-8">
-        <section className="py-16 md:py-24" data-testid="section-intro">
-          <h1 className="text-4xl md:text-5xl font-medium tracking-tight mb-4">
-            Services for SMBs
+        <section className="py-24 md:py-32" data-testid="section-intro">
+          <h1 className="text-5xl md:text-7xl font-serif tracking-tight mb-8">
+            Capabilities.
           </h1>
-          <p className="text-base text-foreground/70 max-w-2xl">
-            Pragmatic AI services grounded in 25 years of IT delivery expertise. We help small and medium businesses adopt AI safely.
+          <p className="text-xl md:text-2xl text-foreground/60 max-w-3xl font-light leading-relaxed">
+            Pragmatic AI services grounded in 25 years of IT delivery expertise. We help organizations move beyond the hype cycle to real business value.
           </p>
         </section>
 
-        <section className="space-y-0 border-t border-border/40" data-testid="section-services">
-          {tiers.map((tier, idx) => (
-            <div key={idx} className="border-b border-border/40 py-8 hover:bg-foreground/2 transition-colors px-8 -mx-8" data-testid={`service-${idx}`}>
-              <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-6">
-                <div className="flex-1">
-                  <h3 className="text-lg font-medium mb-2">{tier.title}</h3>
-                  <p className="text-sm text-foreground/70 max-w-2xl">{tier.desc}</p>
+        <section className="py-12 border-t border-border/40" data-testid="section-services">
+          <div className="grid md:grid-cols-2 gap-8 md:gap-12">
+            {tiers.map((tier, idx) => (
+              <div key={idx} className="p-10 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all group" data-testid={`service-${idx}`}>
+                <div className="flex items-center justify-between mb-8">
+                  <div className="h-12 w-12 rounded-full border border-foreground/20 flex items-center justify-center font-serif italic text-lg text-foreground/60">
+                    {idx + 1}
+                  </div>
+                  <span className="text-xs font-medium text-foreground/40 uppercase tracking-widest bg-foreground/5 px-4 py-2 rounded-full">
+                    {tier.timeline}
+                  </span>
                 </div>
-                <span className="text-xs text-foreground/50 whitespace-nowrap">{tier.timeline}</span>
+                <h3 className="text-3xl font-serif mb-4 group-hover:text-foreground transition-colors">{tier.title}</h3>
+                <p className="text-base text-foreground/60 leading-relaxed font-light">{tier.desc}</p>
               </div>
-            </div>
-          ))}
+            ))}
+          </div>
         </section>
 
-        <section className="py-16 border-t border-border/40" data-testid="section-cta">
-          <h2 className="text-2xl font-medium mb-4">Ready to transform your business?</h2>
-          <p className="text-sm text-foreground/70 mb-8 max-w-xl">
-            Schedule a call to discuss your goals and how our IT wisdom can guide your AI journey.
-          </p>
-          <button onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })} className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-colors font-medium text-sm" data-testid="button-schedule">
-            Schedule Call <ArrowRight className="h-4 w-4" />
-          </button>
+        <section className="py-32" data-testid="section-cta">
+          <div className="bg-foreground text-background rounded-[3rem] p-16 text-center max-w-4xl mx-auto shadow-2xl shadow-foreground/5">
+            <h2 className="text-4xl md:text-6xl font-serif tracking-tight mb-8">Ready to execute?</h2>
+            <p className="text-xl text-background/70 mb-12 max-w-2xl mx-auto font-light leading-relaxed">
+              Schedule a strategic consultation to discuss your operational challenges and map out a pragmatic AI approach.
+            </p>
+            <button onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })} className="inline-flex items-center justify-center gap-2 px-10 py-5 bg-background text-foreground rounded-full hover:bg-background/90 transition-all hover:scale-105 font-medium text-base shadow-xl" data-testid="button-schedule">
+              Book Consultation <ArrowRight className="h-5 w-5" />
+            </button>
+          </div>
         </section>
       </main>
 

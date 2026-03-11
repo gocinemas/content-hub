@@ -1,6 +1,5 @@
 import { TopNav } from "./home";
 import { useState, useMemo } from "react";
-import { Check } from "lucide-react";
 
 type CaseStudy = {
   id: string;
@@ -49,23 +48,23 @@ export default function CaseStudiesPage() {
   return (
     <div className="min-h-screen">
       <TopNav />
-      <main className="mx-auto max-w-6xl px-6 py-24">
-        <section className="mb-16" data-testid="section-header">
-          <h1 className="text-5xl sm:text-6xl font-bold tracking-tight mb-6">
+      <main className="mx-auto max-w-7xl px-8">
+        <section className="py-32 md:py-48" data-testid="section-header">
+          <h1 className="text-6xl md:text-7xl font-light tracking-tight leading-tight mb-8">
             Case Studies
           </h1>
-          <p className="text-lg text-muted-foreground/80 leading-relaxed max-w-2xl">
+          <p className="text-xl text-foreground/60 leading-relaxed max-w-2xl">
             Real projects. Measurable impact. Built for teams that care about reliability.
           </p>
         </section>
 
-        <div className="flex flex-wrap gap-3 mb-12 pb-8 border-b border-border/30" data-testid="filters">
+        <div className="flex flex-wrap gap-4 py-8 border-t border-b border-border/40 mb-12" data-testid="filters">
           <button
             onClick={() => setSelectedSector(null)}
-            className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+            className={`px-4 py-2 rounded-full text-sm font-light transition-colors ${
               selectedSector === null
                 ? "bg-foreground text-background"
-                : "border hover:bg-muted/50"
+                : "text-foreground/60 hover:text-foreground border border-foreground/20"
             }`}
             data-testid="filter-all"
           >
@@ -75,10 +74,10 @@ export default function CaseStudiesPage() {
             <button
               key={sector}
               onClick={() => setSelectedSector(selectedSector === sector ? null : sector)}
-              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+              className={`px-4 py-2 rounded-full text-sm font-light transition-colors ${
                 selectedSector === sector
                   ? "bg-foreground text-background"
-                  : "border hover:bg-muted/50"
+                  : "text-foreground/60 hover:text-foreground border border-foreground/20"
               }`}
               data-testid={`filter-${sector.toLowerCase()}`}
             >
@@ -87,19 +86,16 @@ export default function CaseStudiesPage() {
           ))}
         </div>
 
-        <div className="space-y-8" data-testid="studies">
+        <div className="space-y-0" data-testid="studies">
           {filtered.map((cs) => (
-            <div key={cs.id} className="border rounded-lg p-8 hover:bg-muted/50 transition-colors" data-testid={`case-${cs.id}`}>
-              <div className="mb-6">
-                <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-wider mb-2">{cs.sector} • {cs.year}</p>
-                <h3 className="text-3xl font-bold mb-3">{cs.title}</h3>
-                <p className="text-muted-foreground/80 max-w-2xl text-lg">{cs.summary}</p>
-              </div>
-              <div className="grid sm:grid-cols-3 gap-4 pt-6 border-t border-border/30">
+            <div key={cs.id} className="border-b border-border/40 py-12 hover:bg-foreground/2 transition-colors px-8 -mx-8" data-testid={`case-${cs.id}`}>
+              <p className="text-xs text-foreground/40 uppercase tracking-widest mb-3">{cs.sector} • {cs.year}</p>
+              <h3 className="text-3xl font-light tracking-tight mb-4">{cs.title}</h3>
+              <p className="text-lg text-foreground/60 max-w-2xl mb-8">{cs.summary}</p>
+              <div className="grid sm:grid-cols-3 gap-8">
                 {cs.outcomes.map((outcome, idx) => (
-                  <div key={idx} className="flex items-center gap-3">
-                    <Check className="h-5 w-5 text-muted-foreground/60 shrink-0" />
-                    <span className="font-medium text-sm">{outcome}</span>
+                  <div key={idx} className="text-sm text-foreground/60 font-light">
+                    {outcome}
                   </div>
                 ))}
               </div>

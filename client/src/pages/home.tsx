@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Moon, Sun, Laptop, ArrowRight, ChevronRight } from "lucide-react";
+import { Moon, Sun, Laptop, ArrowRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -17,27 +17,25 @@ function ThemeToggle() {
   useEffect(() => {
     const root = window.document.documentElement;
     root.classList.remove("light", "dark");
-
     if (theme === "system") {
       const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
       root.classList.add(systemTheme);
     } else {
       root.classList.add(theme);
     }
-
     localStorage.setItem("theme", theme);
   }, [theme]);
 
   return (
-    <div className="flex items-center gap-1 rounded-full border bg-muted/50 p-1" data-testid="theme-toggle">
-      <Button variant={theme === "light" ? "secondary" : "ghost"} size="icon" className="h-7 w-7 rounded-full" onClick={() => setTheme("light")} data-testid="button-theme-light">
-        <Sun className="h-3.5 w-3.5" />
+    <div className="flex items-center gap-2" data-testid="theme-toggle">
+      <Button variant={theme === "light" ? "default" : "ghost"} size="sm" className="h-8 w-8 rounded-full" onClick={() => setTheme("light")} data-testid="button-theme-light">
+        <Sun className="h-4 w-4" />
       </Button>
-      <Button variant={theme === "system" ? "secondary" : "ghost"} size="icon" className="h-7 w-7 rounded-full" onClick={() => setTheme("system")} data-testid="button-theme-system">
-        <Laptop className="h-3.5 w-3.5" />
+      <Button variant={theme === "system" ? "default" : "ghost"} size="sm" className="h-8 w-8 rounded-full" onClick={() => setTheme("system")} data-testid="button-theme-system">
+        <Laptop className="h-4 w-4" />
       </Button>
-      <Button variant={theme === "dark" ? "secondary" : "ghost"} size="icon" className="h-7 w-7 rounded-full" onClick={() => setTheme("dark")} data-testid="button-theme-dark">
-        <Moon className="h-3.5 w-3.5" />
+      <Button variant={theme === "dark" ? "default" : "ghost"} size="sm" className="h-8 w-8 rounded-full" onClick={() => setTheme("dark")} data-testid="button-theme-dark">
+        <Moon className="h-4 w-4" />
       </Button>
     </div>
   );
@@ -55,26 +53,26 @@ export function TopNav() {
   ];
 
   return (
-    <div className="sticky top-0 z-50 border-b bg-background/80 backdrop-blur supports-[backdrop-filter]:bg-background/70">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-6">
+    <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border/40">
+      <div className="mx-auto max-w-7xl px-8 h-16 flex items-center justify-between">
         <Link href="/" data-testid="link-home" className="flex items-center gap-2">
-          <span className="font-semibold text-lg" data-testid="text-brand">{brand.name}</span>
+          <span className="text-lg font-light tracking-tight" data-testid="text-brand">{brand.name}</span>
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex" data-testid="nav-primary">
+        <nav className="hidden items-center gap-12 md:flex" data-testid="nav-primary">
           {items.map((it) => {
             const active = location === it.href;
             return (
-              <Link key={it.href} href={it.href} data-testid={`link-nav-${it.label.toLowerCase()}`} className={`text-sm transition-colors ${active ? "text-foreground font-medium" : "text-muted-foreground hover:text-foreground"}`}>
+              <Link key={it.href} href={it.href} data-testid={`link-nav-${it.label.toLowerCase()}`} className={`text-sm transition-colors ${active ? "text-foreground" : "text-foreground/60 hover:text-foreground"}`}>
                 {it.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-6">
           <ThemeToggle />
-          <Button size="sm" data-testid="button-contact" onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}>
+          <Button variant="outline" size="sm" data-testid="button-contact" onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}>
             Contact
           </Button>
         </div>
@@ -87,21 +85,21 @@ export default function HomePage() {
   return (
     <div className="min-h-screen" data-testid="page-home">
       <TopNav />
-      <main className="mx-auto max-w-6xl px-6">
+      <main className="mx-auto max-w-7xl px-8">
         {/* Hero */}
-        <section className="py-24 sm:py-32" data-testid="section-hero">
+        <section className="py-32 md:py-48" data-testid="section-hero">
           <div className="max-w-3xl">
-            <h1 className="text-5xl sm:text-6xl font-bold tracking-tight mb-6">
-              AI systems that ship.
+            <h1 className="text-6xl md:text-7xl font-light tracking-tight leading-tight mb-8">
+              AI systems that work.
             </h1>
-            <p className="text-lg text-muted-foreground/80 mb-8 leading-relaxed max-w-2xl">
-              We work with teams building AI infrastructure. From strategy to production deployment, we handle the complexity so you can focus on impact.
+            <p className="text-xl text-foreground/60 leading-relaxed max-w-2xl mb-12">
+              We help teams move from prototypes to production. Strategic guidance, custom builds, and hands-on support every step of the way.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <a href="/ai" className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-foreground text-background rounded-lg hover:bg-foreground/90 transition-colors font-medium" data-testid="button-services">
+              <a href="/ai" className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-colors font-light" data-testid="button-services">
                 Explore Services <ArrowRight className="h-4 w-4" />
               </a>
-              <button onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })} className="inline-flex items-center justify-center gap-2 px-8 py-3 border rounded-lg hover:bg-muted/50 transition-colors font-medium" data-testid="button-talk">
+              <button onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })} className="inline-flex items-center justify-center gap-2 px-8 py-3 border border-foreground/20 rounded-full hover:border-foreground/40 transition-colors font-light" data-testid="button-talk">
                 Schedule Call
               </button>
             </div>
@@ -109,79 +107,74 @@ export default function HomePage() {
         </section>
 
         {/* Recent Work */}
-        <section className="py-24" data-testid="section-work">
-          <h2 className="text-3xl font-bold mb-12">Recent Work</h2>
-          <div className="grid gap-8 md:grid-cols-3">
+        <section className="py-32 border-t border-border/40" data-testid="section-work">
+          <h2 className="text-4xl font-light tracking-tight mb-20">Recent Work</h2>
+          <div className="grid gap-12 md:grid-cols-3">
             {[
               { title: "Support Triage Copilot", sector: "SaaS", metric: "31% faster response" },
               { title: "Knowledge Base Search", sector: "Healthcare", metric: "2.3x faster discovery" },
               { title: "Proposal Generator", sector: "Services", metric: "60% time saved" },
             ].map((item, idx) => (
-              <div key={idx} className="border rounded-lg p-6 hover:bg-muted/50 transition-colors" data-testid={`work-${idx}`}>
-                <p className="text-xs font-semibold text-muted-foreground/60 uppercase tracking-wide mb-2">{item.sector}</p>
-                <h3 className="font-bold text-lg mb-4">{item.title}</h3>
-                <p className="text-sm font-semibold text-foreground/80">{item.metric}</p>
+              <div key={idx} className="space-y-4" data-testid={`work-${idx}`}>
+                <p className="text-xs text-foreground/40 uppercase tracking-widest">{item.sector}</p>
+                <h3 className="text-2xl font-light tracking-tight">{item.title}</h3>
+                <p className="text-foreground/60">{item.metric}</p>
               </div>
             ))}
           </div>
-          <div className="mt-8">
-            <a href="/case-studies" className="inline-flex items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-foreground">
-              View all work <ChevronRight className="h-4 w-4" />
+          <div className="mt-12 pt-12 border-t border-border/40">
+            <a href="/case-studies" className="inline-flex items-center gap-2 text-sm text-foreground/60 hover:text-foreground transition-colors font-light">
+              View all work →
             </a>
           </div>
         </section>
 
-        {/* Services Preview */}
-        <section className="py-24" data-testid="section-services">
-          <h2 className="text-3xl font-bold mb-4">Our Services</h2>
-          <p className="text-muted-foreground/80 mb-12">Tiered consulting from foundations to production deployment.</p>
-          <div className="grid gap-4 md:grid-cols-3 mb-8">
+        {/* Services */}
+        <section className="py-32 border-t border-border/40" data-testid="section-services">
+          <h2 className="text-4xl font-light tracking-tight mb-4">Our Services</h2>
+          <p className="text-lg text-foreground/60 mb-20 max-w-2xl">Tiered consulting from foundations to production deployment.</p>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3 mb-12">
             {["AI Primer", "AI Intermediate", "AI Advanced", "Development & Testing", "User Research"].map((service, idx) => (
-              <div key={idx} className="flex items-center gap-3 p-4 border rounded-lg" data-testid={`service-${idx}`}>
-                <div className="w-2 h-2 rounded-full bg-foreground/60" />
-                <span className="font-medium text-sm">{service}</span>
+              <div key={idx} className="text-sm text-foreground/60 font-light" data-testid={`service-${idx}`}>
+                {service}
               </div>
             ))}
           </div>
-          <a href="/ai" className="inline-flex items-center gap-2 px-6 py-3 bg-foreground text-background rounded-lg hover:bg-foreground/90 transition-colors font-medium" data-testid="button-services-detail">
+          <a href="/ai" className="inline-flex items-center justify-center gap-2 px-8 py-3 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-colors font-light" data-testid="button-services-detail">
             Explore Services <ArrowRight className="h-4 w-4" />
           </a>
         </section>
 
         {/* Newsletter */}
-        <section className="py-24" data-testid="section-newsletter">
-          <h2 className="text-3xl font-bold mb-4">Weekly Newsletter</h2>
-          <p className="text-muted-foreground/80 mb-8 max-w-2xl">Subscribe to field reports on AI strategy, implementation patterns, and lessons learned.</p>
+        <section className="py-32 border-t border-border/40" data-testid="section-newsletter">
+          <h2 className="text-4xl font-light tracking-tight mb-4">Weekly Newsletter</h2>
+          <p className="text-lg text-foreground/60 mb-12 max-w-2xl">Subscribe to field reports on AI strategy, implementation patterns, and lessons learned.</p>
           <div className="max-w-md flex flex-col sm:flex-row gap-3">
-            <Input type="email" placeholder="your@email.com" className="h-12 rounded-lg flex-1" data-testid="input-email" />
-            <Button className="h-12 px-8" data-testid="button-subscribe">
+            <Input type="email" placeholder="your@email.com" className="h-12 rounded-full border-foreground/20 bg-background placeholder:text-foreground/40 font-light" data-testid="input-email" />
+            <Button className="h-12 rounded-full px-8 bg-foreground text-background hover:bg-foreground/90 font-light" data-testid="button-subscribe">
               Subscribe
             </Button>
           </div>
-          <a href="/newsletter" className="inline-block mt-4 text-sm font-medium text-muted-foreground hover:text-foreground">
-            Read past issues →
-          </a>
         </section>
 
         {/* Resources */}
-        <section className="py-24" data-testid="section-resources">
-          <h2 className="text-3xl font-bold mb-4">Free Resources</h2>
-          <p className="text-muted-foreground/80 mb-8 max-w-2xl">Templates, scripts, and frameworks we've open-sourced from our projects.</p>
-          <a href="/ideas" className="inline-flex items-center gap-2 px-6 py-3 border rounded-lg hover:bg-muted/50 transition-colors font-medium" data-testid="link-resources">
-            Browse Resources <ChevronRight className="h-4 w-4" />
+        <section className="py-32 border-t border-border/40" data-testid="section-resources">
+          <h2 className="text-4xl font-light tracking-tight mb-4">Free Resources</h2>
+          <p className="text-lg text-foreground/60 mb-12 max-w-2xl">Templates, scripts, and frameworks we've open-sourced from our projects.</p>
+          <a href="/ideas" className="inline-flex items-center gap-2 text-sm text-foreground/60 hover:text-foreground transition-colors font-light">
+            Browse Resources →
           </a>
         </section>
 
         {/* Contact */}
-        <section id="contact" className="py-24 border-t" data-testid="section-contact">
+        <section id="contact" className="py-32 border-t border-border/40" data-testid="section-contact">
           <div className="max-w-2xl">
-            <h2 className="text-3xl font-bold mb-6">Let's build something</h2>
-            <p className="text-muted-foreground/80 mb-8">Tell us about your AI goals. We'll discuss which service tier is the right fit.</p>
-            <div className="space-y-4">
-              <Input placeholder="Your name" className="h-12 rounded-lg" data-testid="input-name" />
-              <Input type="email" placeholder="your@email.com" className="h-12 rounded-lg" data-testid="input-email-contact" />
-              <textarea placeholder="Tell us about your project..." className="w-full p-3 rounded-lg border border-input bg-background text-foreground resize-none focus:outline-none focus:ring-2 focus:ring-ring" rows={4} data-testid="input-message" />
-              <Button className="h-12 px-8" data-testid="button-send">
+            <h2 className="text-4xl font-light tracking-tight mb-12">Let's build something.</h2>
+            <div className="space-y-6">
+              <Input placeholder="Your name" className="h-12 rounded-full border-foreground/20 bg-background placeholder:text-foreground/40 font-light" data-testid="input-name" />
+              <Input type="email" placeholder="your@email.com" className="h-12 rounded-full border-foreground/20 bg-background placeholder:text-foreground/40 font-light" data-testid="input-email-contact" />
+              <textarea placeholder="Tell us about your project..." className="w-full p-4 rounded-3xl border border-foreground/20 bg-background text-foreground placeholder:text-foreground/40 resize-none focus:outline-none focus:ring-1 focus:ring-foreground/40 font-light" rows={4} data-testid="input-message" />
+              <Button className="h-12 px-8 rounded-full bg-foreground text-background hover:bg-foreground/90 font-light" data-testid="button-send">
                 Send Message
               </Button>
             </div>
@@ -189,9 +182,9 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t py-12 mt-12" data-testid="footer">
-        <div className="mx-auto max-w-6xl px-6 text-center text-sm text-muted-foreground/60">
-          <p>© {new Date().getFullYear()} {brand.name}. All rights reserved.</p>
+      <footer className="border-t border-border/40 py-16 mt-8" data-testid="footer">
+        <div className="mx-auto max-w-7xl px-8 text-center text-sm text-foreground/40 font-light">
+          <p>© {new Date().getFullYear()} {brand.name}.</p>
         </div>
       </footer>
     </div>

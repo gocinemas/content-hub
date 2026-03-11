@@ -35,31 +35,31 @@ export default function IdeasPage() {
   return (
     <div className="min-h-screen">
       <TopNav />
-      <main className="mx-auto max-w-6xl px-6 py-24">
-        <section className="mb-16" data-testid="section-header">
-          <h1 className="text-5xl sm:text-6xl font-bold tracking-tight mb-6">
-            Resources & Templates
+      <main className="mx-auto max-w-7xl px-8">
+        <section className="py-32 md:py-48" data-testid="section-header">
+          <h1 className="text-6xl md:text-7xl font-light tracking-tight leading-tight mb-8">
+            Resources
           </h1>
-          <p className="text-lg text-muted-foreground/80 leading-relaxed max-w-2xl">
+          <p className="text-xl text-foreground/60 leading-relaxed max-w-2xl">
             Free, open-source templates and scripts from our projects.
           </p>
         </section>
 
-        <section className="mb-12" data-testid="search-section">
-          <div className="relative mb-6">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground/40" />
-            <Input placeholder="Search templates..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-10 h-12 rounded-lg text-base" data-testid="input-search" />
+        <section className="py-12 border-t border-b border-border/40 mb-12" data-testid="search-section">
+          <div className="relative mb-8">
+            <Search className="absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-foreground/40" />
+            <Input placeholder="Search templates..." value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-12 h-12 rounded-full border-foreground/20 bg-background placeholder:text-foreground/40 font-light text-base" data-testid="input-search" />
           </div>
 
-          <div className="flex flex-wrap gap-2" data-testid="tags">
+          <div className="flex flex-wrap gap-3" data-testid="tags">
             {tags.map((tag) => (
               <button
                 key={tag}
                 onClick={() => setSelectedTag(selectedTag === tag ? null : tag)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`px-4 py-2 rounded-full text-sm font-light transition-colors ${
                   selectedTag === tag
                     ? "bg-foreground text-background"
-                    : "border hover:bg-muted/50"
+                    : "text-foreground/60 hover:text-foreground border border-foreground/20"
                 }`}
                 data-testid={`tag-${tag}`}
               >
@@ -69,22 +69,18 @@ export default function IdeasPage() {
           </div>
         </section>
 
-        <div className="space-y-4" data-testid="artifacts">
+        <div className="space-y-0" data-testid="artifacts">
           {filtered.length > 0 ? (
             filtered.map((artifact) => (
-              <div key={artifact.id} className="border rounded-lg p-6 sm:p-8 hover:bg-muted/50 transition-colors" data-testid={`artifact-${artifact.id}`}>
-                <div className="flex items-start justify-between gap-4">
-                  <div className="flex-1">
-                    <h3 className="text-xl font-bold mb-2">{artifact.title}</h3>
-                    <p className="text-muted-foreground/80 text-sm mb-4">{artifact.note}</p>
-                    <span className="text-xs font-semibold px-3 py-1 rounded-full bg-muted/50 text-muted-foreground/80">{artifact.kind}</span>
-                  </div>
-                </div>
+              <div key={artifact.id} className="border-b border-border/40 py-12 hover:bg-foreground/2 transition-colors px-8 -mx-8" data-testid={`artifact-${artifact.id}`}>
+                <h3 className="text-2xl font-light tracking-tight mb-3">{artifact.title}</h3>
+                <p className="text-lg text-foreground/60 max-w-2xl mb-4">{artifact.note}</p>
+                <span className="text-xs text-foreground/40 uppercase tracking-widest font-light">{artifact.kind}</span>
               </div>
             ))
           ) : (
-            <div className="text-center py-12">
-              <p className="text-muted-foreground/60">No resources match your search.</p>
+            <div className="text-center py-24">
+              <p className="text-foreground/40 text-lg font-light">No resources match your search.</p>
             </div>
           )}
         </div>

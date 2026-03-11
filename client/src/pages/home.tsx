@@ -425,6 +425,8 @@ export function TopNav() {
     { href: "/", label: "Home" },
     { href: "/ai", label: "AI Services" },
     { href: "/newsletter", label: "Newsletter" },
+    { href: "/case-studies", label: "Case Studies" },
+    { href: "/ideas", label: "Ideas" },
   ];
 
   return (

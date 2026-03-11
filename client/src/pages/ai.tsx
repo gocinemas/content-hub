@@ -1,70 +1,70 @@
 import { TopNav } from "./home";
-import { ArrowRight, Zap } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 
 export default function AIPage() {
-  const services = [
+  const tiers = [
     {
-      title: "AI Strategy Sprint",
-      desc: "A 2-week intensive to map your AI opportunities and build a roadmap.",
-      features: ["Workflow Audit", "Model Selection", "MVP Architecture"]
+      title: "AI Primer",
+      desc: "Foundation understanding of how AI works and where it fits in your business.",
+      duration: "1 week",
     },
     {
-      title: "Custom Agent Build",
-      desc: "Production-ready autonomous agents for research, sales, or ops.",
-      features: ["Tool Use", "Memory Systems", "Human-in-loop"]
-    }
+      title: "AI Intermediate",
+      desc: "Build your first practical AI workflows. From prototypes to initial pilots.",
+      duration: "2 weeks",
+    },
+    {
+      title: "AI Advanced",
+      desc: "Complex autonomous systems, multi-agent orchestration, and reliability patterns.",
+      duration: "3 weeks",
+    },
+    {
+      title: "Development & Testing",
+      desc: "Production-hardened builds with evaluation frameworks and safety measures.",
+      duration: "4 weeks",
+    },
+    {
+      title: "Use Cases & User Interviews & Synthesis",
+      desc: "Discovery and synthesis of how your users interact with AI. Inform product roadmap.",
+      duration: "Ongoing",
+    },
   ];
 
   return (
     <div className="min-h-screen">
       <TopNav />
       <main className="mx-auto max-w-6xl px-4 py-32">
-        {/* AI Primer Section */}
-        <section className="mb-48 max-w-2xl">
-          <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary/40 mb-4">Foundation</div>
-          <h1 className="font-serif text-6xl tracking-tighter mb-8 italic">AI Primer</h1>
-          <p className="text-xl text-muted-foreground/40 leading-relaxed font-light italic mb-12">
-            AI is no longer about "chat." It's about building cognitive infrastructure. 
-            We focus on reliability, agency, and verifiable outcomes.
+        <section className="mb-32 max-w-2xl">
+          <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground/40 mb-4">Services</div>
+          <h1 className="font-serif text-6xl tracking-tighter mb-8 italic">AI Consultancy</h1>
+          <p className="text-xl text-muted-foreground/40 leading-relaxed font-light italic">
+            From foundations to production. We build AI systems that ship, scale, and create measurable outcomes.
           </p>
-          <div className="grid gap-12">
-            <div className="border-l border-primary/20 pl-10 py-2">
-              <h3 className="font-serif text-3xl mb-4 tracking-tight italic">Retrieval vs. Reasoning</h3>
-              <p className="text-muted-foreground/40 text-base leading-relaxed font-light">
-                Most teams stop at RAG. We build for reasoning—allowing models to plan, execute, and verify their own work.
-              </p>
-            </div>
-            <div className="border-l border-primary/20 pl-10 py-2">
-              <h3 className="font-serif text-3xl mb-4 tracking-tight italic">Autonomous Workflows</h3>
-              <p className="text-muted-foreground/40 text-base leading-relaxed font-light">
-                We design systems that don't just wait for prompts, but proactively monitor and respond to business events.
-              </p>
-            </div>
-          </div>
         </section>
 
-        {/* AI Services Section */}
-        <section>
-          <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground/20 mb-4">Offerings</div>
-          <h2 className="font-serif text-6xl tracking-tighter mb-24 italic">AI Services</h2>
-          <div className="grid gap-32 lg:grid-cols-2">
-            {services.map((s, i) => (
-              <div key={i} className="group border-l border-border/20 pl-10 transition-colors hover:border-primary/40">
-                <h3 className="font-serif text-4xl tracking-tight mb-8 italic">{s.title}</h3>
-                <p className="text-xl leading-relaxed text-muted-foreground/40 font-light mb-12 italic">
-                  {s.desc}
-                </p>
-                <ul className="space-y-6 mb-16">
-                  {s.features.map((f, fi) => (
-                    <li key={fi} className="flex items-center gap-6 text-base text-muted-foreground/60 font-light">
-                      <Zap className="h-4 w-4 text-primary/20" />
-                      {f}
-                    </li>
-                  ))}
-                </ul>
-                <button className="underline-fx text-[10px] font-medium uppercase tracking-[0.3em] text-foreground/80">
-                  Book Sprint
-                </button>
+        <section className="border-t border-border/40 pt-24">
+          <div className="space-y-px">
+            {tiers.map((tier, idx) => (
+              <div
+                key={idx}
+                className="group flex flex-col gap-6 py-16 border-b border-border/40 transition-colors hover:bg-muted/5 px-6 md:flex-row md:items-start md:justify-between md:px-12"
+              >
+                <div className="flex-1">
+                  <h3 className="font-serif text-3xl tracking-tight mb-4 italic group-hover:text-primary transition-colors">
+                    {tier.title}
+                  </h3>
+                  <p className="text-lg leading-relaxed text-muted-foreground/40 font-light">
+                    {tier.desc}
+                  </p>
+                </div>
+                <div className="flex flex-col items-start gap-8 md:items-end md:shrink-0">
+                  <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground/40">
+                    {tier.duration}
+                  </div>
+                  <button className="underline-fx text-[10px] font-medium uppercase tracking-[0.3em] text-foreground/60 hover:text-foreground transition-colors">
+                    Learn more
+                  </button>
+                </div>
               </div>
             ))}
           </div>

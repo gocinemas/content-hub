@@ -423,11 +423,8 @@ export function TopNav() {
 
   const items = [
     { href: "/", label: "Home" },
-    { href: "/ai", label: "AI" },
+    { href: "/ai", label: "AI Services" },
     { href: "/newsletter", label: "Newsletter" },
-    { href: "/ideas", label: "Ideas" },
-    { href: "/portfolio", label: "Portfolio" },
-    { href: "/artifacts", label: "Artifacts" },
   ];
 
   return (
@@ -506,44 +503,41 @@ function Hero() {
           transition={{ duration: 0.8, ease: "easeOut" }}
         >
           <div className="mb-8 flex flex-wrap justify-center gap-4" data-testid="row-hero-pills">
+            <Pill>AI Consultancy</Pill>
             <Pill>Weekly newsletter</Pill>
-            <Pill>AI agency services</Pill>
-            <Pill>Portfolio & Partnerships</Pill>
-            <Pill>Artifacts + links</Pill>
           </div>
           <h1
             className="font-serif text-6xl tracking-tighter sm:text-8xl"
             data-testid="text-hero-title"
           >
-            A calm home for
-            <span className="block mt-4 italic">writing + shipped work.</span>
+            Building reliable
+            <span className="block mt-4 italic">AI systems.</span>
           </h1>
           <p
             className="mt-12 max-w-2xl text-xl text-muted-foreground/30 leading-relaxed font-light italic"
             data-testid="text-hero-subtitle"
           >
-            {brand.bio} Access the newsletter, explore our AI services, and browse my portfolio of strategic partnerships.
+            We offer tiered consulting services—from foundational AI education to production-hardened systems—plus a weekly newsletter of field insights.
           </p>
           <div className="mt-16 flex flex-wrap justify-center gap-10" data-testid="row-hero-cta">
             <button
               className="underline-fx text-xs font-medium uppercase tracking-[0.3em]"
-              data-testid="button-view-articles"
+              data-testid="button-view-services"
+              onClick={() => {
+                window.location.href = "/ai";
+              }}
+            >
+              Explore AI Services
+            </button>
+            <button
+              className="underline-fx text-xs font-medium uppercase tracking-[0.3em]"
+              data-testid="button-view-newsletter"
               onClick={() => {
                 const el = document.getElementById("newsletter");
                 el?.scrollIntoView({ behavior: "smooth", block: "start" });
               }}
             >
-              Browse newsletter
-            </button>
-            <button
-              className="underline-fx text-xs font-medium uppercase tracking-[0.3em]"
-              data-testid="button-view-portfolio"
-              onClick={() => {
-                const el = document.getElementById("advisor");
-                el?.scrollIntoView({ behavior: "smooth", block: "start" });
-              }}
-            >
-              View Portfolio
+              Read Newsletter
             </button>
           </div>
         </motion.div>

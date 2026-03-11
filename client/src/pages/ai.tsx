@@ -73,9 +73,11 @@ export default function AIPage() {
             <p className="text-xl text-background/70 mb-12 max-w-2xl mx-auto font-light leading-relaxed">
               Schedule a strategic consultation to discuss your operational challenges and map out a pragmatic AI approach.
             </p>
-            <button onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })} className="inline-flex items-center justify-center gap-2 px-10 py-5 bg-background text-foreground rounded-full hover:bg-background/90 transition-all hover:scale-105 font-medium text-base shadow-xl" data-testid="button-schedule">
-              Book Consultation <ArrowRight className="h-5 w-5" />
-            </button>
+            <a href="/onboarding">
+              <button className="inline-flex items-center justify-center gap-2 px-10 py-5 bg-background text-foreground rounded-full hover:bg-background/90 transition-all hover:scale-105 font-medium text-base shadow-xl" data-testid="button-schedule">
+                Start Strategy Assessment <ArrowRight className="h-5 w-5" />
+              </button>
+            </a>
           </div>
         </section>
       </main>

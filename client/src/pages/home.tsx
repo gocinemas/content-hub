@@ -77,9 +77,11 @@ export function TopNav() {
               Client Portal
             </Button>
           </Link>
-          <Button className="h-10 px-6 bg-foreground text-background rounded-full hover:bg-foreground/90 font-medium text-sm shadow-md" size="sm" data-testid="button-contact" onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}>
-            Book Consultation
-          </Button>
+          <a href="/onboarding">
+            <Button className="h-10 px-6 bg-foreground text-background rounded-full hover:bg-foreground/90 font-medium text-sm shadow-md" size="sm" data-testid="button-contact">
+              Book Consultation
+            </Button>
+          </a>
         </div>
       </div>
     </div>
@@ -206,19 +208,16 @@ export default function HomePage() {
           </div>
         </section>
 
-        {/* Contact */}
-        <section id="contact" className="py-24 border-t border-border/40" data-testid="section-contact">
+        {/* Contact CTA */}
+        <section className="py-24 border-t border-border/40" data-testid="section-contact">
           <div className="max-w-3xl mx-auto text-center">
             <h2 className="text-4xl md:text-6xl font-serif tracking-tight mb-6">Start your transformation.</h2>
-            <p className="text-lg text-foreground/60 mb-12 font-light">Let's discuss how AI can drive measurable value for your business.</p>
-            <div className="space-y-4 max-w-md mx-auto text-left">
-              <Input placeholder="Your name" className="h-14 px-6 rounded-full border-foreground/10 bg-foreground/[0.02] hover:bg-foreground/[0.04] transition-colors focus:bg-background placeholder:text-foreground/40 text-base" data-testid="input-name" />
-              <Input type="email" placeholder="your@email.com" className="h-14 px-6 rounded-full border-foreground/10 bg-foreground/[0.02] hover:bg-foreground/[0.04] transition-colors focus:bg-background placeholder:text-foreground/40 text-base" data-testid="input-email-contact" />
-              <textarea placeholder="Tell us about your challenges..." className="w-full p-6 rounded-[2rem] border border-foreground/10 bg-foreground/[0.02] hover:bg-foreground/[0.04] transition-colors focus:bg-background text-foreground placeholder:text-foreground/40 text-base resize-none focus:outline-none focus:ring-1 focus:ring-foreground/20" rows={4} data-testid="input-message" />
-              <Button className="w-full h-14 rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium text-base mt-4 shadow-xl shadow-foreground/10" data-testid="button-send">
-                Schedule a Consultation
+            <p className="text-lg text-foreground/60 mb-12 font-light">Let's discuss your IT infrastructure and map out a pragmatic AI approach.</p>
+            <a href="/onboarding">
+              <Button className="h-16 px-10 rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium text-lg mt-4 shadow-xl shadow-foreground/10 hover:scale-105 transition-all" data-testid="button-send">
+                Start Strategy Assessment <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
-            </div>
+            </a>
           </div>
         </section>
       </main>

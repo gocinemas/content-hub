@@ -10,6 +10,7 @@ import AIPage from "@/pages/ai";
 import IdeasPage from "@/pages/ideas";
 import CaseStudiesPage from "@/pages/case-studies";
 import ClientPortalPage from "@/pages/client-portal";
+import OnboardingPage from "@/pages/onboarding";
 
 function Router() {
   return (
@@ -20,6 +21,7 @@ function Router() {
       <Route path="/ideas" component={IdeasPage} />
       <Route path="/case-studies" component={CaseStudiesPage} />
       <Route path="/client-portal" component={ClientPortalPage} />
+      <Route path="/onboarding" component={OnboardingPage} />
       <Route component={NotFound} />
     </Switch>
   );

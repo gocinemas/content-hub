@@ -1,90 +1,84 @@
 import { TopNav } from "./home";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { ArrowRight } from "lucide-react";
 
 export default function NewsletterPage() {
-  const currentIssue = {
-    week: "Week 06, 2026",
-    title: "The Case for Cognitive Infrastructure",
-    blurb: "Moving beyond simple RAG toward systems that plan, execute, and verify.",
-    tags: ["AI", "Architecture", "Future"]
-  };
-
-  const archives = [
-    { week: "Week 05, 2026", title: "Autonomous Research Agents", tags: ["Agents", "Automation"] },
-    { week: "Week 04, 2026", title: "Minimalist Agency OS", tags: ["Agency", "Ops"] },
-    { week: "Week 03, 2026", title: "Reliable AI Workflows", tags: ["Reliability", "Workflow"] },
+  const issues = [
+    {
+      week: "Week 06, 2026",
+      title: "The Case for Cognitive Infrastructure",
+      excerpt: "Moving beyond simple RAG toward systems that plan, execute, and verify.",
+      tags: ["AI", "Architecture"],
+    },
+    {
+      week: "Week 05, 2026",
+      title: "Autonomous Research Agents",
+      excerpt: "Tools that browse the web and synthesize deep-dive reports on any niche.",
+      tags: ["Agents", "Automation"],
+    },
+    {
+      week: "Week 04, 2026",
+      title: "Minimalist Agency OS",
+      excerpt: "A lean stack for solo founders to manage multiple high-ticket clients.",
+      tags: ["Agency", "Ops"],
+    },
+    {
+      week: "Week 03, 2026",
+      title: "Reliable AI Workflows",
+      excerpt: "Patterns for building systems that consistently ship and don't break.",
+      tags: ["Reliability", "Design"],
+    },
   ];
 
   return (
     <div className="min-h-screen">
       <TopNav />
-      <main className="mx-auto max-w-6xl px-4 py-32">
-        {/* Latest Issue Section */}
-        <section className="mb-48">
-          <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-primary/40 mb-4">Latest Report</div>
-          <h1 className="font-serif text-6xl tracking-tighter mb-8 italic">{currentIssue.title}</h1>
-          <div className="flex items-center gap-6 mb-12">
-            <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-muted-foreground/30">{currentIssue.week}</span>
-            <div className="flex gap-4">
-              {currentIssue.tags.map(t => (
-                <span key={t} className="font-mono text-[9px] uppercase tracking-[0.2em] text-muted-foreground/10">{t}</span>
-              ))}
-            </div>
-          </div>
-          <p className="text-2xl text-muted-foreground/40 max-w-3xl mb-16 leading-relaxed font-light italic">
-            {currentIssue.blurb}
+      <main className="mx-auto max-w-4xl px-4 py-20">
+        <section className="mb-16" data-testid="section-header">
+          <h1 className="font-serif text-5xl sm:text-6xl tracking-tight mb-8">Newsletter</h1>
+          <p className="text-lg text-muted-foreground/60 leading-relaxed">
+            Weekly field reports on AI, strategy, and engineering lessons learned.
           </p>
-          <div className="flex items-center gap-12">
-            <button className="underline-fx text-xs font-medium uppercase tracking-[0.3em] text-foreground/80">Read Full Issue</button>
-            <button className="text-[10px] font-medium uppercase tracking-[0.3em] text-muted-foreground/20 hover:text-foreground transition-colors">Chat with Context</button>
+        </section>
+
+        <section className="mb-16 p-8 bg-muted/50 rounded-lg border border-border/40" data-testid="section-subscribe">
+          <h2 className="font-serif text-2xl tracking-tight mb-4">Join 2,000+ readers</h2>
+          <p className="text-muted-foreground/60 mb-6">
+            Get weekly insights directly in your inbox. No spam, just good work.
+          </p>
+          <div className="flex flex-col sm:flex-row gap-3">
+            <Input
+              type="email"
+              placeholder="you@company.com"
+              className="flex-1 h-12"
+              data-testid="input-email"
+            />
+            <Button className="h-12" data-testid="button-subscribe">
+              Subscribe
+            </Button>
           </div>
         </section>
 
-        {/* Subscribe Section */}
-        <div className="flex flex-col gap-10 sm:flex-row sm:items-center sm:justify-between border-y border-border/40 py-16 mb-48">
-          <div>
-            <h3 className="font-serif text-3xl mb-4 italic tracking-tight">Join the field reports</h3>
-            <p className="text-muted-foreground/40 font-light italic">Weekly insights on AI, strategy, and engineering.</p>
-          </div>
-          <div className="flex w-full sm:w-auto gap-6">
-            <input
-              type="email"
-              placeholder="email@example.com"
-              className="h-12 w-full sm:w-80 rounded-none border-b border-border/40 bg-transparent px-0 text-base outline-none transition-colors focus:border-primary placeholder:text-muted-foreground/20"
-            />
-            <button className="underline-fx text-xs font-medium uppercase tracking-[0.3em] text-foreground/80">Subscribe</button>
-          </div>
-        </div>
-
-        {/* Archives Section */}
-        <section>
-          <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground/20 mb-12">Browse Archives</div>
-          <div className="space-y-px border-t border-border/40">
-            {archives.map((it, idx) => (
-              <div
-                key={idx}
-                className="group flex flex-col gap-6 py-12 transition-colors hover:bg-muted/10 md:flex-row md:items-start md:gap-32 md:px-12 border-b border-border/40"
-              >
-                <div className="shrink-0 font-mono text-[10px] uppercase tracking-[0.3em] text-muted-foreground/20 md:w-40 md:pt-2">
-                  {it.week}
-                </div>
-                <div className="flex-1">
-                  <div className="flex flex-wrap items-baseline gap-6">
-                    <h3 className="font-serif text-2xl group-hover:text-primary transition-colors italic">
-                      {it.title}
-                    </h3>
-                    <div className="flex gap-4">
-                      {it.tags.map((t) => (
-                        <span key={t} className="font-mono text-[9px] uppercase tracking-[0.3em] text-muted-foreground/10">
-                          {t}
-                        </span>
-                      ))}
-                    </div>
+        <section data-testid="section-issues">
+          <h2 className="font-serif text-2xl tracking-tight mb-8">Recent Issues</h2>
+          <div className="space-y-8">
+            {issues.map((issue, idx) => (
+              <div key={idx} className="border-b border-border/40 pb-8 last:border-b-0">
+                <p className="text-xs text-muted-foreground/40 uppercase tracking-wider mb-2">{issue.week}</p>
+                <h3 className="font-serif text-2xl tracking-tight mb-3">{issue.title}</h3>
+                <p className="text-muted-foreground/60 mb-4">{issue.excerpt}</p>
+                <div className="flex items-center justify-between">
+                  <div className="flex gap-2">
+                    {issue.tags.map((tag) => (
+                      <span key={tag} className="text-xs bg-muted/50 px-2 py-1 rounded">
+                        {tag}
+                      </span>
+                    ))}
                   </div>
-                  <div className="mt-8">
-                    <button className="underline-fx text-[10px] font-medium uppercase tracking-[0.3em] text-foreground/60 hover:text-foreground transition-colors">
-                      View Archive
-                    </button>
-                  </div>
+                  <button className="text-sm font-medium hover:underline text-primary">
+                    Read →
+                  </button>
                 </div>
               </div>
             ))}

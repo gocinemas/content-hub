@@ -6,24 +6,24 @@ import { ArrowRight } from "lucide-react";
 export default function NewsletterPage() {
   const issues = [
     {
-      week: "Week 06, 2026",
-      title: "The Case for Cognitive Infrastructure",
-      excerpt: "Moving beyond simple RAG toward systems that plan, execute, and verify.",
+      week: "February 2026",
+      title: "Why AI Fails in SMBs (And How to Fix It)",
+      excerpt: "Moving beyond hype-driven prototypes to systems with actual error handling and fallbacks.",
     },
     {
-      week: "Week 05, 2026",
-      title: "Autonomous Research Agents",
-      excerpt: "Tools that browse the web and synthesize deep-dive reports on any niche.",
+      week: "January 2026",
+      title: "ITIL Principles for AI Agents",
+      excerpt: "How 25 years of IT service management apply directly to managing autonomous workflows.",
     },
     {
-      week: "Week 04, 2026",
-      title: "Minimalist Agency OS",
-      excerpt: "A lean stack for solo founders to manage multiple high-ticket clients.",
+      week: "January 2026",
+      title: "The pragmatic guide to RAG",
+      excerpt: "Skip the complex multi-agent architectures. Here is what actually works for small teams.",
     },
     {
-      week: "Week 03, 2026",
-      title: "Reliable AI Workflows",
-      excerpt: "Patterns for building systems that consistently ship and don't break.",
+      week: "December 2025",
+      title: "Evaluating AI Vendors",
+      excerpt: "An IT veteran's checklist for separating real enterprise capability from vaporware.",
     },
   ];
 
@@ -33,15 +33,15 @@ export default function NewsletterPage() {
       <main className="mx-auto max-w-7xl px-8">
         <section className="py-16 md:py-24" data-testid="section-header">
           <h1 className="text-4xl md:text-5xl font-medium tracking-tight mb-4">
-            Newsletter
+            Articles
           </h1>
           <p className="text-base text-foreground/70 max-w-2xl">
-            Weekly insights on AI strategy, implementation, and lessons learned.
+            Deep dives into AI strategy, implementation, and IT service management.
           </p>
         </section>
 
         <section className="py-16 border-t border-border/40" data-testid="section-subscribe">
-          <h2 className="text-2xl font-medium mb-3">Join 2,000+ readers</h2>
+          <h2 className="text-2xl font-medium mb-3">Join our readers</h2>
           <p className="text-sm text-foreground/70 mb-6 max-w-xl">
             Get weekly field reports in your inbox. No spam, just good work.
           </p>

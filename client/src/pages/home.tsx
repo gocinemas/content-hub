@@ -47,9 +47,9 @@ export function TopNav() {
   const items = [
     { href: "/", label: "Home" },
     { href: "/ai", label: "Services" },
-    { href: "/newsletter", label: "Newsletter" },
+    { href: "/ideas", label: "Knowledge Hub" },
+    { href: "/newsletter", label: "Articles" },
     { href: "/case-studies", label: "Work" },
-    { href: "/ideas", label: "Resources" },
   ];
 
   return (
@@ -88,20 +88,20 @@ export default function HomePage() {
       <main className="mx-auto max-w-7xl px-8">
         {/* Hero */}
         <section className="py-16 md:py-24" data-testid="section-hero">
-          <div className="max-w-3xl">
-            <h1 className="text-5xl md:text-6xl font-medium tracking-tight leading-tight mb-4">
-              AI systems that work.
+          <div className="max-w-4xl">
+            <h1 className="text-4xl md:text-6xl font-medium tracking-tight leading-tight mb-4">
+              AI transformation for SMBs, backed by 25 years of IT wisdom.
             </h1>
             <p className="text-lg text-foreground/70 leading-relaxed max-w-2xl mb-8">
-              Strategic guidance. Custom builds. Production-ready systems.
+              We bring decades of proven enterprise IT delivery to the wild west of Artificial Intelligence. Pragmatic services, zero hype.
             </p>
             <div className="flex flex-col sm:flex-row gap-3">
               <a href="/ai" className="inline-flex items-center justify-center gap-2 px-7 py-3 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-colors font-medium text-sm" data-testid="button-services">
                 Explore Services <ArrowRight className="h-4 w-4" />
               </a>
-              <button onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })} className="inline-flex items-center justify-center gap-2 px-7 py-3 border border-foreground/20 rounded-full hover:bg-foreground/5 transition-colors font-medium text-sm" data-testid="button-talk">
-                Schedule Call
-              </button>
+              <a href="/ideas" className="inline-flex items-center justify-center gap-2 px-7 py-3 border border-foreground/20 rounded-full hover:bg-foreground/5 transition-colors font-medium text-sm" data-testid="button-hub">
+                Explore Knowledge Hub
+              </a>
             </div>
           </div>
         </section>
@@ -130,36 +130,24 @@ export default function HomePage() {
         {/* Services */}
         <section className="py-16 border-t border-border/40" data-testid="section-services">
           <h2 className="text-2xl font-medium tracking-tight mb-6">Our Services</h2>
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-5 mb-6">
-            {["AI Primer", "AI Intermediate", "AI Advanced", "Development & Testing", "User Research"].map((service, idx) => (
-              <a key={idx} href="/ai" className="text-sm text-foreground/70 hover:text-foreground transition-colors p-3 border border-foreground/10 rounded-lg hover:border-foreground/30" data-testid={`service-${idx}`}>
+          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 mb-6">
+            {["AI Basics & Primer", "User Research", "Use Case Discovery", "Project & Program Mgmt", "AI Development", "Testing & Validation"].map((service, idx) => (
+              <a key={idx} href="/ai" className="text-sm text-foreground/70 hover:text-foreground transition-colors p-3 border border-foreground/10 rounded-lg hover:border-foreground/30 flex items-center justify-center text-center" data-testid={`service-${idx}`}>
                 {service}
               </a>
             ))}
           </div>
           <a href="/ai" className="inline-flex items-center gap-2 px-6 py-2.5 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-colors font-medium text-sm" data-testid="button-services-detail">
-            View All <ArrowRight className="h-4 w-4" />
+            View All Services <ArrowRight className="h-4 w-4" />
           </a>
         </section>
 
-        {/* Newsletter */}
-        <section className="py-16 border-t border-border/40" data-testid="section-newsletter">
-          <h2 className="text-2xl font-medium tracking-tight mb-4">Weekly Newsletter</h2>
-          <p className="text-sm text-foreground/70 mb-6 max-w-2xl">Field reports on AI strategy, implementation, and lessons learned.</p>
-          <div className="max-w-sm flex flex-col sm:flex-row gap-2">
-            <Input type="email" placeholder="your@email.com" className="h-10 rounded-full border-foreground/20 bg-background placeholder:text-foreground/40 text-sm" data-testid="input-email" />
-            <Button className="h-10 rounded-full px-6 bg-foreground text-background hover:bg-foreground/90 font-medium text-sm" data-testid="button-subscribe">
-              Subscribe
-            </Button>
-          </div>
-        </section>
-
-        {/* Resources */}
+        {/* Knowledge Hub */}
         <section className="py-16 border-t border-border/40" data-testid="section-resources">
-          <h2 className="text-2xl font-medium tracking-tight mb-2">Free Resources</h2>
-          <p className="text-sm text-foreground/70 mb-6 max-w-2xl">Templates, scripts, and frameworks from our projects.</p>
+          <h2 className="text-2xl font-medium tracking-tight mb-2">Knowledge Hub</h2>
+          <p className="text-sm text-foreground/70 mb-6 max-w-2xl">A complete repository of AI use cases, primers, courses, and articles.</p>
           <a href="/ideas" className="inline-flex items-center gap-2 text-sm font-medium text-foreground/70 hover:text-foreground transition-colors">
-            Browse Resources →
+            Browse the Library →
           </a>
         </section>
 

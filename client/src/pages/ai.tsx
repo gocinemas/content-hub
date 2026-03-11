@@ -1,32 +1,36 @@
 import { TopNav } from "./home";
 import { ArrowRight } from "lucide-react";
-import { Button } from "@/components/ui/button";
 
 export default function AIPage() {
   const tiers = [
     {
-      title: "AI Primer",
-      desc: "Foundation understanding of AI capabilities and strategy fit for your business.",
+      title: "AI Basics & Primer",
+      desc: "Foundational education on AI capabilities, designed specifically to bring SMB leadership up to speed.",
       timeline: "1 week",
     },
     {
-      title: "AI Intermediate",
-      desc: "Build your first AI workflows with hands-on prototyping and pilot programs.",
-      timeline: "2–3 weeks",
-    },
-    {
-      title: "AI Advanced",
-      desc: "Complex multi-agent systems, autonomous workflows, and reliability patterns.",
-      timeline: "3–4 weeks",
-    },
-    {
-      title: "Development & Testing",
-      desc: "Production-hardened implementations with safety measures and monitoring.",
-      timeline: "4+ weeks",
-    },
-    {
       title: "User Research & Synthesis",
-      desc: "Discover how users interact with AI. Inform roadmap and feature prioritization.",
+      desc: "Deep dive into your current operations to discover exactly how your team works and where AI can actually help.",
+      timeline: "2 weeks",
+    },
+    {
+      title: "Use Case Discovery",
+      desc: "Mapping out high-ROI AI opportunities in your business and building a pragmatic roadmap.",
+      timeline: "2 weeks",
+    },
+    {
+      title: "Project & Program Management",
+      desc: "Bringing 25 years of IT delivery experience to manage your AI transformation safely and predictably.",
+      timeline: "Ongoing",
+    },
+    {
+      title: "AI Development",
+      desc: "Custom building the tools, workflows, and integrations defined in the roadmap.",
+      timeline: "4-8 weeks",
+    },
+    {
+      title: "Testing & Validation",
+      desc: "Rigorous enterprise-grade testing of AI systems to ensure they are reliable, secure, and production-ready.",
       timeline: "Ongoing",
     },
   ];
@@ -37,10 +41,10 @@ export default function AIPage() {
       <main className="mx-auto max-w-7xl px-8">
         <section className="py-16 md:py-24" data-testid="section-intro">
           <h1 className="text-4xl md:text-5xl font-medium tracking-tight mb-4">
-            AI Services
+            Services for SMBs
           </h1>
           <p className="text-base text-foreground/70 max-w-2xl">
-            Choose the tier that matches where you are—from foundations to production.
+            Pragmatic AI services grounded in 25 years of IT delivery expertise. We help small and medium businesses adopt AI safely.
           </p>
         </section>
 
@@ -59,9 +63,9 @@ export default function AIPage() {
         </section>
 
         <section className="py-16 border-t border-border/40" data-testid="section-cta">
-          <h2 className="text-2xl font-medium mb-4">Ready to start?</h2>
+          <h2 className="text-2xl font-medium mb-4">Ready to transform your business?</h2>
           <p className="text-sm text-foreground/70 mb-8 max-w-xl">
-            Schedule a call to discuss your goals and find the right tier.
+            Schedule a call to discuss your goals and how our IT wisdom can guide your AI journey.
           </p>
           <button onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })} className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-colors font-medium text-sm" data-testid="button-schedule">
             Schedule Call <ArrowRight className="h-4 w-4" />

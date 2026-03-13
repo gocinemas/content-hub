@@ -1,7 +1,7 @@
 import { TopNav } from "./home";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowRight, Sparkles, X, ChevronDown, ChevronUp } from "lucide-react";
+import { ArrowRight, Sparkles, ChevronDown, ChevronUp, PenLine } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
 import { apiRequest, queryClient } from "@/lib/queryClient";
@@ -18,7 +18,7 @@ type Article = {
 
 function ArticleCard({ article }: { article: Article }) {
   const [expanded, setExpanded] = useState(false);
-  const [showAi, setShowAi] = useState(false);
+  const [activeTab, setActiveTab] = useState<"original" | "ai">("original");
 
   const generateMutation = useMutation({
     mutationFn: async () => {
@@ -29,7 +29,8 @@ function ArticleCard({ article }: { article: Article }) {
       queryClient.setQueryData(["/api/articles"], (old: Article[] | undefined) =>
         old?.map(a => a.id === article.id ? { ...a, aiContent: data.aiContent } : a)
       );
-      setShowAi(true);
+      setActiveTab("ai");
+      setExpanded(true);
     },
   });
 
@@ -49,38 +50,55 @@ function ArticleCard({ article }: { article: Article }) {
         {generateMutation.isPending && (
           <span className="text-xs text-foreground/40 animate-pulse">Generating...</span>
         )}
-        {article.aiContent && (
-          <button
-            onClick={() => setShowAi(!showAi)}
-            className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border transition-all ${
-              showAi ? "bg-foreground text-background border-foreground" : "text-foreground/50 border-border/40 hover:border-foreground/30"
-            }`}
-            data-testid={`button-toggle-ai-${article.id}`}
-          >
-            <Sparkles className="w-3 h-3" /> {showAi ? "AI Version" : "AI Version"}
-          </button>
-        )}
       </div>
       <h3 className="text-2xl font-medium mb-4 group-hover:text-foreground transition-colors">{article.title}</h3>
-      
-      {showAi && article.aiContent ? (
-        <div className="text-sm text-foreground/70 leading-relaxed whitespace-pre-wrap border-t border-border/40 pt-6 mt-4" data-testid={`ai-content-${article.id}`}>
-          {article.aiContent}
-        </div>
-      ) : (
-        <>
-          <p className="text-base text-foreground/60 leading-relaxed mb-4">{article.excerpt}</p>
-          {expanded && article.content && (
-            <div className="text-sm text-foreground/70 leading-relaxed border-t border-border/40 pt-6 mt-4 whitespace-pre-wrap">
-              {article.content}
+      <p className="text-base text-foreground/60 leading-relaxed mb-4">{article.excerpt}</p>
+
+      {expanded && (
+        <div className="border-t border-border/40 pt-6 mt-4">
+          {article.aiContent && (
+            <div className="flex items-center gap-2 mb-6" data-testid={`tabs-${article.id}`}>
+              <button
+                onClick={() => setActiveTab("original")}
+                className={`flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-full border transition-all ${
+                  activeTab === "original"
+                    ? "bg-foreground text-background border-foreground"
+                    : "text-foreground/50 border-border/40 hover:border-foreground/30"
+                }`}
+                data-testid={`tab-original-${article.id}`}
+              >
+                <PenLine className="w-3 h-3" /> Original
+              </button>
+              <button
+                onClick={() => setActiveTab("ai")}
+                className={`flex items-center gap-1.5 text-xs font-medium px-4 py-2 rounded-full border transition-all ${
+                  activeTab === "ai"
+                    ? "bg-foreground text-background border-foreground"
+                    : "text-foreground/50 border-border/40 hover:border-foreground/30"
+                }`}
+                data-testid={`tab-ai-${article.id}`}
+              >
+                <Sparkles className="w-3 h-3" /> AI Version
+              </button>
             </div>
           )}
-        </>
+
+          {activeTab === "ai" && article.aiContent ? (
+            <div className="text-sm text-foreground/70 leading-relaxed whitespace-pre-wrap" data-testid={`ai-content-${article.id}`}>
+              {article.aiContent}
+            </div>
+          ) : (
+            <div className="text-sm text-foreground/70 leading-relaxed whitespace-pre-wrap" data-testid={`original-content-${article.id}`}>
+              {article.content || "Full article content coming soon."}
+            </div>
+          )}
+        </div>
       )}
 
       <button
-        onClick={() => { setExpanded(!expanded); setShowAi(false); }}
+        onClick={() => setExpanded(!expanded)}
         className="flex items-center gap-2 text-sm font-medium text-foreground/50 hover:text-foreground transition-colors mt-4"
+        data-testid={`button-expand-${article.id}`}
       >
         {expanded ? "Collapse" : "Read Article"} {expanded ? <ChevronUp className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
       </button>
@@ -193,16 +211,6 @@ export default function NewsletterPage() {
           </div>
         </section>
       </main>
-
-      <div className="fixed bottom-8 right-8 z-40 flex flex-col gap-2">
-        <button
-          onClick={() => document.querySelector('input[type="email"]')?.focus()}
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all shadow-lg hover:shadow-xl font-medium text-sm"
-          data-testid="button-floating-subscribe"
-        >
-          Subscribe
-        </button>
-      </div>
     </div>
   );
 }

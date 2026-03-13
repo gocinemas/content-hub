@@ -123,7 +123,7 @@ function WeatherWidget() {
 
   if (!data) return null;
 
-  const timeNoSeconds = data.time.replace(/:\d{2}(\s)/, "$1");
+  const timeNoSeconds = data.time.replace(/(\d{1,2}:\d{2}):\d{2}/, "$1");
 
   return (
     <div className="flex flex-col gap-1.5" data-testid="weather-widget">

@@ -26,18 +26,13 @@ function ThemeToggle() {
     localStorage.setItem("theme", theme);
   }, [theme]);
 
+  const next = theme === "light" ? "dark" : theme === "dark" ? "system" : "light";
+  const Icon = theme === "light" ? Sun : theme === "dark" ? Moon : Laptop;
+
   return (
-    <div className="flex items-center gap-2" data-testid="theme-toggle">
-      <Button variant={theme === "light" ? "default" : "ghost"} size="sm" className="h-8 w-8 rounded-full" onClick={() => setTheme("light")} data-testid="button-theme-light">
-        <Sun className="h-4 w-4" />
-      </Button>
-      <Button variant={theme === "system" ? "default" : "ghost"} size="sm" className="h-8 w-8 rounded-full" onClick={() => setTheme("system")} data-testid="button-theme-system">
-        <Laptop className="h-4 w-4" />
-      </Button>
-      <Button variant={theme === "dark" ? "default" : "ghost"} size="sm" className="h-8 w-8 rounded-full" onClick={() => setTheme("dark")} data-testid="button-theme-dark">
-        <Moon className="h-4 w-4" />
-      </Button>
-    </div>
+    <Button variant="ghost" size="sm" className="h-8 w-8 rounded-full text-foreground/40 hover:text-foreground" onClick={() => setTheme(next)} data-testid="button-theme-toggle">
+      <Icon className="h-4 w-4" />
+    </Button>
   );
 }
 
@@ -70,7 +65,7 @@ export function TopNav() {
           })}
         </nav>
 
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-3">
           <ThemeToggle />
           <Link href="/client-portal">
             <Button variant="ghost" size="sm" className="hidden sm:inline-flex text-sm font-medium hover:bg-foreground/5 rounded-full px-4" data-testid="button-portal">
@@ -152,11 +147,11 @@ export default function HomePage() {
             <div className="mb-6">
               <WeatherWidget />
             </div>
-            <h1 className="text-5xl md:text-7xl font-serif tracking-tight leading-[1.1] mb-8 text-foreground">
+            <h1 className="text-5xl md:text-7xl font-serif tracking-tight leading-[1.1] mb-6 text-foreground">
               Enterprise wisdom.<br />
               <span className="text-foreground/50 italic">Applied to AI.</span>
             </h1>
-            <p className="text-xl md:text-2xl text-foreground/60 leading-relaxed max-w-2xl mb-12 font-light">
+            <p className="text-xl md:text-2xl text-foreground/60 leading-relaxed max-w-2xl mb-8 font-light">
               We guide SMBs through the noise of AI. Backed by 25 years of rigorous IT delivery, we build systems that actually work in production.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
@@ -172,6 +167,7 @@ export default function HomePage() {
 
         {/* Value Prop */}
         <section className="py-24 border-t border-border/40" data-testid="section-value">
+          <p className="text-xs text-foreground/40 uppercase tracking-widest font-medium mb-12">Why Human Agency</p>
           <div className="grid md:grid-cols-3 gap-12">
             {[
               {
@@ -188,7 +184,7 @@ export default function HomePage() {
               }
             ].map((prop, i) => (
               <div key={i} className="space-y-4">
-                <div className="h-12 w-12 rounded-full border border-foreground/20 flex items-center justify-center mb-6 font-serif italic text-lg text-foreground/60">
+                <div className="h-10 w-10 rounded-full border border-foreground/15 flex items-center justify-center font-serif italic text-sm text-foreground/40">
                   {i + 1}
                 </div>
                 <h3 className="text-xl font-medium">{prop.title}</h3>
@@ -200,35 +196,35 @@ export default function HomePage() {
 
         {/* Recent Work */}
         <section className="py-24 border-t border-border/40" data-testid="section-work">
-          <div className="flex items-end justify-between mb-16">
+          <div className="flex items-end justify-between mb-12">
             <h2 className="text-4xl md:text-5xl font-serif tracking-tight">Recent Work</h2>
             <a href="/case-studies" className="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-foreground/50 hover:text-foreground transition-colors">
               View all work →
             </a>
           </div>
-          <div className="grid gap-6 md:grid-cols-3 mb-8">
+          <div className="grid gap-6 md:grid-cols-3">
             {[
               { title: "Support Triage Copilot", sector: "Technology", metric: "31% faster response" },
               { title: "Knowledge Base AI", sector: "Services", metric: "2.3x faster discovery" },
               { title: "Invoice Automation", sector: "Finance", metric: "60% time saved" },
             ].map((item, idx) => (
-              <div key={idx} className="group cursor-pointer space-y-4 p-10 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all" data-testid={`work-${idx}`}>
+              <a key={idx} href="/case-studies" className="group space-y-4 p-10 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all" data-testid={`work-${idx}`}>
                 <p className="text-xs text-foreground/40 uppercase tracking-widest font-medium">{item.sector}</p>
                 <h3 className="text-2xl font-serif group-hover:text-foreground transition-colors">{item.title}</h3>
                 <p className="text-sm text-foreground/60 font-light">{item.metric}</p>
-              </div>
+              </a>
             ))}
           </div>
         </section>
 
         {/* Services */}
         <section className="py-24 border-t border-border/40" data-testid="section-services">
-          <div className="flex flex-col md:flex-row gap-12 items-start justify-between mb-16">
+          <div className="flex flex-col md:flex-row gap-8 items-start justify-between mb-12">
             <div>
               <h2 className="text-4xl md:text-5xl font-serif tracking-tight mb-4">Capabilities</h2>
               <p className="text-foreground/60 max-w-xl font-light text-lg">End-to-end transformation. From leadership alignment to production deployment.</p>
             </div>
-            <a href="/ai" className="inline-flex items-center gap-2 px-8 py-4 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all hover:scale-105 font-medium text-sm shadow-xl shadow-foreground/10" data-testid="button-services-detail">
+            <a href="/ai" className="inline-flex items-center gap-2 px-8 py-4 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all hover:scale-105 font-medium text-sm shadow-xl shadow-foreground/10 flex-shrink-0" data-testid="button-services-detail">
               View All Services <ArrowRight className="h-4 w-4" />
             </a>
           </div>
@@ -268,9 +264,9 @@ export default function HomePage() {
         <section className="py-24 border-t border-border/40" data-testid="section-contact">
           <div className="max-w-3xl mx-auto text-center">
             <h2 className="text-4xl md:text-6xl font-serif tracking-tight mb-6">Start your transformation.</h2>
-            <p className="text-lg text-foreground/60 mb-12 font-light">Let's discuss your IT infrastructure and map out a pragmatic AI approach.</p>
+            <p className="text-lg text-foreground/60 mb-10 font-light">Let's discuss your IT infrastructure and map out a pragmatic AI approach.</p>
             <a href="/onboarding">
-              <Button className="h-16 px-10 rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium text-lg mt-4 shadow-xl shadow-foreground/10 hover:scale-105 transition-all" data-testid="button-send">
+              <Button className="h-16 px-10 rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium text-lg shadow-xl shadow-foreground/10 hover:scale-105 transition-all" data-testid="button-send">
                 Start Strategy Assessment <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
             </a>
@@ -284,20 +280,10 @@ export default function HomePage() {
           <div className="flex gap-6">
             <a href="#" className="hover:text-foreground transition-colors">LinkedIn</a>
             <a href="#" className="hover:text-foreground transition-colors">Twitter</a>
-            <a href="#" className="hover:text-foreground transition-colors">Contact</a>
+            <a href="/onboarding" className="hover:text-foreground transition-colors">Contact</a>
           </div>
         </div>
       </footer>
-
-      <div className="fixed bottom-8 right-8 z-40 flex flex-col gap-2">
-        <a
-          href="/onboarding"
-          className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all shadow-lg hover:shadow-xl font-medium text-sm"
-          data-testid="button-floating-contact"
-        >
-          Get Started
-        </a>
-      </div>
     </div>
   );
 }

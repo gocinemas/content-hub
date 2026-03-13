@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar, serial, timestamp } from "drizzle-orm/pg-core";
+import { pgTable, text, varchar, serial, timestamp, integer } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
@@ -38,6 +38,7 @@ export const articles = pgTable("articles", {
   title: text("title").notNull(),
   excerpt: text("excerpt").notNull(),
   content: text("content"),
+  aiContent: text("ai_content"),
   month: text("month").notNull(),
   slug: text("slug").notNull().unique(),
 });
@@ -80,3 +81,27 @@ export const newsletterSubscribers = pgTable("newsletter_subscribers", {
 export const insertNewsletterSubscriberSchema = createInsertSchema(newsletterSubscribers).omit({ id: true, createdAt: true });
 export type InsertNewsletterSubscriber = z.infer<typeof insertNewsletterSubscriberSchema>;
 export type NewsletterSubscriber = typeof newsletterSubscribers.$inferSelect;
+
+export const conversations = pgTable("conversations", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+});
+
+export const messages = pgTable("messages", {
+  id: serial("id").primaryKey(),
+  conversationId: integer("conversation_id").notNull().references(() => conversations.id, { onDelete: "cascade" }),
+  role: text("role").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+});
+
+export const unansweredQueries = pgTable("unanswered_queries", {
+  id: serial("id").primaryKey(),
+  query: text("query").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertUnansweredQuerySchema = createInsertSchema(unansweredQueries).omit({ id: true, createdAt: true });
+export type InsertUnansweredQuery = z.infer<typeof insertUnansweredQuerySchema>;
+export type UnansweredQuery = typeof unansweredQueries.$inferSelect;

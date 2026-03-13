@@ -1,8 +1,8 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Moon, Sun, Laptop, ArrowRight } from "lucide-react";
+import { Moon, Sun, Laptop, ArrowRight, MapPin, Clock, CloudSun } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { useQuery } from "@tanstack/react-query";
 
 const brand = {
   name: "Human Agency",
@@ -88,6 +88,41 @@ export function TopNav() {
   );
 }
 
+function getWeatherDescription(code: number): string {
+  if (code === 0) return "Clear";
+  if (code <= 3) return "Partly Cloudy";
+  if (code <= 48) return "Foggy";
+  if (code <= 57) return "Drizzle";
+  if (code <= 67) return "Rain";
+  if (code <= 77) return "Snow";
+  if (code <= 82) return "Showers";
+  if (code <= 86) return "Snow Showers";
+  return "Stormy";
+}
+
+function WeatherWidget() {
+  const { data } = useQuery<{ temperature: number; weatherCode: number; time: string }>({
+    queryKey: ["/api/weather"],
+    refetchInterval: 300000,
+  });
+
+  if (!data) return null;
+
+  return (
+    <div className="inline-flex items-center gap-6 px-6 py-3 rounded-full bg-foreground/[0.03] border border-border/40 text-sm text-foreground/60" data-testid="weather-widget">
+      <span className="flex items-center gap-2">
+        <MapPin className="w-3.5 h-3.5" /> London, UK
+      </span>
+      <span className="flex items-center gap-2">
+        <Clock className="w-3.5 h-3.5" /> {data.time}
+      </span>
+      <span className="flex items-center gap-2">
+        <CloudSun className="w-3.5 h-3.5" /> {Math.round(data.temperature)}°C · {getWeatherDescription(data.weatherCode)}
+      </span>
+    </div>
+  );
+}
+
 export default function HomePage() {
   return (
     <div className="min-h-screen" data-testid="page-home">
@@ -96,6 +131,9 @@ export default function HomePage() {
         {/* Hero */}
         <section className="py-24 md:py-32" data-testid="section-hero">
           <div className="max-w-4xl">
+            <div className="mb-8">
+              <WeatherWidget />
+            </div>
             <h1 className="text-5xl md:text-7xl font-serif tracking-tight leading-[1.1] mb-8 text-foreground">
               Enterprise wisdom.<br />
               <span className="text-foreground/50 italic">Applied to AI.</span>
@@ -233,15 +271,14 @@ export default function HomePage() {
         </div>
       </footer>
 
-      {/* Floating CTA */}
       <div className="fixed bottom-8 right-8 z-40 flex flex-col gap-2">
-        <button
-          onClick={() => document.getElementById("contact")?.scrollIntoView({ behavior: "smooth" })}
+        <a
+          href="/onboarding"
           className="inline-flex items-center justify-center gap-2 px-6 py-3 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all shadow-lg hover:shadow-xl font-medium text-sm"
           data-testid="button-floating-contact"
         >
           Get Started
-        </button>
+        </a>
       </div>
     </div>
   );

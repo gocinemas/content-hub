@@ -5,6 +5,12 @@ import {
   insertLeadSchema,
   insertNewsletterSubscriberSchema,
 } from "@shared/schema";
+import OpenAI from "openai";
+
+const openai = new OpenAI({
+  apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
+  baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
+});
 
 export async function registerRoutes(
   httpServer: Server,
@@ -25,6 +31,50 @@ export async function registerRoutes(
     try {
       const items = await storage.getArticles();
       res.json(items);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/articles/:slug", async (req, res) => {
+    try {
+      const article = await storage.getArticleBySlug(req.params.slug);
+      if (!article) return res.status(404).json({ message: "Article not found" });
+      res.json(article);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/articles/:id/generate-ai", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const allArticles = await storage.getArticles();
+      const article = allArticles.find(a => a.id === id);
+      if (!article) return res.status(404).json({ message: "Article not found" });
+
+      if (article.aiContent) {
+        return res.json({ aiContent: article.aiContent });
+      }
+
+      const completion = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: "You are an expert AI consultant writing for Human Agency, a premium AI consultancy with 25 years of IT delivery experience. Write in a professional, insightful tone. Format with markdown headings, bullet points, and clear sections. Target SMB leaders."
+          },
+          {
+            role: "user",
+            content: `Write a comprehensive, detailed article based on this topic:\n\nTitle: ${article.title}\nSummary: ${article.excerpt}\n\nWrite 800-1200 words covering key insights, practical advice, and actionable takeaways. Include relevant examples from enterprise IT and AI implementation.`
+          }
+        ],
+        max_tokens: 2000,
+      });
+
+      const aiContent = completion.choices[0]?.message?.content || "";
+      const updated = await storage.updateArticleAiContent(id, aiContent);
+      res.json({ aiContent: updated.aiContent });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
@@ -59,6 +109,116 @@ export async function registerRoutes(
       } else {
         res.status(400).json({ message: error.message || "Invalid email" });
       }
+    }
+  });
+
+  app.get("/api/search", async (req, res) => {
+    try {
+      const q = (req.query.q as string) || "";
+      if (!q.trim()) return res.json({ articles: [], caseStudies: [], knowledgeItems: [] });
+      const results = await storage.search(q);
+      res.json(results);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/chat", async (req, res) => {
+    try {
+      const { message, conversationId } = req.body;
+      if (!message) return res.status(400).json({ message: "Message is required" });
+
+      let convId = conversationId;
+      if (!convId) {
+        const conv = await storage.createConversation(message.slice(0, 50));
+        convId = conv.id;
+      }
+
+      await storage.createMessage(convId, "user", message);
+
+      const searchResults = await storage.search(message);
+      const hasResults = searchResults.articles.length > 0 || searchResults.caseStudies.length > 0 || searchResults.knowledgeItems.length > 0;
+
+      if (!hasResults) {
+        await storage.saveUnansweredQuery(message);
+      }
+
+      let contextBlock = "";
+      if (searchResults.articles.length > 0) {
+        contextBlock += "\n\nRelevant Articles:\n" + searchResults.articles.map(a => `- "${a.title}": ${a.excerpt}`).join("\n");
+      }
+      if (searchResults.caseStudies.length > 0) {
+        contextBlock += "\n\nRelevant Case Studies:\n" + searchResults.caseStudies.map(cs => `- "${cs.title}" (${cs.sector}): ${cs.summary}`).join("\n");
+      }
+      if (searchResults.knowledgeItems.length > 0) {
+        contextBlock += "\n\nRelevant Knowledge Hub Items:\n" + searchResults.knowledgeItems.map(k => `- "${k.title}" (${k.kind}): ${k.note}`).join("\n");
+      }
+
+      const history = await storage.getConversationMessages(convId);
+      const chatHistory = history.slice(-10).map(m => ({
+        role: m.role as "user" | "assistant",
+        content: m.content,
+      }));
+
+      res.setHeader("Content-Type", "text/event-stream");
+      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Connection", "keep-alive");
+
+      const stream = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are the Human Agency AI assistant — a helpful, knowledgeable chatbot for a premium AI consultancy that helps SMBs adopt AI with 25 years of IT delivery wisdom.
+
+Answer questions about our services (AI Basics, User Research, Use Case Discovery, Program Management, AI Development, Testing & Validation), knowledge hub content, articles, and case studies.
+
+Be concise, professional, and helpful. If you can reference specific content from our site, do so. If someone asks about pricing, explain we offer custom bespoke consultations — no public pricing. Guide users to book a consultation via our onboarding flow at /onboarding.
+
+${contextBlock ? "Here is relevant content from our site that may help answer the question:" + contextBlock : "No directly matching content was found on our site for this query. Answer from your general AI consulting knowledge and suggest they book a consultation for specific guidance."}`
+          },
+          ...chatHistory,
+        ],
+        stream: true,
+        max_tokens: 1000,
+      });
+
+      let fullResponse = "";
+      for await (const chunk of stream) {
+        const content = chunk.choices[0]?.delta?.content || "";
+        if (content) {
+          fullResponse += content;
+          res.write(`data: ${JSON.stringify({ content, conversationId: convId })}\n\n`);
+        }
+      }
+
+      await storage.createMessage(convId, "assistant", fullResponse);
+      res.write(`data: ${JSON.stringify({ done: true, conversationId: convId })}\n\n`);
+      res.end();
+    } catch (error: any) {
+      console.error("Chat error:", error);
+      if (res.headersSent) {
+        res.write(`data: ${JSON.stringify({ error: "Something went wrong" })}\n\n`);
+        res.end();
+      } else {
+        res.status(500).json({ message: error.message });
+      }
+    }
+  });
+
+  app.get("/api/weather", async (_req, res) => {
+    try {
+      const response = await fetch(
+        "https://api.open-meteo.com/v1/forecast?latitude=51.5074&longitude=-0.1278&current=temperature_2m,weather_code&timezone=Europe/London"
+      );
+      const data = await response.json();
+      res.json({
+        temperature: data.current.temperature_2m,
+        weatherCode: data.current.weather_code,
+        time: new Date().toLocaleString("en-GB", { timeZone: "Europe/London" }),
+      });
+    } catch (error: any) {
+      res.status(500).json({ message: "Failed to fetch weather" });
     }
   });
 

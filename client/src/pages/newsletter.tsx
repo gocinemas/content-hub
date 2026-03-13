@@ -1,22 +1,97 @@
 import { TopNav } from "./home";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Sparkles, X, ChevronDown, ChevronUp } from "lucide-react";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useState } from "react";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, queryClient } from "@/lib/queryClient";
 
 type Article = {
   id: number;
   title: string;
   excerpt: string;
+  content: string | null;
+  aiContent: string | null;
   month: string;
   slug: string;
 };
 
+function ArticleCard({ article }: { article: Article }) {
+  const [expanded, setExpanded] = useState(false);
+  const [showAi, setShowAi] = useState(false);
+
+  const generateMutation = useMutation({
+    mutationFn: async () => {
+      const res = await apiRequest("POST", `/api/articles/${article.id}/generate-ai`);
+      return res.json();
+    },
+    onSuccess: (data) => {
+      queryClient.setQueryData(["/api/articles"], (old: Article[] | undefined) =>
+        old?.map(a => a.id === article.id ? { ...a, aiContent: data.aiContent } : a)
+      );
+      setShowAi(true);
+    },
+  });
+
+  return (
+    <div className="p-10 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all group" data-testid={`issue-${article.id}`}>
+      <div className="flex items-center justify-between mb-6">
+        <p className="text-xs font-medium text-foreground/40 uppercase tracking-widest bg-foreground/5 inline-block px-4 py-2 rounded-full">{article.month}</p>
+        {!article.aiContent && !generateMutation.isPending && (
+          <button
+            onClick={() => generateMutation.mutate()}
+            className="flex items-center gap-1.5 text-xs font-medium text-foreground/40 hover:text-foreground transition-colors px-3 py-1.5 rounded-full border border-border/40 hover:border-foreground/30"
+            data-testid={`button-generate-ai-${article.id}`}
+          >
+            <Sparkles className="w-3 h-3" /> Generate AI Version
+          </button>
+        )}
+        {generateMutation.isPending && (
+          <span className="text-xs text-foreground/40 animate-pulse">Generating...</span>
+        )}
+        {article.aiContent && (
+          <button
+            onClick={() => setShowAi(!showAi)}
+            className={`flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-full border transition-all ${
+              showAi ? "bg-foreground text-background border-foreground" : "text-foreground/50 border-border/40 hover:border-foreground/30"
+            }`}
+            data-testid={`button-toggle-ai-${article.id}`}
+          >
+            <Sparkles className="w-3 h-3" /> {showAi ? "AI Version" : "AI Version"}
+          </button>
+        )}
+      </div>
+      <h3 className="text-2xl font-medium mb-4 group-hover:text-foreground transition-colors">{article.title}</h3>
+      
+      {showAi && article.aiContent ? (
+        <div className="text-sm text-foreground/70 leading-relaxed whitespace-pre-wrap border-t border-border/40 pt-6 mt-4" data-testid={`ai-content-${article.id}`}>
+          {article.aiContent}
+        </div>
+      ) : (
+        <>
+          <p className="text-base text-foreground/60 leading-relaxed mb-4">{article.excerpt}</p>
+          {expanded && article.content && (
+            <div className="text-sm text-foreground/70 leading-relaxed border-t border-border/40 pt-6 mt-4 whitespace-pre-wrap">
+              {article.content}
+            </div>
+          )}
+        </>
+      )}
+
+      <button
+        onClick={() => { setExpanded(!expanded); setShowAi(false); }}
+        className="flex items-center gap-2 text-sm font-medium text-foreground/50 hover:text-foreground transition-colors mt-4"
+      >
+        {expanded ? "Collapse" : "Read Article"} {expanded ? <ChevronUp className="h-4 w-4" /> : <ArrowRight className="h-4 w-4" />}
+      </button>
+    </div>
+  );
+}
+
 export default function NewsletterPage() {
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
+  const [showArchive, setShowArchive] = useState(false);
 
   const { data: articles = [], isLoading } = useQuery<Article[]>({
     queryKey: ["/api/articles"],
@@ -28,6 +103,9 @@ export default function NewsletterPage() {
     },
     onSuccess: () => setSubscribed(true),
   });
+
+  const recentArticles = articles.slice(0, 4);
+  const archiveArticles = articles.slice(4);
 
   return (
     <div className="min-h-screen bg-background">
@@ -48,18 +126,33 @@ export default function NewsletterPage() {
               <p className="text-foreground/40 text-lg">Loading articles...</p>
             </div>
           ) : (
-            <div className="grid md:grid-cols-2 gap-8 md:gap-12">
-              {articles.map((issue) => (
-                <div key={issue.id} className="p-10 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all group cursor-pointer" data-testid={`issue-${issue.id}`}>
-                  <p className="text-xs font-medium text-foreground/40 uppercase tracking-widest mb-6 bg-foreground/5 inline-block px-4 py-2 rounded-full">{issue.month}</p>
-                  <h3 className="text-2xl font-medium mb-4 group-hover:text-foreground transition-colors">{issue.title}</h3>
-                  <p className="text-base text-foreground/60 leading-relaxed mb-8">{issue.excerpt}</p>
-                  <div className="flex items-center gap-2 text-sm font-medium text-foreground/50 group-hover:text-foreground transition-colors">
-                    Read Article <ArrowRight className="h-4 w-4" />
-                  </div>
+            <>
+              <div className="grid md:grid-cols-2 gap-8 md:gap-12">
+                {recentArticles.map((article) => (
+                  <ArticleCard key={article.id} article={article} />
+                ))}
+              </div>
+
+              {archiveArticles.length > 0 && (
+                <div className="mt-16" data-testid="section-archive">
+                  <button
+                    onClick={() => setShowArchive(!showArchive)}
+                    className="flex items-center gap-3 text-lg font-medium text-foreground/60 hover:text-foreground transition-colors mb-8"
+                    data-testid="button-toggle-archive"
+                  >
+                    {showArchive ? <ChevronUp className="w-5 h-5" /> : <ChevronDown className="w-5 h-5" />}
+                    Newsletter Archive ({archiveArticles.length} older articles)
+                  </button>
+                  {showArchive && (
+                    <div className="grid md:grid-cols-2 gap-8 md:gap-12 animate-in fade-in slide-in-from-top-4 duration-300">
+                      {archiveArticles.map((article) => (
+                        <ArticleCard key={article.id} article={article} />
+                      ))}
+                    </div>
+                  )}
                 </div>
-              ))}
-            </div>
+              )}
+            </>
           )}
         </section>
 

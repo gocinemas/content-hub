@@ -6,9 +6,10 @@ import {
   type KnowledgeItem, type InsertKnowledgeItem,
   type InsertNewsletterSubscriber, type NewsletterSubscriber,
   users, leads, articles, caseStudies, knowledgeItems, newsletterSubscribers,
+  conversations, messages, unansweredQueries,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq } from "drizzle-orm";
+import { eq, or, ilike, desc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -16,12 +17,19 @@ export interface IStorage {
   createUser(user: InsertUser): Promise<User>;
   createLead(lead: InsertLead): Promise<Lead>;
   getArticles(): Promise<Article[]>;
+  getArticleBySlug(slug: string): Promise<Article | undefined>;
   createArticle(article: InsertArticle): Promise<Article>;
+  updateArticleAiContent(id: number, aiContent: string): Promise<Article>;
   getCaseStudies(): Promise<CaseStudy[]>;
   createCaseStudy(cs: InsertCaseStudy): Promise<CaseStudy>;
   getKnowledgeItems(): Promise<KnowledgeItem[]>;
   createKnowledgeItem(item: InsertKnowledgeItem): Promise<KnowledgeItem>;
   subscribeNewsletter(sub: InsertNewsletterSubscriber): Promise<NewsletterSubscriber>;
+  search(query: string): Promise<{ articles: Article[]; caseStudies: CaseStudy[]; knowledgeItems: KnowledgeItem[] }>;
+  saveUnansweredQuery(query: string): Promise<void>;
+  createConversation(title: string): Promise<typeof conversations.$inferSelect>;
+  getConversationMessages(conversationId: number): Promise<(typeof messages.$inferSelect)[]>;
+  createMessage(conversationId: number, role: string, content: string): Promise<typeof messages.$inferSelect>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -49,9 +57,19 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(articles);
   }
 
+  async getArticleBySlug(slug: string): Promise<Article | undefined> {
+    const [article] = await db.select().from(articles).where(eq(articles.slug, slug));
+    return article;
+  }
+
   async createArticle(article: InsertArticle): Promise<Article> {
     const [created] = await db.insert(articles).values(article).returning();
     return created;
+  }
+
+  async updateArticleAiContent(id: number, aiContent: string): Promise<Article> {
+    const [updated] = await db.update(articles).set({ aiContent }).where(eq(articles.id, id)).returning();
+    return updated;
   }
 
   async getCaseStudies(): Promise<CaseStudy[]> {
@@ -75,6 +93,34 @@ export class DatabaseStorage implements IStorage {
   async subscribeNewsletter(sub: InsertNewsletterSubscriber): Promise<NewsletterSubscriber> {
     const [created] = await db.insert(newsletterSubscribers).values(sub).returning();
     return created;
+  }
+
+  async search(query: string): Promise<{ articles: Article[]; caseStudies: CaseStudy[]; knowledgeItems: KnowledgeItem[] }> {
+    const pattern = `%${query}%`;
+    const [arts, cases, knowledge] = await Promise.all([
+      db.select().from(articles).where(or(ilike(articles.title, pattern), ilike(articles.excerpt, pattern))),
+      db.select().from(caseStudies).where(or(ilike(caseStudies.title, pattern), ilike(caseStudies.summary, pattern))),
+      db.select().from(knowledgeItems).where(or(ilike(knowledgeItems.title, pattern), ilike(knowledgeItems.note, pattern))),
+    ]);
+    return { articles: arts, caseStudies: cases, knowledgeItems: knowledge };
+  }
+
+  async saveUnansweredQuery(query: string): Promise<void> {
+    await db.insert(unansweredQueries).values({ query });
+  }
+
+  async createConversation(title: string): Promise<typeof conversations.$inferSelect> {
+    const [conv] = await db.insert(conversations).values({ title }).returning();
+    return conv;
+  }
+
+  async getConversationMessages(conversationId: number): Promise<(typeof messages.$inferSelect)[]> {
+    return db.select().from(messages).where(eq(messages.conversationId, conversationId)).orderBy(messages.createdAt);
+  }
+
+  async createMessage(conversationId: number, role: string, content: string): Promise<typeof messages.$inferSelect> {
+    const [msg] = await db.insert(messages).values({ conversationId, role, content }).returning();
+    return msg;
   }
 }
 

@@ -109,16 +109,14 @@ function WeatherWidget() {
   if (!data) return null;
 
   return (
-    <div className="inline-flex items-center gap-6 px-6 py-3 rounded-full bg-foreground/[0.03] border border-border/40 text-sm text-foreground/60" data-testid="weather-widget">
-      <span className="flex items-center gap-2">
-        <MapPin className="w-3.5 h-3.5" /> London, UK
+    <div className="inline-flex items-center gap-4 text-xs text-foreground/30 font-light tracking-wide" data-testid="weather-widget">
+      <span className="flex items-center gap-1.5">
+        <MapPin className="w-3 h-3" /> London
       </span>
-      <span className="flex items-center gap-2">
-        <Clock className="w-3.5 h-3.5" /> {data.time}
-      </span>
-      <span className="flex items-center gap-2">
-        <CloudSun className="w-3.5 h-3.5" /> {Math.round(data.temperature)}°C · {getWeatherDescription(data.weatherCode)}
-      </span>
+      <span className="text-foreground/15">·</span>
+      <span>{data.time}</span>
+      <span className="text-foreground/15">·</span>
+      <span>{Math.round(data.temperature)}°C {getWeatherDescription(data.weatherCode)}</span>
     </div>
   );
 }

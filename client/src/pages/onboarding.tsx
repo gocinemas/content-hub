@@ -11,6 +11,7 @@ export default function OnboardingPage() {
   const [formData, setFormData] = useState({
     name: "",
     email: "",
+    phone: "",
     company: "",
     role: "",
     currentIT: "",
@@ -89,6 +90,17 @@ export default function OnboardingPage() {
                     onChange={(e) => setFormData({...formData, email: e.target.value})}
                     className="h-14 px-6 rounded-full border-foreground/10 bg-background focus:bg-background placeholder:text-foreground/40 text-base"
                     data-testid="input-email"
+                  />
+                </div>
+                <div>
+                  <label className="text-sm font-medium mb-2 block text-foreground/80">Phone Number</label>
+                  <Input 
+                    type="tel" 
+                    placeholder="+44 7700 900000" 
+                    value={formData.phone}
+                    onChange={(e) => setFormData({...formData, phone: e.target.value})}
+                    className="h-14 px-6 rounded-full border-foreground/10 bg-background focus:bg-background placeholder:text-foreground/40 text-base"
+                    data-testid="input-phone"
                   />
                 </div>
               </div>

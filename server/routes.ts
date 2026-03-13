@@ -27,6 +27,53 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/leads", async (_req, res) => {
+    try {
+      const allLeads = await storage.getLeads();
+      res.json(allLeads);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.patch("/api/leads/:id/status", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const { status } = req.body;
+      if (!status) return res.status(400).json({ message: "Status required" });
+      const updated = await storage.updateLeadStatus(id, status);
+      res.json(updated);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/leads/export", async (_req, res) => {
+    try {
+      const allLeads = await storage.getLeads();
+      const headers = ["ID", "Name", "Email", "Phone", "Company", "Role", "Current IT", "Challenge", "Timeline", "Status", "Date"];
+      const rows = allLeads.map(l => [
+        l.id,
+        l.name,
+        l.email,
+        l.phone || "",
+        l.company || "",
+        l.role || "",
+        l.currentIT || "",
+        l.biggestChallenge || "",
+        l.timeline || "",
+        l.status || "new",
+        l.createdAt ? new Date(l.createdAt).toLocaleDateString() : "",
+      ].map(v => `"${String(v).replace(/"/g, '""')}"`).join(","));
+      const csv = [headers.join(","), ...rows].join("\n");
+      res.setHeader("Content-Type", "text/csv");
+      res.setHeader("Content-Disposition", "attachment; filename=leads.csv");
+      res.send(csv);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/articles", async (_req, res) => {
     try {
       const items = await storage.getArticles();

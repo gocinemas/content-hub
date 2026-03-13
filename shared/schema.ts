@@ -21,11 +21,13 @@ export const leads = pgTable("leads", {
   id: serial("id").primaryKey(),
   name: text("name").notNull(),
   email: text("email").notNull(),
+  phone: text("phone"),
   company: text("company"),
   role: text("role"),
   currentIT: text("current_it"),
   biggestChallenge: text("biggest_challenge"),
   timeline: text("timeline"),
+  status: text("status").default("new"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

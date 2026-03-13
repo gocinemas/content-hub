@@ -2,30 +2,32 @@ import { TopNav } from "./home";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowRight } from "lucide-react";
+import { useQuery, useMutation } from "@tanstack/react-query";
+import { useState } from "react";
+import { apiRequest } from "@/lib/queryClient";
+
+type Article = {
+  id: number;
+  title: string;
+  excerpt: string;
+  month: string;
+  slug: string;
+};
 
 export default function NewsletterPage() {
-  const issues = [
-    {
-      week: "February 2026",
-      title: "Why AI Fails in SMBs (And How to Fix It)",
-      excerpt: "Moving beyond hype-driven prototypes to systems with actual error handling and fallbacks.",
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
+  const { data: articles = [], isLoading } = useQuery<Article[]>({
+    queryKey: ["/api/articles"],
+  });
+
+  const subscribeMutation = useMutation({
+    mutationFn: async (email: string) => {
+      await apiRequest("POST", "/api/newsletter", { email });
     },
-    {
-      week: "January 2026",
-      title: "ITIL Principles for AI Agents",
-      excerpt: "How 25 years of IT service management apply directly to managing autonomous workflows.",
-    },
-    {
-      week: "January 2026",
-      title: "The pragmatic guide to RAG",
-      excerpt: "Skip the complex multi-agent architectures. Here is what actually works for small teams.",
-    },
-    {
-      week: "December 2025",
-      title: "Evaluating AI Vendors",
-      excerpt: "An IT veteran's checklist for separating real enterprise capability from vaporware.",
-    },
-  ];
+    onSuccess: () => setSubscribed(true),
+  });
 
   return (
     <div className="min-h-screen bg-background">
@@ -41,18 +43,24 @@ export default function NewsletterPage() {
         </section>
 
         <section className="py-12 border-t border-border/40" data-testid="section-issues">
-          <div className="grid md:grid-cols-2 gap-8 md:gap-12">
-            {issues.map((issue, idx) => (
-              <div key={idx} className="p-10 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all group cursor-pointer" data-testid={`issue-${idx}`}>
-                <p className="text-xs font-medium text-foreground/40 uppercase tracking-widest mb-6 bg-foreground/5 inline-block px-4 py-2 rounded-full">{issue.week}</p>
-                <h3 className="text-2xl font-medium mb-4 group-hover:text-foreground transition-colors">{issue.title}</h3>
-                <p className="text-base text-foreground/60 leading-relaxed mb-8">{issue.excerpt}</p>
-                <div className="flex items-center gap-2 text-sm font-medium text-foreground/50 group-hover:text-foreground transition-colors">
-                  Read Article <ArrowRight className="h-4 w-4" />
+          {isLoading ? (
+            <div className="text-center py-32">
+              <p className="text-foreground/40 text-lg">Loading articles...</p>
+            </div>
+          ) : (
+            <div className="grid md:grid-cols-2 gap-8 md:gap-12">
+              {articles.map((issue) => (
+                <div key={issue.id} className="p-10 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all group cursor-pointer" data-testid={`issue-${issue.id}`}>
+                  <p className="text-xs font-medium text-foreground/40 uppercase tracking-widest mb-6 bg-foreground/5 inline-block px-4 py-2 rounded-full">{issue.month}</p>
+                  <h3 className="text-2xl font-medium mb-4 group-hover:text-foreground transition-colors">{issue.title}</h3>
+                  <p className="text-base text-foreground/60 leading-relaxed mb-8">{issue.excerpt}</p>
+                  <div className="flex items-center gap-2 text-sm font-medium text-foreground/50 group-hover:text-foreground transition-colors">
+                    Read Article <ArrowRight className="h-4 w-4" />
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          )}
         </section>
 
         <section className="py-32" data-testid="section-subscribe">
@@ -61,17 +69,38 @@ export default function NewsletterPage() {
             <p className="text-lg text-background/70 mb-10 max-w-xl mx-auto">
               Get monthly field reports directly in your inbox. No spam, just high-signal enterprise AI insights.
             </p>
-            <div className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto">
-              <Input type="email" placeholder="you@company.com" className="h-14 px-6 rounded-full border-background/20 bg-background/10 placeholder:text-background/40 text-base text-background focus:bg-background focus:text-foreground transition-colors flex-1" data-testid="input-email" />
-              <Button className="h-14 px-8 rounded-full bg-background text-foreground hover:bg-background/90 font-medium text-base shadow-xl" data-testid="button-subscribe">
-                Subscribe
-              </Button>
-            </div>
+            {subscribed ? (
+              <p className="text-lg text-background/90 font-medium" data-testid="text-subscribed">You're subscribed! Welcome aboard.</p>
+            ) : (
+              <form
+                onSubmit={(e) => { e.preventDefault(); if (email) subscribeMutation.mutate(email); }}
+                className="flex flex-col sm:flex-row gap-3 max-w-md mx-auto"
+              >
+                <Input
+                  type="email"
+                  placeholder="you@company.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="h-14 px-6 rounded-full border-background/20 bg-background/10 placeholder:text-background/40 text-base text-background focus:bg-background focus:text-foreground transition-colors flex-1"
+                  data-testid="input-email"
+                />
+                <Button
+                  type="submit"
+                  disabled={subscribeMutation.isPending}
+                  className="h-14 px-8 rounded-full bg-background text-foreground hover:bg-background/90 font-medium text-base shadow-xl"
+                  data-testid="button-subscribe"
+                >
+                  {subscribeMutation.isPending ? "Subscribing..." : "Subscribe"}
+                </Button>
+              </form>
+            )}
+            {subscribeMutation.isError && (
+              <p className="mt-4 text-sm text-red-300">Something went wrong. You may already be subscribed.</p>
+            )}
           </div>
         </section>
       </main>
 
-      {/* Floating CTA */}
       <div className="fixed bottom-8 right-8 z-40 flex flex-col gap-2">
         <button
           onClick={() => document.querySelector('input[type="email"]')?.focus()}

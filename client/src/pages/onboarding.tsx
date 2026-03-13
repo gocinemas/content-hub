@@ -3,6 +3,8 @@ import { TopNav } from "./home";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ArrowRight, ArrowLeft, CheckCircle2 } from "lucide-react";
+import { useMutation } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function OnboardingPage() {
   const [step, setStep] = useState(1);
@@ -18,6 +20,13 @@ export default function OnboardingPage() {
 
   const totalSteps = 4;
 
+  const submitMutation = useMutation({
+    mutationFn: async () => {
+      await apiRequest("POST", "/api/leads", formData);
+    },
+    onSuccess: () => setStep(5),
+  });
+
   const handleNext = () => {
     if (step < totalSteps) setStep(step + 1);
   };
@@ -27,8 +36,7 @@ export default function OnboardingPage() {
   };
 
   const handleSubmit = () => {
-    // In a real app, this would send data to a backend
-    setStep(5); // Success step
+    submitMutation.mutate();
   };
 
   return (
@@ -54,7 +62,6 @@ export default function OnboardingPage() {
 
         <div className="w-full bg-foreground/[0.02] border border-border/40 p-10 md:p-16 rounded-[3rem] shadow-sm">
           
-          {/* Step 1: Basics */}
           {step === 1 && (
             <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <div>
@@ -69,7 +76,8 @@ export default function OnboardingPage() {
                     placeholder="John Doe" 
                     value={formData.name}
                     onChange={(e) => setFormData({...formData, name: e.target.value})}
-                    className="h-14 px-6 rounded-full border-foreground/10 bg-background focus:bg-background placeholder:text-foreground/40 text-base" 
+                    className="h-14 px-6 rounded-full border-foreground/10 bg-background focus:bg-background placeholder:text-foreground/40 text-base"
+                    data-testid="input-name"
                   />
                 </div>
                 <div>
@@ -79,14 +87,14 @@ export default function OnboardingPage() {
                     placeholder="john@company.com" 
                     value={formData.email}
                     onChange={(e) => setFormData({...formData, email: e.target.value})}
-                    className="h-14 px-6 rounded-full border-foreground/10 bg-background focus:bg-background placeholder:text-foreground/40 text-base" 
+                    className="h-14 px-6 rounded-full border-foreground/10 bg-background focus:bg-background placeholder:text-foreground/40 text-base"
+                    data-testid="input-email"
                   />
                 </div>
               </div>
             </div>
           )}
 
-          {/* Step 2: Company Context */}
           {step === 2 && (
             <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <div>
@@ -101,7 +109,8 @@ export default function OnboardingPage() {
                     placeholder="Acme Corp" 
                     value={formData.company}
                     onChange={(e) => setFormData({...formData, company: e.target.value})}
-                    className="h-14 px-6 rounded-full border-foreground/10 bg-background focus:bg-background placeholder:text-foreground/40 text-base" 
+                    className="h-14 px-6 rounded-full border-foreground/10 bg-background focus:bg-background placeholder:text-foreground/40 text-base"
+                    data-testid="input-company"
                   />
                 </div>
                 <div>
@@ -110,7 +119,8 @@ export default function OnboardingPage() {
                     placeholder="CTO, VP of Ops, etc." 
                     value={formData.role}
                     onChange={(e) => setFormData({...formData, role: e.target.value})}
-                    className="h-14 px-6 rounded-full border-foreground/10 bg-background focus:bg-background placeholder:text-foreground/40 text-base" 
+                    className="h-14 px-6 rounded-full border-foreground/10 bg-background focus:bg-background placeholder:text-foreground/40 text-base"
+                    data-testid="input-role"
                   />
                 </div>
                 <div>
@@ -125,6 +135,7 @@ export default function OnboardingPage() {
                             ? "border-foreground bg-foreground/5 text-foreground" 
                             : "border-border/60 hover:border-foreground/40 text-foreground/60"
                         }`}
+                        data-testid={`option-it-${option.toLowerCase().replace(/\s+/g, '-')}`}
                       >
                         {option}
                       </button>
@@ -135,7 +146,6 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {/* Step 3: Challenges */}
           {step === 3 && (
             <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <div>
@@ -144,34 +154,32 @@ export default function OnboardingPage() {
               </div>
               
               <div className="space-y-4">
-                <div>
-                  <div className="grid gap-3">
-                    {[
-                      "Customer Support Volume", 
-                      "Manual Data Entry / Processing", 
-                      "Knowledge Retrieval / Training", 
-                      "Complex Approvals & Workflows",
-                      "Just exploring AI possibilities"
-                    ].map((option) => (
-                      <button
-                        key={option}
-                        onClick={() => setFormData({...formData, biggestChallenge: option})}
-                        className={`p-4 rounded-2xl border text-sm font-medium transition-all text-left ${
-                          formData.biggestChallenge === option 
-                            ? "border-foreground bg-foreground/5 text-foreground" 
-                            : "border-border/60 hover:border-foreground/40 text-foreground/60"
-                        }`}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
+                <div className="grid gap-3">
+                  {[
+                    "Customer Support Volume", 
+                    "Manual Data Entry / Processing", 
+                    "Knowledge Retrieval / Training", 
+                    "Complex Approvals & Workflows",
+                    "Just exploring AI possibilities"
+                  ].map((option) => (
+                    <button
+                      key={option}
+                      onClick={() => setFormData({...formData, biggestChallenge: option})}
+                      className={`p-4 rounded-2xl border text-sm font-medium transition-all text-left ${
+                        formData.biggestChallenge === option 
+                          ? "border-foreground bg-foreground/5 text-foreground" 
+                          : "border-border/60 hover:border-foreground/40 text-foreground/60"
+                      }`}
+                      data-testid={`option-challenge-${option.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      {option}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
           )}
 
-          {/* Step 4: Timeline */}
           {step === 4 && (
             <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-500">
               <div>
@@ -180,33 +188,31 @@ export default function OnboardingPage() {
               </div>
               
               <div className="space-y-4">
-                <div>
-                  <div className="grid gap-3">
-                    {[
-                      "ASAP (Within 1 month)", 
-                      "Next Quarter (1-3 months)", 
-                      "Planning Phase (3-6 months)", 
-                      "Just budgeting for next year"
-                    ].map((option) => (
-                      <button
-                        key={option}
-                        onClick={() => setFormData({...formData, timeline: option})}
-                        className={`p-4 rounded-2xl border text-sm font-medium transition-all text-left ${
-                          formData.timeline === option 
-                            ? "border-foreground bg-foreground/5 text-foreground" 
-                            : "border-border/60 hover:border-foreground/40 text-foreground/60"
-                        }`}
-                      >
-                        {option}
-                      </button>
-                    ))}
-                  </div>
+                <div className="grid gap-3">
+                  {[
+                    "ASAP (Within 1 month)", 
+                    "Next Quarter (1-3 months)", 
+                    "Planning Phase (3-6 months)", 
+                    "Just budgeting for next year"
+                  ].map((option) => (
+                    <button
+                      key={option}
+                      onClick={() => setFormData({...formData, timeline: option})}
+                      className={`p-4 rounded-2xl border text-sm font-medium transition-all text-left ${
+                        formData.timeline === option 
+                          ? "border-foreground bg-foreground/5 text-foreground" 
+                          : "border-border/60 hover:border-foreground/40 text-foreground/60"
+                      }`}
+                      data-testid={`option-timeline-${option.toLowerCase().replace(/\s+/g, '-')}`}
+                    >
+                      {option}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
           )}
 
-          {/* Step 5: Success */}
           {step === 5 && (
             <div className="py-12 text-center animate-in zoom-in-95 duration-500">
               <div className="mx-auto w-20 h-20 bg-green-500/10 rounded-full flex items-center justify-center mb-8">
@@ -217,14 +223,13 @@ export default function OnboardingPage() {
                 Thank you, {formData.name || 'there'}. Our team will review your current setup and reach out within 24 hours to schedule a strategic consultation.
               </p>
               <a href="/">
-                <Button className="h-14 px-8 rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium text-base shadow-xl">
+                <Button className="h-14 px-8 rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium text-base shadow-xl" data-testid="button-return-home">
                   Return to Home
                 </Button>
               </a>
             </div>
           )}
 
-          {/* Navigation Buttons */}
           {step < 5 && (
             <div className="flex items-center justify-between mt-12 pt-8 border-t border-border/40">
               <Button 
@@ -232,6 +237,7 @@ export default function OnboardingPage() {
                 onClick={handleBack}
                 disabled={step === 1}
                 className={`gap-2 rounded-full px-6 h-12 ${step === 1 ? 'invisible' : ''}`}
+                data-testid="button-back"
               >
                 <ArrowLeft className="w-4 h-4" /> Back
               </Button>
@@ -240,20 +246,26 @@ export default function OnboardingPage() {
                 <Button 
                   onClick={handleNext}
                   className="gap-2 rounded-full px-8 h-12 bg-foreground text-background hover:bg-foreground/90 shadow-md"
+                  data-testid="button-continue"
                 >
                   Continue <ArrowRight className="w-4 h-4" />
                 </Button>
               ) : (
                 <Button 
                   onClick={handleSubmit}
+                  disabled={submitMutation.isPending}
                   className="gap-2 rounded-full px-8 h-12 bg-foreground text-background hover:bg-foreground/90 shadow-md"
+                  data-testid="button-submit"
                 >
-                  Submit Request <ArrowRight className="w-4 h-4" />
+                  {submitMutation.isPending ? "Submitting..." : "Submit Request"} <ArrowRight className="w-4 h-4" />
                 </Button>
               )}
             </div>
           )}
 
+          {submitMutation.isError && (
+            <p className="mt-4 text-sm text-red-500 text-center">Something went wrong. Please try again.</p>
+          )}
         </div>
       </main>
     </div>

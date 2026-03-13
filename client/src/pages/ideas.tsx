@@ -2,40 +2,36 @@ import { TopNav } from "./home";
 import { useState, useMemo } from "react";
 import { Search } from "lucide-react";
 import { Input } from "@/components/ui/input";
+import { useQuery } from "@tanstack/react-query";
 
-type Artifact = {
-  id: string;
+type KnowledgeItem = {
+  id: number;
   title: string;
-  kind: "course" | "article" | "usecase" | "template";
+  kind: string;
   note: string;
   tag: string;
 };
-
-const artifacts: Artifact[] = [
-  { id: "a1", title: "AI Basics for SMB Leaders", kind: "course", note: "A 4-part primer on understanding what AI can and cannot do for your business.", tag: "primer" },
-  { id: "a2", title: "Customer Support Triage", kind: "usecase", note: "How to route and draft responses using LLMs safely.", tag: "support" },
-  { id: "a3", title: "IT Service Management AI Playbook", kind: "article", note: "Applying 25 years of ITIL experience to AI deployment.", tag: "strategy" },
-  { id: "a4", title: "Use Case Discovery Workshop", kind: "template", note: "The exact framework we use to identify high-ROI opportunities.", tag: "consulting" },
-  { id: "a5", title: "Invoice Processing Automation", kind: "usecase", note: "Extracting structured data from PDFs reliably.", tag: "finance" },
-  { id: "a6", title: "Testing & Validation Protocol", kind: "article", note: "Why enterprise IT testing standards are critical for AI agents.", tag: "engineering" },
-];
 
 export default function IdeasPage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedTag, setSelectedTag] = useState<string | null>(null);
   const [selectedKind, setSelectedKind] = useState<string | null>(null);
 
-  const tags = Array.from(new Set(artifacts.map((a) => a.tag)));
-  const kinds = Array.from(new Set(artifacts.map((a) => a.kind)));
+  const { data: items = [], isLoading } = useQuery<KnowledgeItem[]>({
+    queryKey: ["/api/knowledge-items"],
+  });
+
+  const tags = Array.from(new Set(items.map((a) => a.tag)));
+  const kinds = Array.from(new Set(items.map((a) => a.kind)));
 
   const filtered = useMemo(() => {
-    return artifacts.filter((a) => {
+    return items.filter((a) => {
       const matchesSearch = a.title.toLowerCase().includes(searchQuery.toLowerCase()) || a.note.toLowerCase().includes(searchQuery.toLowerCase());
       const matchesTag = selectedTag ? a.tag === selectedTag : true;
       const matchesKind = selectedKind ? a.kind === selectedKind : true;
       return matchesSearch && matchesTag && matchesKind;
     });
-  }, [searchQuery, selectedTag, selectedKind]);
+  }, [items, searchQuery, selectedTag, selectedKind]);
 
   return (
     <div className="min-h-screen bg-background">
@@ -101,7 +97,11 @@ export default function IdeasPage() {
         </section>
 
         <div className="grid md:grid-cols-2 gap-8 pb-32" data-testid="artifacts">
-          {filtered.length > 0 ? (
+          {isLoading ? (
+            <div className="col-span-2 text-center py-32">
+              <p className="text-foreground/40 text-lg">Loading resources...</p>
+            </div>
+          ) : filtered.length > 0 ? (
             filtered.map((artifact) => (
               <div key={artifact.id} className="p-10 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all group" data-testid={`artifact-${artifact.id}`}>
                 <div className="flex items-center gap-3 mb-6">

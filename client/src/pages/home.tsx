@@ -142,12 +142,12 @@ export default function HomePage() {
       <TopNav />
       <main className="mx-auto max-w-7xl px-8">
         {/* Hero */}
-        <section className="pt-10 pb-24 md:pt-12 md:pb-32" data-testid="section-hero">
+        <section className="pt-10 pb-16 md:pt-12 md:pb-20" data-testid="section-hero">
           <div className="max-w-4xl">
-            <div className="mb-6">
+            <div className="mb-5">
               <WeatherWidget />
             </div>
-            <h1 className="text-5xl md:text-7xl font-serif tracking-tight leading-[1.1] mb-6 text-foreground">
+            <h1 className="text-5xl md:text-7xl font-serif tracking-tight leading-[1.1] mb-5 text-foreground">
               Enterprise wisdom.<br />
               <span className="text-foreground/50 italic">Applied to AI.</span>
             </h1>
@@ -166,9 +166,9 @@ export default function HomePage() {
         </section>
 
         {/* Value Prop */}
-        <section className="py-24 border-t border-border/40" data-testid="section-value">
-          <p className="text-xs text-foreground/40 uppercase tracking-widest font-medium mb-12">Why Human Agency</p>
-          <div className="grid md:grid-cols-3 gap-12">
+        <section className="py-14 border-t border-border/40" data-testid="section-value">
+          <p className="text-xs text-foreground/40 uppercase tracking-widest font-medium mb-8">Why Human Agency</p>
+          <div className="grid md:grid-cols-3 gap-8">
             {[
               {
                 title: "Zero Hype",
@@ -183,7 +183,7 @@ export default function HomePage() {
                 desc: "We don't build toys. Our solutions include rigorous testing, fallbacks, and human-in-the-loop design."
               }
             ].map((prop, i) => (
-              <div key={i} className="space-y-4">
+              <div key={i} className="space-y-3">
                 <div className="h-10 w-10 rounded-full border border-foreground/15 flex items-center justify-center font-serif italic text-sm text-foreground/40">
                   {i + 1}
                 </div>
@@ -195,22 +195,22 @@ export default function HomePage() {
         </section>
 
         {/* Recent Work */}
-        <section className="py-24 border-t border-border/40" data-testid="section-work">
-          <div className="flex items-end justify-between mb-12">
+        <section className="py-14 border-t border-border/40" data-testid="section-work">
+          <div className="flex items-end justify-between mb-8">
             <h2 className="text-4xl md:text-5xl font-serif tracking-tight">Recent Work</h2>
             <a href="/case-studies" className="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-foreground/50 hover:text-foreground transition-colors">
               View all work →
             </a>
           </div>
-          <div className="grid gap-6 md:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-3">
             {[
               { title: "Support Triage Copilot", sector: "Technology", metric: "31% faster response" },
               { title: "Knowledge Base AI", sector: "Services", metric: "2.3x faster discovery" },
               { title: "Invoice Automation", sector: "Finance", metric: "60% time saved" },
             ].map((item, idx) => (
-              <a key={idx} href="/case-studies" className="group space-y-4 p-10 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all" data-testid={`work-${idx}`}>
+              <a key={idx} href="/case-studies" className="group space-y-3 p-8 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all" data-testid={`work-${idx}`}>
                 <p className="text-xs text-foreground/40 uppercase tracking-widest font-medium">{item.sector}</p>
-                <h3 className="text-2xl font-serif group-hover:text-foreground transition-colors">{item.title}</h3>
+                <h3 className="text-xl font-serif group-hover:text-foreground transition-colors">{item.title}</h3>
                 <p className="text-sm text-foreground/60 font-light">{item.metric}</p>
               </a>
             ))}
@@ -218,10 +218,10 @@ export default function HomePage() {
         </section>
 
         {/* Services */}
-        <section className="py-24 border-t border-border/40" data-testid="section-services">
-          <div className="flex flex-col md:flex-row gap-8 items-start justify-between mb-12">
+        <section className="py-14 border-t border-border/40" data-testid="section-services">
+          <div className="flex flex-col md:flex-row gap-6 items-start justify-between mb-8">
             <div>
-              <h2 className="text-4xl md:text-5xl font-serif tracking-tight mb-4">Capabilities</h2>
+              <h2 className="text-4xl md:text-5xl font-serif tracking-tight mb-3">Capabilities</h2>
               <p className="text-foreground/60 max-w-xl font-light text-lg">End-to-end transformation. From leadership alignment to production deployment.</p>
             </div>
             <a href="/ai" className="inline-flex items-center gap-2 px-8 py-4 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all hover:scale-105 font-medium text-sm shadow-xl shadow-foreground/10 flex-shrink-0" data-testid="button-services-detail">
@@ -229,7 +229,7 @@ export default function HomePage() {
             </a>
           </div>
           
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
             {[
               { name: "Basics & Primer", desc: "Executive education & alignment" },
               { name: "User Research", desc: "Operational workflow analysis" },
@@ -238,8 +238,8 @@ export default function HomePage() {
               { name: "AI Development", desc: "Custom tool & agent builds" },
               { name: "Testing & Validation", desc: "Production quality assurance" }
             ].map((service, idx) => (
-              <a key={idx} href="/ai" className="group block p-10 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all" data-testid={`service-${idx}`}>
-                <h3 className="text-xl font-serif mb-3 group-hover:translate-x-1 transition-transform">{service.name}</h3>
+              <a key={idx} href="/ai" className="group block p-8 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all" data-testid={`service-${idx}`}>
+                <h3 className="text-lg font-serif mb-2 group-hover:translate-x-1 transition-transform">{service.name}</h3>
                 <p className="text-sm text-foreground/50 font-light leading-relaxed">{service.desc}</p>
               </a>
             ))}
@@ -247,12 +247,12 @@ export default function HomePage() {
         </section>
 
         {/* Knowledge Hub */}
-        <section className="py-24 border-t border-border/40" data-testid="section-resources">
-          <div className="bg-foreground text-background rounded-[3rem] p-12 md:p-24 relative overflow-hidden">
+        <section className="py-14 border-t border-border/40" data-testid="section-resources">
+          <div className="bg-foreground text-background rounded-[3rem] p-10 md:p-16 relative overflow-hidden">
             <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-background/10 to-transparent opacity-20 pointer-events-none" />
             <div className="relative z-10 max-w-2xl">
-              <h2 className="text-4xl md:text-6xl font-serif tracking-tight mb-8">The Knowledge Hub</h2>
-              <p className="text-xl text-background/70 mb-12 font-light leading-relaxed">Access our complete repository of AI use cases, implementation frameworks, executive primers, and IT strategy articles.</p>
+              <h2 className="text-4xl md:text-5xl font-serif tracking-tight mb-4">The Knowledge Hub</h2>
+              <p className="text-lg text-background/70 mb-8 font-light leading-relaxed">Access our complete repository of AI use cases, implementation frameworks, executive primers, and IT strategy articles.</p>
               <a href="/ideas" className="inline-flex items-center gap-2 px-8 py-4 bg-background text-foreground rounded-full hover:bg-background/90 transition-all hover:scale-105 font-medium text-sm shadow-xl">
                 Enter the Hub <ArrowRight className="h-4 w-4" />
               </a>
@@ -261,12 +261,12 @@ export default function HomePage() {
         </section>
 
         {/* Contact CTA */}
-        <section className="py-24 border-t border-border/40" data-testid="section-contact">
+        <section className="py-14 border-t border-border/40" data-testid="section-contact">
           <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-4xl md:text-6xl font-serif tracking-tight mb-6">Start your transformation.</h2>
-            <p className="text-lg text-foreground/60 mb-10 font-light">Let's discuss your IT infrastructure and map out a pragmatic AI approach.</p>
+            <h2 className="text-4xl md:text-5xl font-serif tracking-tight mb-4">Start your transformation.</h2>
+            <p className="text-lg text-foreground/60 mb-8 font-light">Let's discuss your IT infrastructure and map out a pragmatic AI approach.</p>
             <a href="/onboarding">
-              <Button className="h-16 px-10 rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium text-lg shadow-xl shadow-foreground/10 hover:scale-105 transition-all" data-testid="button-send">
+              <Button className="h-14 px-10 rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium text-base shadow-xl shadow-foreground/10 hover:scale-105 transition-all" data-testid="button-send">
                 Start Strategy Assessment <ArrowRight className="ml-2 w-5 h-5" />
               </Button>
             </a>
@@ -274,7 +274,7 @@ export default function HomePage() {
         </section>
       </main>
 
-      <footer className="border-t border-border/40 py-12" data-testid="footer">
+      <footer className="border-t border-border/40 py-8" data-testid="footer">
         <div className="mx-auto max-w-7xl px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-foreground/40 font-medium tracking-widest uppercase">
           <p>© {new Date().getFullYear()} {brand.name}. IT & AI ADVISORY.</p>
           <div className="flex gap-6">

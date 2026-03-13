@@ -129,8 +129,8 @@ export default function NewsletterPage() {
     <div className="min-h-screen bg-background">
       <TopNav />
       <main className="mx-auto max-w-7xl px-8">
-        <section className="py-24 md:py-32" data-testid="section-header">
-          <h1 className="text-5xl md:text-7xl font-light tracking-tight mb-8">
+        <section className="pt-10 pb-8 md:pt-12 md:pb-10" data-testid="section-header">
+          <h1 className="text-5xl md:text-7xl font-light tracking-tight mb-4">
             Articles.
           </h1>
           <p className="text-xl md:text-2xl text-foreground/60 max-w-3xl font-light leading-relaxed">
@@ -138,7 +138,7 @@ export default function NewsletterPage() {
           </p>
         </section>
 
-        <section className="py-12 border-t border-border/40" data-testid="section-issues">
+        <section className="py-8 border-t border-border/40" data-testid="section-issues">
           {isLoading ? (
             <div className="text-center py-32">
               <p className="text-foreground/40 text-lg">Loading articles...</p>
@@ -174,10 +174,10 @@ export default function NewsletterPage() {
           )}
         </section>
 
-        <section className="py-32" data-testid="section-subscribe">
-          <div className="bg-foreground text-background rounded-[3rem] p-16 text-center max-w-4xl mx-auto">
-            <h2 className="text-4xl md:text-5xl font-light mb-6">Join our readers</h2>
-            <p className="text-lg text-background/70 mb-10 max-w-xl mx-auto">
+        <section className="py-16" data-testid="section-subscribe">
+          <div className="bg-foreground text-background rounded-[3rem] p-12 md:p-16 text-center max-w-4xl mx-auto">
+            <h2 className="text-4xl md:text-5xl font-light mb-4">Join our readers</h2>
+            <p className="text-lg text-background/70 mb-8 max-w-xl mx-auto">
               Get monthly field reports directly in your inbox. No spam, just high-signal enterprise AI insights.
             </p>
             {subscribed ? (

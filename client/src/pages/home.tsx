@@ -142,26 +142,49 @@ export default function HomePage() {
       <TopNav />
       <main className="mx-auto max-w-7xl px-8">
         {/* Hero */}
-        <section className="pt-10 pb-16 md:pt-12 md:pb-20" data-testid="section-hero">
+        <section className="pt-10 pb-14 md:pt-12 md:pb-16" data-testid="section-hero">
           <div className="max-w-4xl">
             <div className="mb-5">
               <WeatherWidget />
             </div>
             <h1 className="text-5xl md:text-7xl font-serif tracking-tight leading-[1.1] mb-5 text-foreground">
-              Enterprise wisdom.<br />
-              <span className="text-foreground/50 italic">Applied to AI.</span>
+              We help businesses<br />
+              <span className="text-foreground/50 italic">implement AI that works.</span>
             </h1>
             <p className="text-xl md:text-2xl text-foreground/60 leading-relaxed max-w-2xl mb-8 font-light">
-              We guide SMBs through the noise of AI. Backed by 25 years of rigorous IT delivery, we build systems that actually work in production.
+              Not another AI vendor. We're an advisory team with 25 years of IT delivery experience, helping SMBs cut through the hype and build AI systems that deliver real ROI.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <a href="/ai" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all hover:scale-105 font-medium text-sm shadow-xl shadow-foreground/10" data-testid="button-services">
-                Explore Services <ArrowRight className="h-4 w-4" />
+              <a href="/onboarding" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all hover:scale-105 font-medium text-sm shadow-xl shadow-foreground/10" data-testid="button-consultation">
+                Book a Free Consultation <ArrowRight className="h-4 w-4" />
               </a>
-              <a href="/ideas" className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-foreground/10 rounded-full hover:bg-foreground/5 transition-colors font-medium text-sm" data-testid="button-hub">
-                Knowledge Hub
+              <a href="/ai" className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-foreground/10 rounded-full hover:bg-foreground/5 transition-colors font-medium text-sm" data-testid="button-services">
+                See How We Help
               </a>
             </div>
+          </div>
+        </section>
+
+        {/* What Are You Looking For */}
+        <section className="py-10 border-t border-border/40" data-testid="section-intent">
+          <p className="text-xs text-foreground/40 uppercase tracking-widest font-medium mb-6">What are you looking for?</p>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            {[
+              { label: "I want to understand AI", desc: "Executive primers & workshops to get your team aligned", href: "/ai" },
+              { label: "I need to automate something", desc: "We'll find and build the highest-ROI use case for you", href: "/onboarding" },
+              { label: "I have an AI project failing", desc: "25 years of IT delivery to rescue and de-risk your build", href: "/onboarding" },
+              { label: "I'm just exploring", desc: "Browse our Knowledge Hub for free frameworks & guides", href: "/ideas" },
+            ].map((item, idx) => (
+              <a
+                key={idx}
+                href={item.href}
+                className="group p-6 rounded-2xl border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.03] transition-all"
+                data-testid={`intent-${idx}`}
+              >
+                <h3 className="text-sm font-medium mb-2 group-hover:text-foreground transition-colors">{item.label}</h3>
+                <p className="text-xs text-foreground/45 font-light leading-relaxed">{item.desc}</p>
+              </a>
+            ))}
           </div>
         </section>
 

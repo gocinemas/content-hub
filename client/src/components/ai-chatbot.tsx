@@ -8,10 +8,20 @@ type Message = {
   content: string;
 };
 
+const peekMessages = [
+  "Looking for help with AI? I can point you in the right direction.",
+  "Not sure where to start with AI? Tell me what you're trying to solve.",
+  "Curious how AI could help your business? Ask me anything.",
+  "Need help figuring out if AI is right for your challenge? Let's chat.",
+];
+
 export function AIChatbot() {
   const [open, setOpen] = useState(false);
+  const [showPeek, setShowPeek] = useState(false);
+  const [peekDismissed, setPeekDismissed] = useState(false);
+  const [peekText] = useState(() => peekMessages[Math.floor(Math.random() * peekMessages.length)]);
   const [messages, setMessages] = useState<Message[]>([
-    { role: "assistant", content: "Hi! I'm the Human Agency AI assistant. Ask me anything about our services, AI consulting, or how we can help your business." }
+    { role: "assistant", content: "Hi there! I'm the Human Agency AI assistant.\n\nTell me what you're looking for and I'll help you find the right service, article, or next step. For example:\n\n• \"What services do you offer?\"\n• \"How can AI help my support team?\"\n• \"I need help automating invoices\"" }
   ]);
   const [input, setInput] = useState("");
   const [streaming, setStreaming] = useState(false);
@@ -21,6 +31,19 @@ export function AIChatbot() {
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
+
+  useEffect(() => {
+    if (peekDismissed || open) return;
+    const timer = setTimeout(() => setShowPeek(true), 5000);
+    return () => clearTimeout(timer);
+  }, [peekDismissed, open]);
+
+  useEffect(() => {
+    if (open) {
+      setShowPeek(false);
+      setPeekDismissed(true);
+    }
+  }, [open]);
 
   const handleSend = async () => {
     const text = input.trim();
@@ -87,16 +110,40 @@ export function AIChatbot() {
     setStreaming(false);
   };
 
+  const handleQuickAction = (text: string) => {
+    setInput(text);
+    setOpen(true);
+  };
+
   return (
     <>
       {!open && (
-        <button
-          onClick={() => setOpen(true)}
-          className="fixed bottom-8 left-8 z-50 w-14 h-14 bg-foreground text-background rounded-full shadow-xl hover:scale-110 transition-all flex items-center justify-center"
-          data-testid="button-open-chat"
-        >
-          <MessageCircle className="w-6 h-6" />
-        </button>
+        <div className="fixed bottom-8 left-8 z-50 flex flex-col items-start gap-3">
+          {showPeek && !peekDismissed && (
+            <div className="relative bg-background border border-border/60 rounded-2xl rounded-bl-md shadow-xl p-4 max-w-[280px] animate-in slide-in-from-bottom-2 fade-in duration-300" data-testid="chat-peek">
+              <button
+                onClick={(e) => { e.stopPropagation(); setPeekDismissed(true); setShowPeek(false); }}
+                className="absolute top-2 right-2 text-foreground/30 hover:text-foreground transition-colors"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+              <p className="text-sm text-foreground/70 font-light leading-relaxed pr-4">{peekText}</p>
+              <button
+                onClick={() => setOpen(true)}
+                className="mt-3 text-xs font-medium text-foreground/50 hover:text-foreground transition-colors"
+              >
+                Chat with us →
+              </button>
+            </div>
+          )}
+          <button
+            onClick={() => setOpen(true)}
+            className="w-14 h-14 bg-foreground text-background rounded-full shadow-xl hover:scale-110 transition-all flex items-center justify-center"
+            data-testid="button-open-chat"
+          >
+            <MessageCircle className="w-6 h-6" />
+          </button>
+        </div>
       )}
 
       {open && (
@@ -108,7 +155,7 @@ export function AIChatbot() {
               </div>
               <div>
                 <p className="text-sm font-medium">Human Agency AI</p>
-                <p className="text-xs text-foreground/40">Ask me anything</p>
+                <p className="text-xs text-foreground/40">How can we help?</p>
               </div>
             </div>
             <button onClick={() => setOpen(false)} className="text-foreground/40 hover:text-foreground transition-colors" data-testid="button-close-chat">
@@ -124,7 +171,7 @@ export function AIChatbot() {
                     <Bot className="w-3.5 h-3.5 text-foreground/60" />
                   </div>
                 )}
-                <div className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm leading-relaxed ${
+                <div className={`max-w-[80%] px-4 py-3 rounded-2xl text-sm leading-relaxed whitespace-pre-wrap ${
                   msg.role === "user"
                     ? "bg-foreground text-background rounded-br-md"
                     : "bg-foreground/5 text-foreground rounded-bl-md"
@@ -140,6 +187,20 @@ export function AIChatbot() {
                 )}
               </div>
             ))}
+            {messages.length === 1 && (
+              <div className="flex flex-wrap gap-2 pl-10" data-testid="quick-actions">
+                {["What services do you offer?", "How can AI help my team?", "I want to book a call"].map((q, i) => (
+                  <button
+                    key={i}
+                    onClick={() => handleQuickAction(q)}
+                    className="text-xs px-3 py-2 rounded-full border border-border/40 text-foreground/50 hover:border-foreground/30 hover:text-foreground transition-all"
+                    data-testid={`quick-action-${i}`}
+                  >
+                    {q}
+                  </button>
+                ))}
+              </div>
+            )}
             <div ref={messagesEndRef} />
           </div>
 
@@ -150,7 +211,7 @@ export function AIChatbot() {
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ask a question..."
+              placeholder="Tell us what you need..."
               className="flex-1 h-11 rounded-full border-border/40 bg-foreground/[0.02] text-sm px-4"
               disabled={streaming}
               data-testid="input-chat"

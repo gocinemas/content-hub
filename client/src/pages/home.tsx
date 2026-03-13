@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useLocation } from "wouter";
-import { Moon, Sun, Laptop, ArrowRight, MapPin, Clock, CloudSun } from "lucide-react";
+import { Moon, Sun, Laptop, ArrowRight, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useQuery } from "@tanstack/react-query";
 
@@ -100,23 +100,43 @@ function getWeatherDescription(code: number): string {
   return "Stormy";
 }
 
+const facts = [
+  "AI can reduce customer support costs by up to 30% when implemented correctly.",
+  "80% of enterprise AI projects fail due to poor change management, not technology.",
+  "The average SMB wastes 23 hours per week on tasks that AI can automate.",
+  "Companies with structured AI adoption see 3x faster ROI than those without.",
+  "Human-in-the-loop AI systems outperform fully autonomous ones in 9 out of 10 enterprise use cases.",
+  "The best AI strategy starts with understanding your existing IT infrastructure.",
+  "RAG-based systems reduce hallucinations by up to 70% compared to vanilla LLMs.",
+  "Most AI consultancies sell technology. We sell outcomes.",
+  "A well-scoped pilot project delivers more value than a company-wide AI rollout.",
+  "Testing AI systems requires fundamentally different approaches than traditional software QA.",
+];
+
 function WeatherWidget() {
   const { data } = useQuery<{ temperature: number; weatherCode: number; time: string }>({
     queryKey: ["/api/weather"],
-    refetchInterval: 300000,
+    refetchInterval: 60000,
   });
+
+  const [fact] = useState(() => facts[Math.floor(Math.random() * facts.length)]);
 
   if (!data) return null;
 
+  const timeNoSeconds = data.time.replace(/:\d{2}(\s)/, "$1");
+
   return (
-    <div className="inline-flex items-center gap-4 text-xs text-foreground/30 font-light tracking-wide" data-testid="weather-widget">
-      <span className="flex items-center gap-1.5">
-        <MapPin className="w-3 h-3" /> London
-      </span>
-      <span className="text-foreground/15">·</span>
-      <span>{data.time}</span>
-      <span className="text-foreground/15">·</span>
-      <span>{Math.round(data.temperature)}°C {getWeatherDescription(data.weatherCode)}</span>
+    <div className="flex flex-col gap-1.5" data-testid="weather-widget">
+      <div className="inline-flex items-center gap-4 text-xs text-foreground/30 font-light tracking-wide">
+        <span className="flex items-center gap-1.5">
+          <MapPin className="w-3 h-3" /> London
+        </span>
+        <span className="text-foreground/15">·</span>
+        <span>{timeNoSeconds}</span>
+        <span className="text-foreground/15">·</span>
+        <span>{Math.round(data.temperature)}°C</span>
+      </div>
+      <p className="text-xs text-foreground/25 font-light italic max-w-lg">{fact}</p>
     </div>
   );
 }

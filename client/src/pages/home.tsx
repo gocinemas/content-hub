@@ -127,9 +127,9 @@ export default function HomePage() {
       <TopNav />
       <main className="mx-auto max-w-7xl px-8">
         {/* Hero */}
-        <section className="py-24 md:py-32" data-testid="section-hero">
+        <section className="pt-10 pb-24 md:pt-12 md:pb-32" data-testid="section-hero">
           <div className="max-w-4xl">
-            <div className="mb-8">
+            <div className="mb-6">
               <WeatherWidget />
             </div>
             <h1 className="text-5xl md:text-7xl font-serif tracking-tight leading-[1.1] mb-8 text-foreground">

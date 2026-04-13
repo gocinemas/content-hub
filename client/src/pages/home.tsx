@@ -49,32 +49,27 @@ export function TopNav() {
 
   return (
     <div className="sticky top-0 z-50 bg-background/95 backdrop-blur-sm border-b border-border/40">
-      <div className="mx-auto max-w-7xl px-8 h-16 flex items-center justify-between">
-        <Link href="/" data-testid="link-home" className="flex items-center">
-          <span className="text-base font-medium tracking-tight" data-testid="text-brand">{brand.name}</span>
+      <div className="mx-auto max-w-5xl px-8 h-16 flex items-center justify-between">
+        <Link href="/" data-testid="link-home">
+          <span className="text-sm font-medium tracking-tight" data-testid="text-brand">{brand.name}</span>
         </Link>
 
-        <nav className="hidden items-center gap-8 md:flex" data-testid="nav-primary">
+        <nav className="hidden items-center gap-7 md:flex" data-testid="nav-primary">
           {items.map((it) => {
             const active = location === it.href;
             return (
-              <Link key={it.href} href={it.href} data-testid={`link-nav-${it.label.toLowerCase()}`} className={`text-sm transition-colors ${active ? "text-foreground font-medium" : "text-foreground/60 hover:text-foreground"}`}>
+              <Link key={it.href} href={it.href} data-testid={`link-nav-${it.label.toLowerCase()}`} className={`text-sm transition-colors ${active ? "text-foreground font-medium" : "text-foreground/50 hover:text-foreground"}`}>
                 {it.label}
               </Link>
             );
           })}
         </nav>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
           <ThemeToggle />
-          <Link href="/client-portal">
-            <Button variant="ghost" size="sm" className="hidden sm:inline-flex text-sm font-medium hover:bg-foreground/5 rounded-full px-4" data-testid="button-portal">
-              Client Portal
-            </Button>
-          </Link>
           <a href="/onboarding">
-            <Button className="h-10 px-6 bg-foreground text-background rounded-full hover:bg-foreground/90 font-medium text-sm shadow-md" size="sm" data-testid="button-contact">
-              Book Consultation
+            <Button className="h-9 px-5 bg-foreground text-background rounded-full hover:bg-foreground/90 font-medium text-sm" size="sm" data-testid="button-contact">
+              Get in touch
             </Button>
           </a>
         </div>
@@ -102,10 +97,8 @@ const facts = [
   "Companies with structured AI adoption see 3x faster ROI than those without.",
   "Human-in-the-loop AI systems outperform fully autonomous ones in 9 out of 10 enterprise use cases.",
   "The best AI strategy starts with understanding your existing IT infrastructure.",
-  "RAG-based systems reduce hallucinations by up to 70% compared to vanilla LLMs.",
   "Most AI consultancies sell technology. We sell outcomes.",
   "A well-scoped pilot project delivers more value than a company-wide AI rollout.",
-  "Testing AI systems requires fundamentally different approaches than traditional software QA.",
 ];
 
 function WeatherWidget() {
@@ -121,17 +114,15 @@ function WeatherWidget() {
   const timeNoSeconds = data.time.replace(/(\d{1,2}:\d{2}):\d{2}/, "$1");
 
   return (
-    <div className="flex flex-col gap-1.5" data-testid="weather-widget">
-      <div className="inline-flex items-center gap-4 text-xs text-foreground/30 font-light tracking-wide">
-        <span className="flex items-center gap-1.5">
-          <MapPin className="w-3 h-3" /> London
-        </span>
+    <div className="flex flex-col gap-1" data-testid="weather-widget">
+      <div className="inline-flex items-center gap-3 text-xs text-foreground/30 font-light tracking-wide">
+        <span className="flex items-center gap-1.5"><MapPin className="w-3 h-3" /> London</span>
         <span className="text-foreground/15">·</span>
         <span>{timeNoSeconds}</span>
         <span className="text-foreground/15">·</span>
         <span>{Math.round(data.temperature)}°C</span>
       </div>
-      <p className="text-xs text-foreground/25 font-light italic max-w-lg">{fact}</p>
+      <p className="text-xs text-foreground/20 font-light italic max-w-lg">{fact}</p>
     </div>
   );
 }
@@ -140,167 +131,111 @@ export default function HomePage() {
   return (
     <div className="min-h-screen" data-testid="page-home">
       <TopNav />
-      <main className="mx-auto max-w-7xl px-8">
+
+      <main className="mx-auto max-w-5xl px-8">
+
         {/* Hero */}
-        <section className="pt-10 pb-14 md:pt-12 md:pb-16" data-testid="section-hero">
-          <div className="max-w-4xl">
-            <div className="mb-5">
-              <WeatherWidget />
-            </div>
-            <h1 className="text-5xl md:text-7xl font-serif tracking-tight leading-[1.1] mb-5 text-foreground">
-              We help businesses<br />
-              <span className="text-foreground/50 italic">implement AI that works.</span>
-            </h1>
-            <p className="text-xl md:text-2xl text-foreground/60 leading-relaxed max-w-2xl mb-8 font-light">
-              Not another AI vendor. We're an advisory team with 25 years of IT delivery experience, helping SMBs cut through the hype and build AI systems that deliver real ROI.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4">
-              <a href="/onboarding" className="inline-flex items-center justify-center gap-2 px-8 py-4 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all hover:scale-105 font-medium text-sm shadow-xl shadow-foreground/10" data-testid="button-consultation">
-                Book a Free Consultation <ArrowRight className="h-4 w-4" />
-              </a>
-              <a href="/ai" className="inline-flex items-center justify-center gap-2 px-8 py-4 border border-foreground/10 rounded-full hover:bg-foreground/5 transition-colors font-medium text-sm" data-testid="button-services">
-                See How We Help
-              </a>
-            </div>
+        <section className="pt-16 pb-20" data-testid="section-hero">
+          <div className="mb-6">
+            <WeatherWidget />
+          </div>
+          <h1 className="text-5xl md:text-6xl font-serif tracking-tight leading-[1.15] mb-6 text-foreground max-w-3xl">
+            We help SMBs implement AI that actually works.
+          </h1>
+          <p className="text-lg text-foreground/55 leading-relaxed max-w-xl mb-10 font-light">
+            Not hype. Not demos. Real systems — built on 25 years of IT delivery expertise and designed for production from day one.
+          </p>
+          <div className="flex flex-wrap gap-3">
+            <a href="/onboarding" className="inline-flex items-center gap-2 px-6 py-3 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all font-medium text-sm shadow-lg" data-testid="button-consultation">
+              Book a free consultation <ArrowRight className="h-4 w-4" />
+            </a>
+            <a href="/ai" className="inline-flex items-center gap-2 px-6 py-3 border border-foreground/15 rounded-full hover:bg-foreground/5 transition-colors font-medium text-sm text-foreground/70" data-testid="button-services">
+              See how we help
+            </a>
           </div>
         </section>
 
-        {/* What Are You Looking For */}
-        <section className="py-10 border-t border-border/40" data-testid="section-intent">
-          <p className="text-xs text-foreground/40 uppercase tracking-widest font-medium mb-6">What are you looking for?</p>
-          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* What we do */}
+        <section className="py-14 border-t border-border/40" data-testid="section-what">
+          <p className="text-xs text-foreground/35 uppercase tracking-widest font-medium mb-8">What we do</p>
+          <div className="grid md:grid-cols-3 gap-px bg-border/40 rounded-2xl overflow-hidden">
             {[
-              { label: "I want to understand AI", desc: "Executive primers & workshops to get your team aligned", href: "/ai" },
-              { label: "I need to automate something", desc: "We'll find and build the highest-ROI use case for you", href: "/onboarding" },
-              { label: "I have an AI project failing", desc: "25 years of IT delivery to rescue and de-risk your build", href: "/onboarding" },
-              { label: "I'm just exploring", desc: "Browse our Knowledge Hub for free frameworks & guides", href: "/ideas" },
-            ].map((item, idx) => (
-              <a
-                key={idx}
-                href={item.href}
-                className="group p-6 rounded-2xl border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.03] transition-all"
-                data-testid={`intent-${idx}`}
-              >
-                <h3 className="text-sm font-medium mb-2 group-hover:text-foreground transition-colors">{item.label}</h3>
-                <p className="text-xs text-foreground/45 font-light leading-relaxed">{item.desc}</p>
-              </a>
-            ))}
-          </div>
-        </section>
-
-        {/* Value Prop */}
-        <section className="py-14 border-t border-border/40" data-testid="section-value">
-          <p className="text-xs text-foreground/40 uppercase tracking-widest font-medium mb-8">Why Human Agency</p>
-          <div className="grid md:grid-cols-3 gap-8">
-            {[
-              {
-                title: "Zero Hype",
-                desc: "We focus on pragmatic, high-ROI use cases. No vaporware, just measurable business value."
-              },
-              {
-                title: "Proven Delivery",
-                desc: "25 years of IT service management applied to the chaos of modern AI development."
-              },
-              {
-                title: "Production Ready",
-                desc: "We don't build toys. Our solutions include rigorous testing, fallbacks, and human-in-the-loop design."
-              }
-            ].map((prop, i) => (
-              <div key={i} className="space-y-3">
-                <div className="h-10 w-10 rounded-full border border-foreground/15 flex items-center justify-center font-serif italic text-sm text-foreground/40">
-                  {i + 1}
-                </div>
-                <h3 className="text-xl font-medium">{prop.title}</h3>
-                <p className="text-foreground/60 leading-relaxed font-light">{prop.desc}</p>
+              { num: "01", title: "Strategy & Discovery", desc: "We map your business against proven AI use cases and build a realistic, prioritised roadmap." },
+              { num: "02", title: "Build & Deliver", desc: "We design, build, and deploy AI solutions with rigorous testing and human-in-the-loop safeguards." },
+              { num: "03", title: "Train & Embed", desc: "We upskill your team and embed AI into your workflows so it sticks long after we leave." },
+            ].map((item) => (
+              <div key={item.num} className="bg-background p-8 space-y-4" data-testid={`what-${item.num}`}>
+                <span className="text-xs font-mono text-foreground/25">{item.num}</span>
+                <h3 className="text-base font-medium">{item.title}</h3>
+                <p className="text-sm text-foreground/50 font-light leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
         </section>
 
-        {/* Recent Work */}
+        {/* Why us */}
+        <section className="py-14 border-t border-border/40" data-testid="section-why">
+          <p className="text-xs text-foreground/35 uppercase tracking-widest font-medium mb-8">Why Human Agency</p>
+          <div className="grid md:grid-cols-2 gap-8">
+            {[
+              { title: "25 years of IT delivery", desc: "We've shipped complex enterprise systems for decades. We know what breaks in production — and how to prevent it." },
+              { title: "No vendor bias", desc: "We're tool-agnostic. We recommend what's right for your problem, not what we're paid to sell." },
+              { title: "We start with your people", desc: "AI fails when people don't adopt it. Our process starts with user research before a single line is written." },
+              { title: "Transparent, fixed scope", desc: "No open-ended retainers. Each phase has clear deliverables, timelines, and success criteria." },
+            ].map((item, i) => (
+              <div key={i} className="flex gap-4" data-testid={`why-${i}`}>
+                <div className="h-1.5 w-1.5 rounded-full bg-foreground/20 mt-2.5 flex-shrink-0" />
+                <div>
+                  <h3 className="text-sm font-medium mb-1.5">{item.title}</h3>
+                  <p className="text-sm text-foreground/50 font-light leading-relaxed">{item.desc}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Work samples */}
         <section className="py-14 border-t border-border/40" data-testid="section-work">
-          <div className="flex items-end justify-between mb-8">
-            <h2 className="text-4xl md:text-5xl font-serif tracking-tight">Recent Work</h2>
-            <a href="/case-studies" className="hidden sm:inline-flex items-center gap-2 text-sm font-medium text-foreground/50 hover:text-foreground transition-colors">
-              View all work →
-            </a>
+          <div className="flex items-center justify-between mb-8">
+            <p className="text-xs text-foreground/35 uppercase tracking-widest font-medium">Recent Work</p>
+            <a href="/case-studies" className="text-xs text-foreground/40 hover:text-foreground transition-colors">View all →</a>
           </div>
-          <div className="grid gap-5 md:grid-cols-3">
+          <div className="space-y-4">
             {[
-              { title: "Support Triage Copilot", sector: "Technology", metric: "31% faster response" },
-              { title: "Knowledge Base AI", sector: "Services", metric: "2.3x faster discovery" },
-              { title: "Invoice Automation", sector: "Finance", metric: "60% time saved" },
+              { title: "Support Triage Copilot", sector: "Technology", metric: "31% faster response time" },
+              { title: "Knowledge Base AI", sector: "Professional Services", metric: "2.3× faster knowledge retrieval" },
+              { title: "Invoice Automation", sector: "Finance", metric: "60% reduction in manual processing" },
             ].map((item, idx) => (
-              <a key={idx} href="/case-studies" className="group space-y-3 p-8 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all" data-testid={`work-${idx}`}>
-                <p className="text-xs text-foreground/40 uppercase tracking-widest font-medium">{item.sector}</p>
-                <h3 className="text-xl font-serif group-hover:text-foreground transition-colors">{item.title}</h3>
-                <p className="text-sm text-foreground/60 font-light">{item.metric}</p>
+              <a key={idx} href="/case-studies" className="flex items-center justify-between p-5 rounded-xl border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all group" data-testid={`work-${idx}`}>
+                <div className="flex items-center gap-4">
+                  <span className="text-xs text-foreground/35 uppercase tracking-widest w-24 flex-shrink-0">{item.sector}</span>
+                  <span className="text-sm font-medium">{item.title}</span>
+                </div>
+                <span className="text-sm text-foreground/40 font-light hidden sm:block">{item.metric}</span>
               </a>
             ))}
           </div>
         </section>
 
-        {/* Services */}
-        <section className="py-14 border-t border-border/40" data-testid="section-services">
-          <div className="flex flex-col md:flex-row gap-6 items-start justify-between mb-8">
+        {/* CTA */}
+        <section className="py-14 border-t border-border/40" data-testid="section-cta">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
             <div>
-              <h2 className="text-4xl md:text-5xl font-serif tracking-tight mb-3">Capabilities</h2>
-              <p className="text-foreground/60 max-w-xl font-light text-lg">End-to-end transformation. From leadership alignment to production deployment.</p>
+              <h2 className="text-2xl font-serif tracking-tight mb-2">Ready to explore what AI can do for you?</h2>
+              <p className="text-sm text-foreground/50 font-light">A free 30-minute strategy call. No commitment, no sales pitch.</p>
             </div>
-            <a href="/ai" className="inline-flex items-center gap-2 px-8 py-4 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all hover:scale-105 font-medium text-sm shadow-xl shadow-foreground/10 flex-shrink-0" data-testid="button-services-detail">
-              View All Services <ArrowRight className="h-4 w-4" />
-            </a>
-          </div>
-          
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {[
-              { name: "Basics & Primer", desc: "Executive education & alignment" },
-              { name: "User Research", desc: "Operational workflow analysis" },
-              { name: "Use Case Discovery", desc: "ROI mapping & prioritization" },
-              { name: "Program Mgmt", desc: "Rigorous enterprise delivery" },
-              { name: "AI Development", desc: "Custom tool & agent builds" },
-              { name: "Testing & Validation", desc: "Production quality assurance" }
-            ].map((service, idx) => (
-              <a key={idx} href="/ai" className="group block p-8 rounded-[2rem] border border-border/40 hover:border-foreground/20 hover:bg-foreground/[0.02] transition-all" data-testid={`service-${idx}`}>
-                <h3 className="text-lg font-serif mb-2 group-hover:translate-x-1 transition-transform">{service.name}</h3>
-                <p className="text-sm text-foreground/50 font-light leading-relaxed">{service.desc}</p>
-              </a>
-            ))}
-          </div>
-        </section>
-
-        {/* Knowledge Hub */}
-        <section className="py-14 border-t border-border/40" data-testid="section-resources">
-          <div className="bg-foreground text-background rounded-[3rem] p-10 md:p-16 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-1/2 h-full bg-gradient-to-l from-background/10 to-transparent opacity-20 pointer-events-none" />
-            <div className="relative z-10 max-w-2xl">
-              <h2 className="text-4xl md:text-5xl font-serif tracking-tight mb-4">The Knowledge Hub</h2>
-              <p className="text-lg text-background/70 mb-8 font-light leading-relaxed">Access our complete repository of AI use cases, implementation frameworks, executive primers, and IT strategy articles.</p>
-              <a href="/ideas" className="inline-flex items-center gap-2 px-8 py-4 bg-background text-foreground rounded-full hover:bg-background/90 transition-all hover:scale-105 font-medium text-sm shadow-xl">
-                Enter the Hub <ArrowRight className="h-4 w-4" />
-              </a>
-            </div>
-          </div>
-        </section>
-
-        {/* Contact CTA */}
-        <section className="py-14 border-t border-border/40" data-testid="section-contact">
-          <div className="max-w-3xl mx-auto text-center">
-            <h2 className="text-4xl md:text-5xl font-serif tracking-tight mb-4">Start your transformation.</h2>
-            <p className="text-lg text-foreground/60 mb-8 font-light">Let's discuss your IT infrastructure and map out a pragmatic AI approach.</p>
-            <a href="/onboarding">
-              <Button className="h-14 px-10 rounded-full bg-foreground text-background hover:bg-foreground/90 font-medium text-base shadow-xl shadow-foreground/10 hover:scale-105 transition-all" data-testid="button-send">
-                Start Strategy Assessment <ArrowRight className="ml-2 w-5 h-5" />
-              </Button>
+            <a href="/onboarding" className="flex-shrink-0 inline-flex items-center gap-2 px-7 py-3.5 bg-foreground text-background rounded-full hover:bg-foreground/90 transition-all font-medium text-sm shadow-lg" data-testid="button-cta">
+              Book a call <ArrowRight className="h-4 w-4" />
             </a>
           </div>
         </section>
+
       </main>
 
-      <footer className="border-t border-border/40 py-8" data-testid="footer">
-        <div className="mx-auto max-w-7xl px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-foreground/40 font-medium tracking-widest uppercase">
-          <p>© {new Date().getFullYear()} {brand.name}. IT & AI ADVISORY.</p>
-          <div className="flex gap-6">
+      <footer className="border-t border-border/40 py-7" data-testid="footer">
+        <div className="mx-auto max-w-5xl px-8 flex flex-col md:flex-row items-center justify-between gap-3 text-xs text-foreground/30 font-light">
+          <p>© {new Date().getFullYear()} Human Agency. AI & IT Advisory. London.</p>
+          <div className="flex gap-5">
             <a href="#" className="hover:text-foreground transition-colors">LinkedIn</a>
             <a href="#" className="hover:text-foreground transition-colors">Twitter</a>
             <a href="/onboarding" className="hover:text-foreground transition-colors">Contact</a>

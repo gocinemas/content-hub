@@ -65,32 +65,49 @@ const palette: Record<Theme, {
 };
 
 /* ────────────────────────────────────────────
-   CURATOR TWEETS
+   X / TWITTER TIMELINE
 ──────────────────────────────────────────── */
-function CuratorFeed({ theme }: { theme: Theme }) {
-  useEffect(() => {
-    if (document.getElementById("curator-script")) return;
-    const s = document.createElement("script");
-    s.id = "curator-script";
-    s.async = true;
-    s.charset = "UTF-8";
-    s.src = "https://cdn.curator.io/published/334adab4-f87d-4796-959a-19fed67d8190.js";
-    document.body.appendChild(s);
-  }, []);
+function TwitterFeed({ theme }: { theme: Theme }) {
   const C = palette[theme];
+
+  useEffect(() => {
+    // Load or re-run the Twitter widget script
+    const existing = document.getElementById("twitter-wjs");
+    if (existing) {
+      // Force widget re-render on theme change
+      if ((window as any).twttr?.widgets) {
+        (window as any).twttr.widgets.load();
+      }
+      return;
+    }
+    const s = document.createElement("script");
+    s.id = "twitter-wjs";
+    s.async = true;
+    s.src = "https://platform.twitter.com/widgets.js";
+    document.body.appendChild(s);
+  }, [theme]);
+
   return (
-    <>
-      <style>{`
-        #curator-feed-default-feed-layout .crt-grid{display:grid!important;grid-template-columns:repeat(3,1fr)!important;gap:12px!important}
-        #curator-feed-default-feed-layout .crt-grid-col{width:100%!important;padding:0!important}
-        #curator-feed-default-feed-layout .crt-post{border-radius:12px!important;border:1px solid ${C.border}!important;background:${C.card}!important}
-        #curator-feed-default-feed-layout .crt-post-text{color:${C.text}!important}
-        @media(max-width:640px){#curator-feed-default-feed-layout .crt-grid{grid-template-columns:1fr!important}}
-      `}</style>
-      <div id="curator-feed-default-feed-layout" data-testid="curator-feed">
-        <a href="https://curator.io" target="_blank" rel="noopener noreferrer" className="crt-logo crt-tag">Powered by Curator.io</a>
-      </div>
-    </>
+    <div data-testid="twitter-feed" style={{ display: "flex", justifyContent: "center" }}>
+      <a
+        className="twitter-timeline"
+        data-theme={theme === "dark" ? "dark" : "light"}
+        data-tweet-limit="6"
+        data-chrome="noheader nofooter noborders"
+        data-width="900"
+        href="https://twitter.com/mekalav"
+        style={{
+          display: "block",
+          borderRadius: 16,
+          overflow: "hidden",
+          border: `1px solid ${C.border}`,
+          width: "100%",
+          maxWidth: 900,
+        }}
+      >
+        Tweets by @mekalav
+      </a>
+    </div>
   );
 }
 
@@ -354,7 +371,7 @@ export default function HomePage() {
           <SH title="Latest Tweets" />
           <a href="https://x.com/mekalav" target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: C.muted, textDecoration: "none", marginTop: -28 }}>@mekalav on X →</a>
         </div>
-        <CuratorFeed theme={theme} />
+        <TwitterFeed theme={theme} />
       </section>
       <Rule />
 

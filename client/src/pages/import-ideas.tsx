@@ -1,9 +1,9 @@
 import { useState } from "react";
 
-type ParsedIdea = {
+type RawNote = {
   title: string;
   description: string;
-  area: string;
+  labels: string[];
   status: string;
 };
 
@@ -16,7 +16,7 @@ type KeepNote = {
   isArchived?: boolean;
 };
 
-function parseKeepFile(json: KeepNote): ParsedIdea | null {
+function parseRaw(json: KeepNote): RawNote | null {
   if (json.isTrashed || json.isArchived) return null;
   const title = json.title?.trim() || "";
   const textContent = json.textContent?.trim() || "";
@@ -27,57 +27,67 @@ function parseKeepFile(json: KeepNote): ParsedIdea | null {
     .trim();
   const description = textContent || listText;
   if (!title && !description) return null;
-  const area = json.labels?.[0]?.name || "";
   return {
     title: title || description.split("\n")[0].slice(0, 80),
     description: title ? description : description.split("\n").slice(1).join("\n").trim(),
-    area,
+    labels: (json.labels || []).map(l => l.name),
     status: "Exploring",
   };
 }
 
+const statusOptions = ["Exploring", "Building", "Soon", "Done", "Shelved"];
+
 export default function ImportIdeasPage() {
-  const [parsed, setParsed] = useState<ParsedIdea[]>([]);
-  const [editing, setEditing] = useState<ParsedIdea[]>([]);
+  const [allNotes, setAllNotes] = useState<RawNote[]>([]);
+  const [selectedLabel, setSelectedLabel] = useState<string>("__all__");
+  const [editing, setEditing] = useState<(RawNote & { area: string; selected: boolean })[]>([]);
+  const [step, setStep] = useState<"upload" | "filter" | "review">("upload");
   const [importing, setImporting] = useState(false);
   const [result, setResult] = useState<{ imported: number } | null>(null);
   const [error, setError] = useState("");
+
+  const allLabels = Array.from(new Set(allNotes.flatMap(n => n.labels))).sort();
 
   function handleFiles(files: FileList | null) {
     if (!files) return;
     setResult(null);
     setError("");
-    const readers: Promise<ParsedIdea | null>[] = [];
-    Array.from(files).forEach(file => {
-      readers.push(
-        new Promise(resolve => {
-          const reader = new FileReader();
-          reader.onload = e => {
-            try {
-              const json: KeepNote = JSON.parse(e.target?.result as string);
-              resolve(parseKeepFile(json));
-            } catch {
-              resolve(null);
-            }
-          };
-          reader.readAsText(file);
-        })
-      );
-    });
+    const readers = Array.from(files).map(file =>
+      new Promise<RawNote | null>(resolve => {
+        const reader = new FileReader();
+        reader.onload = e => {
+          try {
+            resolve(parseRaw(JSON.parse(e.target?.result as string)));
+          } catch { resolve(null); }
+        };
+        reader.readAsText(file);
+      })
+    );
     Promise.all(readers).then(results => {
-      const valid = results.filter(Boolean) as ParsedIdea[];
-      setParsed(valid);
-      setEditing(valid.map(i => ({ ...i })));
+      const valid = results.filter(Boolean) as RawNote[];
+      setAllNotes(valid);
+      setSelectedLabel("__all__");
+      setStep("filter");
     });
   }
 
-  function update(i: number, field: keyof ParsedIdea, value: string) {
-    setEditing(prev => prev.map((idea, idx) => idx === i ? { ...idea, [field]: value } : idea));
+  function applyFilter() {
+    const filtered = selectedLabel === "__all__"
+      ? allNotes
+      : allNotes.filter(n => n.labels.includes(selectedLabel));
+    setEditing(filtered.map(n => ({ ...n, area: n.labels[0] || "", selected: true })));
+    setStep("review");
   }
 
-  function remove(i: number) {
-    setEditing(prev => prev.filter((_, idx) => idx !== i));
+  function update(i: number, field: string, value: string | boolean) {
+    setEditing(prev => prev.map((n, idx) => idx === i ? { ...n, [field]: value } : n));
   }
+
+  function toggleAll(val: boolean) {
+    setEditing(prev => prev.map(n => ({ ...n, selected: val })));
+  }
+
+  const toImport = editing.filter(n => n.selected);
 
   async function doImport() {
     setImporting(true);
@@ -86,12 +96,18 @@ export default function ImportIdeasPage() {
       const res = await fetch("/api/ideas/import", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(editing),
+        body: JSON.stringify(toImport.map(n => ({
+          title: n.title,
+          description: n.description,
+          area: n.area,
+          status: n.status,
+        }))),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message);
       setResult({ imported: data.imported });
-      setParsed([]);
+      setStep("upload");
+      setAllNotes([]);
       setEditing([]);
     } catch (e: any) {
       setError(e.message || "Import failed");
@@ -100,171 +116,174 @@ export default function ImportIdeasPage() {
     }
   }
 
-  const statusOptions = ["Exploring", "Building", "Soon", "Done", "Shelved"];
+  const pill = (label: string, active: boolean, onClick: () => void) => (
+    <button
+      key={label}
+      onClick={onClick}
+      style={{
+        padding: "6px 14px",
+        borderRadius: 20,
+        border: `1.5px solid ${active ? "#e63329" : "#e5e7eb"}`,
+        background: active ? "#e63329" : "#fff",
+        color: active ? "#fff" : "#444",
+        fontSize: 13,
+        fontWeight: active ? 700 : 400,
+        cursor: "pointer",
+        whiteSpace: "nowrap" as const,
+      }}
+    >
+      {label === "__all__" ? `All notes (${allNotes.length})` : `${label} (${allNotes.filter(n => n.labels.includes(label)).length})`}
+    </button>
+  );
 
   return (
-    <div style={{ maxWidth: 800, margin: "0 auto", padding: "48px 24px", fontFamily: "'Inter', sans-serif" }}>
+    <div style={{ maxWidth: 820, margin: "0 auto", padding: "48px 24px", fontFamily: "'Inter', sans-serif" }}>
       <a href="/" style={{ fontSize: 13, color: "#888", textDecoration: "none" }}>← Back to home</a>
 
-      <h1 style={{ fontSize: 28, fontWeight: 800, marginTop: 24, marginBottom: 8, letterSpacing: "-0.5px" }}>
+      <h1 style={{ fontSize: 26, fontWeight: 800, marginTop: 20, marginBottom: 6, letterSpacing: "-0.5px" }}>
         Import from Google Keep
       </h1>
-      <p style={{ fontSize: 15, color: "#666", marginBottom: 32, lineHeight: 1.6 }}>
-        Export your Keep notes via{" "}
-        <a href="https://takeout.google.com" target="_blank" rel="noopener noreferrer" style={{ color: "#e63329" }}>
-          Google Takeout
-        </a>
-        , select only <strong>Keep</strong>, then unzip and upload the <code>.json</code> files from the{" "}
-        <code>Takeout/Keep/</code> folder here.
-      </p>
-
-      <div
-        style={{
-          border: "2px dashed #ddd",
-          borderRadius: 12,
-          padding: "40px 24px",
-          textAlign: "center",
-          marginBottom: 32,
-          background: "#fafafa",
-          cursor: "pointer",
-        }}
-        onDragOver={e => e.preventDefault()}
-        onDrop={e => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
-        data-testid="drop-zone"
-      >
-        <p style={{ fontSize: 15, color: "#444", marginBottom: 12 }}>
-          Drop your Keep <code>.json</code> files here
-        </p>
-        <label style={{ display: "inline-block", background: "#e63329", color: "#fff", padding: "9px 20px", borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: "pointer" }}>
-          Choose files
-          <input
-            type="file"
-            accept=".json"
-            multiple
-            style={{ display: "none" }}
-            onChange={e => handleFiles(e.target.files)}
-            data-testid="input-files"
-          />
-        </label>
-      </div>
 
       {result && (
-        <div style={{ background: "#ecfdf5", border: "1px solid #6ee7b7", borderRadius: 10, padding: "14px 20px", marginBottom: 24, fontSize: 15, color: "#065f46" }}>
-          ✓ Imported <strong>{result.imported}</strong> idea{result.imported !== 1 ? "s" : ""} successfully.{" "}
-          <a href="/#ideas" style={{ color: "#065f46", fontWeight: 600 }}>View on homepage →</a>
+        <div style={{ background: "#ecfdf5", border: "1px solid #6ee7b7", borderRadius: 10, padding: "14px 20px", marginBottom: 20, fontSize: 15, color: "#065f46" }}>
+          ✓ Imported <strong>{result.imported}</strong> idea{result.imported !== 1 ? "s" : ""}. <a href="/#ideas" style={{ color: "#065f46", fontWeight: 600 }}>View on homepage →</a>
         </div>
       )}
-
       {error && (
-        <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 10, padding: "14px 20px", marginBottom: 24, fontSize: 15, color: "#991b1b" }}>
-          {error}
-        </div>
+        <div style={{ background: "#fef2f2", border: "1px solid #fca5a5", borderRadius: 10, padding: "14px 20px", marginBottom: 20, fontSize: 14, color: "#991b1b" }}>{error}</div>
       )}
 
-      {editing.length > 0 && (
+      {/* STEP 1 — Upload */}
+      {step === "upload" && (
         <>
-          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16 }}>
-            <p style={{ fontSize: 14, color: "#555" }}>
-              <strong>{editing.length}</strong> note{editing.length !== 1 ? "s" : ""} ready to import. Review and edit before importing.
-            </p>
+          <p style={{ fontSize: 14, color: "#666", marginBottom: 28, lineHeight: 1.6 }}>
+            Unzip your <a href="https://takeout.google.com" target="_blank" rel="noopener noreferrer" style={{ color: "#e63329" }}>Google Takeout</a> export, open <code>Takeout/Keep/</code>, and upload all the <code>.json</code> files below.
+          </p>
+          <div
+            onDragOver={e => e.preventDefault()}
+            onDrop={e => { e.preventDefault(); handleFiles(e.dataTransfer.files); }}
+            style={{ border: "2px dashed #ddd", borderRadius: 12, padding: "48px 24px", textAlign: "center" as const, background: "#fafafa", cursor: "pointer" }}
+            data-testid="drop-zone"
+          >
+            <p style={{ fontSize: 15, color: "#555", marginBottom: 14 }}>Drop all <code>.json</code> files from <code>Takeout/Keep/</code> here</p>
+            <label style={{ background: "#e63329", color: "#fff", padding: "10px 22px", borderRadius: 8, fontSize: 14, fontWeight: 600, cursor: "pointer", display: "inline-block" }}>
+              Choose files
+              <input type="file" accept=".json" multiple style={{ display: "none" }} onChange={e => handleFiles(e.target.files)} data-testid="input-files" />
+            </label>
+          </div>
+        </>
+      )}
+
+      {/* STEP 2 — Filter by label */}
+      {step === "filter" && (
+        <>
+          <p style={{ fontSize: 14, color: "#555", marginBottom: 20 }}>
+            Found <strong>{allNotes.length}</strong> notes. Pick a label to filter — or import all.
+          </p>
+          <div style={{ display: "flex", flexWrap: "wrap" as const, gap: 8, marginBottom: 28 }}>
+            {pill("__all__", selectedLabel === "__all__", () => setSelectedLabel("__all__"))}
+            {allLabels.map(label => pill(label, selectedLabel === label, () => setSelectedLabel(label)))}
+          </div>
+          <div style={{ display: "flex", gap: 10 }}>
             <button
-              onClick={doImport}
-              disabled={importing}
-              data-testid="button-import"
-              style={{
-                background: importing ? "#ccc" : "#e63329",
-                color: "#fff",
-                border: "none",
-                padding: "10px 24px",
-                borderRadius: 8,
-                fontSize: 14,
-                fontWeight: 700,
-                cursor: importing ? "not-allowed" : "pointer",
-              }}
+              onClick={applyFilter}
+              style={{ background: "#e63329", color: "#fff", border: "none", padding: "10px 24px", borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: "pointer" }}
+              data-testid="button-apply-filter"
             >
-              {importing ? "Importing…" : `Import ${editing.length} idea${editing.length !== 1 ? "s" : ""}`}
+              {selectedLabel === "__all__"
+                ? `Review all ${allNotes.length} notes →`
+                : `Review ${allNotes.filter(n => n.labels.includes(selectedLabel)).length} notes →`}
             </button>
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-            {editing.map((idea, i) => (
-              <div key={i} data-testid={`idea-row-${i}`} style={{ border: "1px solid #e5e7eb", borderRadius: 10, padding: "16px", background: "#fff" }}>
-                <div style={{ display: "flex", gap: 10, marginBottom: 8 }}>
-                  <input
-                    value={idea.title}
-                    onChange={e => update(i, "title", e.target.value)}
-                    placeholder="Title"
-                    data-testid={`input-title-${i}`}
-                    style={{ flex: 3, padding: "7px 10px", borderRadius: 6, border: "1px solid #ddd", fontSize: 14, fontWeight: 600 }}
-                  />
-                  <input
-                    value={idea.area}
-                    onChange={e => update(i, "area", e.target.value)}
-                    placeholder="Area (e.g. AI / Health)"
-                    data-testid={`input-area-${i}`}
-                    style={{ flex: 1, padding: "7px 10px", borderRadius: 6, border: "1px solid #ddd", fontSize: 13 }}
-                  />
-                  <select
-                    value={idea.status}
-                    onChange={e => update(i, "status", e.target.value)}
-                    data-testid={`select-status-${i}`}
-                    style={{ padding: "7px 10px", borderRadius: 6, border: "1px solid #ddd", fontSize: 13 }}
-                  >
-                    {statusOptions.map(s => <option key={s}>{s}</option>)}
-                  </select>
-                  <button
-                    onClick={() => remove(i)}
-                    data-testid={`button-remove-${i}`}
-                    style={{ background: "none", border: "none", fontSize: 18, color: "#ccc", cursor: "pointer", padding: "0 4px" }}
-                    title="Remove"
-                  >×</button>
-                </div>
-                {idea.description && (
-                  <textarea
-                    value={idea.description}
-                    onChange={e => update(i, "description", e.target.value)}
-                    rows={2}
-                    placeholder="Description"
-                    data-testid={`input-description-${i}`}
-                    style={{ width: "100%", padding: "7px 10px", borderRadius: 6, border: "1px solid #ddd", fontSize: 13, color: "#555", resize: "vertical", boxSizing: "border-box" }}
-                  />
-                )}
-              </div>
-            ))}
-          </div>
-
-          <div style={{ marginTop: 20, textAlign: "right" }}>
-            <button
-              onClick={doImport}
-              disabled={importing}
-              style={{
-                background: importing ? "#ccc" : "#e63329",
-                color: "#fff",
-                border: "none",
-                padding: "12px 28px",
-                borderRadius: 8,
-                fontSize: 15,
-                fontWeight: 700,
-                cursor: importing ? "not-allowed" : "pointer",
-              }}
-            >
-              {importing ? "Importing…" : `Import ${editing.length} idea${editing.length !== 1 ? "s" : ""}`}
+            <button onClick={() => { setStep("upload"); setAllNotes([]); }} style={{ background: "none", border: "1px solid #ddd", padding: "10px 18px", borderRadius: 8, fontSize: 14, color: "#666", cursor: "pointer" }}>
+              Start over
             </button>
           </div>
         </>
       )}
 
-      {parsed.length === 0 && editing.length === 0 && !result && (
-        <div style={{ marginTop: 32, padding: "24px", background: "#f9fafb", borderRadius: 10 }}>
-          <p style={{ fontSize: 13, fontWeight: 700, color: "#888", marginBottom: 12, textTransform: "uppercase", letterSpacing: "0.5px" }}>How to export from Google Keep</p>
-          <ol style={{ fontSize: 14, color: "#555", lineHeight: 2, paddingLeft: 20, margin: 0 }}>
-            <li>Go to <a href="https://takeout.google.com" target="_blank" rel="noopener noreferrer" style={{ color: "#e63329" }}>takeout.google.com</a></li>
-            <li>Click <strong>Deselect all</strong>, then tick <strong>Keep</strong> only</li>
-            <li>Click <strong>Next step</strong> → <strong>Create export</strong></li>
-            <li>Download the zip, unzip it, and open the <code>Takeout/Keep/</code> folder</li>
-            <li>Select all the <code>.json</code> files and drop them above</li>
-          </ol>
-        </div>
+      {/* STEP 3 — Review & import */}
+      {step === "review" && (
+        <>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap" as const, gap: 10 }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <p style={{ fontSize: 14, color: "#555", margin: 0 }}>
+                <strong>{toImport.length}</strong> of {editing.length} selected
+              </p>
+              <button onClick={() => toggleAll(true)} style={{ fontSize: 12, color: "#e63329", background: "none", border: "none", cursor: "pointer" }}>Select all</button>
+              <button onClick={() => toggleAll(false)} style={{ fontSize: 12, color: "#888", background: "none", border: "none", cursor: "pointer" }}>Deselect all</button>
+            </div>
+            <div style={{ display: "flex", gap: 10 }}>
+              <button onClick={() => setStep("filter")} style={{ background: "none", border: "1px solid #ddd", padding: "9px 16px", borderRadius: 8, fontSize: 13, color: "#666", cursor: "pointer" }}>
+                ← Back
+              </button>
+              <button
+                onClick={doImport}
+                disabled={importing || toImport.length === 0}
+                data-testid="button-import"
+                style={{ background: toImport.length === 0 ? "#ccc" : "#e63329", color: "#fff", border: "none", padding: "9px 22px", borderRadius: 8, fontSize: 14, fontWeight: 700, cursor: toImport.length === 0 ? "not-allowed" : "pointer" }}
+              >
+                {importing ? "Importing…" : `Import ${toImport.length}`}
+              </button>
+            </div>
+          </div>
+
+          <div style={{ display: "flex", flexDirection: "column" as const, gap: 8 }}>
+            {editing.map((note, i) => (
+              <div key={i} data-testid={`idea-row-${i}`} style={{ border: `1.5px solid ${note.selected ? "#e63329" : "#e5e7eb"}`, borderRadius: 10, padding: "14px 16px", background: note.selected ? "#fff" : "#f9fafb", opacity: note.selected ? 1 : 0.5 }}>
+                <div style={{ display: "flex", gap: 8, alignItems: "flex-start" }}>
+                  <input
+                    type="checkbox"
+                    checked={note.selected}
+                    onChange={e => update(i, "selected", e.target.checked)}
+                    style={{ marginTop: 3, accentColor: "#e63329", flexShrink: 0 }}
+                    data-testid={`check-${i}`}
+                  />
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ display: "flex", gap: 8, marginBottom: note.description ? 6 : 0, flexWrap: "wrap" as const }}>
+                      <input
+                        value={note.title}
+                        onChange={e => update(i, "title", e.target.value)}
+                        placeholder="Title"
+                        data-testid={`input-title-${i}`}
+                        style={{ flex: "2 1 160px", padding: "5px 9px", borderRadius: 6, border: "1px solid #ddd", fontSize: 13, fontWeight: 600 }}
+                      />
+                      <input
+                        value={note.area}
+                        onChange={e => update(i, "area", e.target.value)}
+                        placeholder="Area"
+                        data-testid={`input-area-${i}`}
+                        style={{ flex: "1 1 100px", padding: "5px 9px", borderRadius: 6, border: "1px solid #ddd", fontSize: 12 }}
+                      />
+                      <select
+                        value={note.status}
+                        onChange={e => update(i, "status", e.target.value)}
+                        data-testid={`select-status-${i}`}
+                        style={{ padding: "5px 8px", borderRadius: 6, border: "1px solid #ddd", fontSize: 12 }}
+                      >
+                        {statusOptions.map(s => <option key={s}>{s}</option>)}
+                      </select>
+                    </div>
+                    {note.description && (
+                      <p style={{ fontSize: 12, color: "#777", margin: 0, lineHeight: 1.4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const }}>
+                        {note.description}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div style={{ marginTop: 20, textAlign: "right" as const }}>
+            <button
+              onClick={doImport}
+              disabled={importing || toImport.length === 0}
+              style={{ background: toImport.length === 0 ? "#ccc" : "#e63329", color: "#fff", border: "none", padding: "12px 28px", borderRadius: 8, fontSize: 15, fontWeight: 700, cursor: toImport.length === 0 ? "not-allowed" : "pointer" }}
+            >
+              {importing ? "Importing…" : `Import ${toImport.length} idea${toImport.length !== 1 ? "s" : ""}`}
+            </button>
+          </div>
+        </>
       )}
     </div>
   );

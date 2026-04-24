@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Human Agency</title>
+  <meta name="description" content="Tools and thinking for people who want to understand more and decide better.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:       #f9f8f6;
+      --surface:  #ffffff;
+      --border:   #ebebeb;
+      --text:     #111111;
+      --muted:    #666666;
+      --accent:   #dc2626;
+      --indigo:   #4f46e5;
+      --emerald:  #059669;
+      --amber:    #d97706;
+      --purple:   #7c3aed;
+    }
+
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    /* ── Header ── */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .logo {
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: var(--text);
+    }
+    .logo span { color: var(--accent); }
+    nav { display: flex; gap: 28px; }
+    nav a {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--muted);
+      transition: color .15s;
+    }
+    nav a:hover { color: var(--text); }
+
+    /* ── Hero ── */
+    .hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 52px 24px 44px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    .hero-label {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 20px;
+    }
+    .hero h1 {
+      font-size: clamp(24px, 3vw, 36px);
+      font-weight: 800;
+      letter-spacing: -0.8px;
+      line-height: 1.2;
+      max-width: 600px;
+      color: var(--text);
+    }
+    .hero p {
+      margin-top: 12px;
+      font-size: 15px;
+      color: var(--muted);
+      max-width: 480px;
+      line-height: 1.65;
+    }
+
+    /* ── Section ── */
+    .section {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+    }
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 28px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title {
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+    }
+    .section-count {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* ── Cards grid ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 20px;
+    }
+
+    /* ── Feature card (Miru) ── */
+    .card-feature {
+      background: var(--text);
+      color: #fff;
+      border-radius: 20px;
+      padding: 32px;
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .card-feature:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 16px 48px rgba(0,0,0,.18);
+    }
+    .card-feature .card-icon { font-size: 36px; margin-bottom: 20px; }
+    .card-feature .card-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: rgba(255,255,255,.45);
+      margin-bottom: 8px;
+    }
+    .card-feature h3 {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+    .card-feature p {
+      font-size: 14px;
+      color: rgba(255,255,255,.65);
+      line-height: 1.65;
+      flex: 1;
+    }
+    .card-feature .card-link {
+      margin-top: 28px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #fff;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.18);
+      padding: 9px 18px;
+      border-radius: 50px;
+      transition: background .15s;
+      width: fit-content;
+    }
+    .card-feature .card-link:hover { background: rgba(255,255,255,.22); }
+
+    /* ── Standard card ── */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px;
+      display: flex;
+      flex-direction: column;
+      transition: border-color .15s, box-shadow .15s, transform .2s;
+      cursor: default;
+    }
+    .card:hover {
+      border-color: #d4d4d4;
+      box-shadow: 0 8px 32px rgba(0,0,0,.07);
+      transform: translateY(-2px);
+    }
+    .card .card-icon { font-size: 28px; margin-bottom: 16px; }
+    .card .card-tag {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .card h3 {
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.3px;
+      margin-bottom: 8px;
+      color: var(--text);
+    }
+    .card p {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.65;
+      flex: 1;
+    }
+    .card .pill {
+      margin-top: 20px;
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 50px;
+      width: fit-content;
+    }
+    .pill-soon { background: #f3f4f6; color: #6b7280; }
+    .pill-new  { background: #fef3c7; color: #92400e; }
+    .pill-live { background: #d1fae5; color: #065f46; }
+
+    /* ── Newsletter strip ── */
+    .newsletter-strip {
+      background: var(--indigo);
+      border-radius: 20px;
+      padding: 40px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 32px;
+      flex-wrap: wrap;
+      margin-bottom: 80px;
+    }
+    .newsletter-strip h2 {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      letter-spacing: -0.5px;
+    }
+    .newsletter-strip p {
+      font-size: 14px;
+      color: rgba(255,255,255,.65);
+      margin-top: 4px;
+    }
+    .newsletter-form {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .newsletter-form input {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      padding: 11px 16px;
+      border-radius: 12px;
+      border: none;
+      outline: none;
+      width: 240px;
+      background: rgba(255,255,255,.15);
+      color: #fff;
+    }
+    .newsletter-form input::placeholder { color: rgba(255,255,255,.5); }
+    .newsletter-form input:focus { background: rgba(255,255,255,.22); }
+    .newsletter-form button {
+      font-family: 'Inter', sans-serif;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 11px 22px;
+      border-radius: 12px;
+      border: none;
+      background: #fff;
+      color: var(--indigo);
+      cursor: pointer;
+      transition: opacity .15s;
+    }
+    .newsletter-form button:hover { opacity: .9; }
+
+    /* ── Footer ── */
+    footer {
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+    .footer-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 28px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .footer-inner p { font-size: 13px; color: var(--muted); }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a { font-size: 13px; color: var(--muted); transition: color .15s; }
+    .footer-links a:hover { color: var(--text); }
+
+    @media (max-width: 640px) {
+      .header-inner { padding: 0 16px; }
+      nav { gap: 16px; }
+      .hero { padding: 48px 16px 40px; }
+      .section { padding: 0 16px 60px; }
+      .cards { grid-template-columns: 1fr; }
+      .newsletter-strip { padding: 28px 24px; }
+      .newsletter-form input { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <div class="header-inner">
+      <a href="/" class="logo">Human<span>Agency</span></a>
+      <nav>
+        <a href="#tools">Tools</a>
+        <a href="#articles">Articles</a>
+        <a href="#ideas">Ideas DB</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <h1>Tools and thinking for people who want to understand more.</h1>
+    <p>Intelligence tools, ideas, and writing at the intersection of technology and human decision-making.</p>
+  </section>
+
+  <!-- Tools -->
+  <section class="section" id="tools">
+    <div class="section-header">
+      <span class="section-title">Tools</span>
+      <span class="section-count">1 live</span>
+    </div>
+    <div class="cards">
+
+      <a href="https://miru.humanagency.co" class="card-feature">
+        <div class="card-icon">👁</div>
+        <div class="card-tag">Live Tool</div>
+        <h3>Miru</h3>
+        <p>Local intelligence for the UK. Fuel prices, area reports, company intel and a personal knowledge library — all in one place.</p>
+        <span class="card-link">Open Miru →</span>
+      </a>
+
+      <div class="card">
+        <div class="card-icon">🗂</div>
+        <div class="card-tag">Coming Soon</div>
+        <h3>Compass</h3>
+        <p>A decision-making tool that helps you think through complex choices using structured frameworks and AI reasoning.</p>
+        <span class="pill pill-soon">In development</span>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📡</div>
+        <div class="card-tag">Coming Soon</div>
+        <h3>Signal</h3>
+        <p>A personal news briefing that filters signal from noise across topics you actually care about.</p>
+        <span class="pill pill-soon">In development</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <div class="section" style="padding-bottom: 0;">
+    <div class="newsletter-strip">
+      <div>
+        <h2>The Human Agency Letter</h2>
+        <p>Occasional writing on technology, intelligence, and better decisions.</p>
+      </div>
+      <form class="newsletter-form" onsubmit="handleSubscribe(event)">
+        <input type="email" id="nl-email" placeholder="your@email.com" required>
+        <button type="submit" id="nl-btn">Subscribe</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Latest Tweets -->
+  <section class="section" id="tweets" style="padding-top:80px">
+    <div class="section-header">
+      <span class="section-title">Latest Tweets</span>
+    </div>
+    <style>
+      #curator-feed-default-feed-layout .crt-grid { display:grid !important; grid-template-columns:repeat(3,1fr) !important; gap:16px !important; }
+      #curator-feed-default-feed-layout .crt-grid-col { width:100% !important; padding:0 !important; }
+      @media(max-width:640px) {
+        #curator-feed-default-feed-layout .crt-grid { grid-template-columns:1fr !important; }
+      }
+    </style>
+    <div id="curator-feed-default-feed-layout"><a href="https://curator.io" target="_blank" class="crt-logo crt-tag">Powered by Curator.io</a></div>
+  </section>
+
+  <!-- Business News -->
+  <section class="section" id="news" style="padding-top:80px">
+    <div class="section-header">
+      <span class="section-title">Business News</span>
+      <span class="section-count" id="ha-kagi-count">via Kagi</span>
+    </div>
+    <div id="ha-kagi-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:20px">
+      <div style="font-size:13px;color:#999">Loading…</div>
+    </div>
+    <style>
+      @media(max-width:768px) { #ha-kagi-grid { grid-template-columns:1fr 1fr !important; } }
+      @media(max-width:480px) { #ha-kagi-grid { grid-template-columns:1fr !important; } }
+    </style>
+  </section>
+
+  <!-- Articles -->
+  <section class="section" id="articles" style="padding-top: 80px;">
+    <div class="section-header">
+      <span class="section-title">Articles</span>
+      <span class="section-count">Coming soon</span>
+    </div>
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-icon">✍️</div>
+        <div class="card-tag">Essay</div>
+        <h3>What does it mean to have agency?</h3>
+        <p>On the difference between being informed and being empowered — and the tools that close the gap.</p>
+        <span class="pill pill-soon">Coming soon</span>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">🔬</div>
+        <div class="card-tag">Analysis</div>
+        <h3>Local intelligence in the age of AI</h3>
+        <p>Why hyper-local, real-world data is becoming more valuable as general AI knowledge becomes commoditised.</p>
+        <span class="pill pill-soon">Coming soon</span>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">💡</div>
+        <div class="card-tag">Perspective</div>
+        <h3>The second brain is not enough</h3>
+        <p>Personal knowledge management tools are everywhere. What they're missing is the ability to act on what you know.</p>
+        <span class="pill pill-soon">Coming soon</span>
+      </div>
+
+    </div>
+  </section>
+
+
+  <!-- Use Cases -->
+  <section class="section" id="usecases">
+    <div class="section-header">
+      <span class="section-title">Use Cases</span>
+      <span class="section-count">Real examples</span>
+    </div>
+    <div class="cards">
+
+      <div class="card">
+        <div class="card-icon">🏠</div>
+        <div class="card-tag">Miru · Area Report</div>
+        <h3>Researching a neighbourhood before moving</h3>
+        <p>House price trends, nearby schools, local pubs and transport — everything you need before committing to a move, without hours of Googling.</p>
+        <span class="pill pill-live">Live in Miru</span>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">💼</div>
+        <div class="card-tag">Miru · Company Intel</div>
+        <h3>Preparing for a job interview or meeting</h3>
+        <p>Instantly understand a company's overview, key facts, recent news and open roles before you walk in the door.</p>
+        <span class="pill pill-live">Live in Miru</span>
+      </div>
+
+      <div class="card">
+        <div class="card-icon">📚</div>
+        <div class="card-tag">Miru · Library</div>
+        <h3>Chatting with your own documents</h3>
+        <p>Upload contracts, PDFs, notes and research — then ask questions and get answers pulled directly from your own files.</p>
+        <span class="pill pill-live">Live in Miru</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Ideas -->
+  <section class="section" id="ideas">
+    <div class="section-header">
+      <span class="section-title">Ideas Database</span>
+      <span class="section-count">3 ideas</span>
+    </div>
+
+    <!-- DB header row -->
+    <div style="display:grid;grid-template-columns:1fr 120px 100px;gap:12px;padding:0 4px 10px;border-bottom:1px solid var(--border);margin-bottom:12px;">
+      <span style="font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)">Idea</span>
+      <span style="font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)">Area</span>
+      <span style="font-size:11px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)">Status</span>
+    </div>
+
+    <!-- DB rows -->
+    <div style="display:flex;flex-direction:column;gap:2px;">
+
+      <div style="display:grid;grid-template-columns:1fr 120px 100px;gap:12px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:3px;">A price oracle for everyday life</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.5">Compare what you pay — fuel, rent, a tradesman — against a real-time local benchmark.</div>
+        </div>
+        <span style="font-size:12px;font-weight:500;color:var(--muted)">Local data</span>
+        <span class="pill pill-new" style="width:fit-content">Exploring</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 120px 100px;gap:12px;align-items:center;padding:14px 4px;border-bottom:1px solid var(--border);">
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:3px;">Shared intelligence for small communities</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.5">Neighbourhood knowledge bases — best plumber, hidden gem café, local watchlist.</div>
+        </div>
+        <span style="font-size:12px;font-weight:500;color:var(--muted)">Community</span>
+        <span class="pill pill-new" style="width:fit-content">Exploring</span>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 120px 100px;gap:12px;align-items:center;padding:14px 4px;">
+        <div>
+          <div style="font-size:15px;font-weight:600;color:var(--text);margin-bottom:3px;">Intelligence briefs for life decisions</div>
+          <div style="font-size:13px;color:var(--muted);line-height:1.5">Buying a house, changing jobs — AI briefings that surface what you don't know to ask.</div>
+        </div>
+        <span style="font-size:12px;font-weight:500;color:var(--muted)">Decisions</span>
+        <span class="pill pill-new" style="width:fit-content">Exploring</span>
+      </div>
+
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-inner">
+      <p>© 2026 Human Agency</p>
+      <div class="footer-links">
+        <a href="https://miru.humanagency.co">Miru</a>
+        <a href="mailto:hello@humanagency.co">Contact</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function handleSubscribe(e) {
+      e.preventDefault();
+      const btn = document.getElementById("nl-btn");
+      const email = document.getElementById("nl-email").value;
+      btn.textContent = "✓ Subscribed!";
+      btn.disabled = true;
+      btn.style.opacity = "0.7";
+    }
+  </script>
+
+  <script>
+  (async function() {
+    try {
+      const r = await fetch("https://miru.humanagency.co/api/kagi-news?category=business");
+      const d = await r.json();
+      const el = document.getElementById("ha-kagi-grid");
+      if (!d.stories || !d.stories.length) { el.innerHTML = ""; return; }
+      document.getElementById("ha-kagi-count").textContent = d.stories.length + " stories";
+      el.innerHTML = d.stories.map(s => `
+        <a href="${s.url}" target="_blank" rel="noopener"
+           style="display:flex;flex-direction:column;background:#fff;border:1px solid var(--border);border-radius:16px;overflow:hidden;text-decoration:none;transition:box-shadow .15s"
+           onmouseover="this.style.boxShadow='0 4px 16px rgba(0,0,0,.08)'" onmouseout="this.style.boxShadow=''">
+          ${s.image ? `<img src="${s.image}" alt="" style="width:100%;height:160px;object-fit:cover" onerror="this.style.display='none'">` : `<div style="height:80px;background:#f9f8f6;display:flex;align-items:center;justify-content:center;font-size:32px">${s.emoji||"📰"}</div>`}
+          <div style="padding:14px 16px 16px">
+            <div style="font-size:14px;font-weight:700;color:#111;line-height:1.35;margin-bottom:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden">${s.title}</div>
+            <div style="font-size:13px;color:#666;line-height:1.5;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden">${s.summary}</div>
+            <div style="margin-top:10px;font-size:11px;color:#999">${s.domain || ""} ${s.sources > 1 ? `· ${s.sources} sources` : ""}</div>
+          </div>
+        </a>`).join("");
+    } catch(e) { document.getElementById("ha-kagi-grid").innerHTML = ""; }
+  })();
+  </script>
+
+  <!-- The Javascript can be moved to the end of the html page before the </body> tag -->
+  <script type="text/javascript">
+  /* curator-feed-default-feed-layout */
+  (function(){
+  var i,e,d=document,s="script";i=d.createElement("script");i.async=1;i.charset="UTF-8";
+  i.src="https://cdn.curator.io/published/334adab4-f87d-4796-959a-19fed67d8190.js";
+  e=d.getElementsByTagName(s)[0];e.parentNode.insertBefore(i, e);
+  })();
+  </script>
+
+</body>
+</html>

@@ -74,6 +74,20 @@ export const insertKnowledgeItemSchema = createInsertSchema(knowledgeItems).omit
 export type InsertKnowledgeItem = z.infer<typeof insertKnowledgeItemSchema>;
 export type KnowledgeItem = typeof knowledgeItems.$inferSelect;
 
+export const ideas = pgTable("ideas", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  description: text("description"),
+  area: text("area"),
+  status: text("status").default("Exploring"),
+  source: text("source").default("manual"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertIdeaSchema = createInsertSchema(ideas).omit({ id: true, createdAt: true });
+export type InsertIdea = z.infer<typeof insertIdeaSchema>;
+export type Idea = typeof ideas.$inferSelect;
+
 export const newsletterSubscribers = pgTable("newsletter_subscribers", {
   id: serial("id").primaryKey(),
   email: text("email").notNull().unique(),

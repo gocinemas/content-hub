@@ -192,14 +192,7 @@ function NewsGrid({ theme }: { theme: Theme }) {
 /* ────────────────────────────────────────────
    DATA
 ──────────────────────────────────────────── */
-const IDEAS = [
-  { title: "AI co-pilot for UK small businesses",      area: "AI / SME",     status: "Exploring" },
-  { title: "A price oracle for everyday life",          area: "Local data",   status: "Exploring" },
-  { title: "Shared intelligence for small communities", area: "Community",    status: "Exploring" },
-  { title: "Signal — personal AI news briefing",        area: "Media",        status: "Building"  },
-  { title: "Intelligence briefs for life decisions",    area: "Decisions",    status: "Exploring" },
-  { title: "Compass — structured decision making",      area: "Productivity", status: "Soon"      },
-];
+type Idea = { id: number; title: string; description: string | null; area: string | null; status: string | null };
 
 const EXPERTS = [
   { name: "Sam Altman",      role: "CEO, OpenAI",              focus: "AGI / Foundation Models",    x: "sama"          },
@@ -213,6 +206,63 @@ const EXPERTS = [
 ];
 
 const statusDot: Record<string, string> = { Building: "#10b981", Soon: "#f59e0b", Exploring: "#94a3b8" };
+
+function IdeasSection({ C, W, SH }: { C: typeof palette["sunny"]; W: React.CSSProperties; SH: (p: { title: string; sub?: string }) => JSX.Element }) {
+  const [ideas, setIdeas] = useState<Idea[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/ideas")
+      .then(r => r.json())
+      .then(data => { setIdeas(data); setLoading(false); })
+      .catch(() => setLoading(false));
+  }, []);
+
+  return (
+    <section id="ideas" style={{ ...W, padding: "52px 32px" }} data-testid="section-ideas">
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 28 }}>
+        <SH title="Ideas Database" sub="Startups & AI" />
+        <a href="/admin/import-ideas" style={{ fontSize: 12, color: C.muted, textDecoration: "none" }}>Import from Keep →</a>
+      </div>
+      {loading ? (
+        <p style={{ fontSize: 13, color: C.faint }}>Loading…</p>
+      ) : ideas.length === 0 ? (
+        <p style={{ fontSize: 13, color: C.faint }}>No ideas yet. <a href="/admin/import-ideas" style={{ color: C.accent }}>Import from Google Keep →</a></p>
+      ) : (
+        <table style={{ width: "100%", borderCollapse: "collapse" }}>
+          <thead>
+            <tr style={{ borderBottom: `1px solid ${C.border}` }}>
+              {["Idea","Area","Status"].map(h => (
+                <th key={h} style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".8px", textTransform: "uppercase" as const, color: C.faint, textAlign: "left" as const, paddingBottom: 10, paddingRight: 24 }}>{h}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {ideas.map((idea, i) => (
+              <tr key={idea.id} style={{ borderBottom: i < ideas.length - 1 ? `1px solid ${C.section}` : "none" }} data-testid={`idea-${i}`}>
+                <td style={{ padding: "13px 0", paddingRight: 24 }}>
+                  <span style={{ fontSize: 15, fontWeight: 600, color: C.text }}>{idea.title}</span>
+                  {idea.description && (
+                    <p style={{ fontSize: 12, color: C.muted, margin: "2px 0 0", lineHeight: 1.4 }}>{idea.description}</p>
+                  )}
+                </td>
+                <td style={{ padding: "13px 0", paddingRight: 24 }}>
+                  <span style={{ fontSize: 13, color: C.muted }}>{idea.area || "—"}</span>
+                </td>
+                <td style={{ padding: "13px 0" }}>
+                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: C.muted }}>
+                    <span style={{ width: 7, height: 7, borderRadius: "50%", background: statusDot[idea.status || "Exploring"], display: "inline-block" }} />
+                    {idea.status || "Exploring"}
+                  </span>
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </section>
+  );
+}
 
 export function TopNav() { return null; }
 
@@ -359,36 +409,7 @@ export default function HomePage() {
       <Rule />
 
       {/* ── IDEAS ── */}
-      <section id="ideas" style={{ ...W, padding: "52px 32px" }} data-testid="section-ideas">
-        <SH title="Ideas Database" sub="Startups & AI" />
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr style={{ borderBottom: `1px solid ${C.border}` }}>
-              {["Idea","Area","Status"].map(h => (
-                <th key={h} style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".8px", textTransform: "uppercase", color: C.faint, textAlign: "left", paddingBottom: 10, paddingRight: 24 }}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {IDEAS.map((idea, i) => (
-              <tr key={i} style={{ borderBottom: i < IDEAS.length - 1 ? `1px solid ${C.section}` : "none" }} data-testid={`idea-${i}`}>
-                <td style={{ padding: "13px 0", paddingRight: 24 }}>
-                  <span style={{ fontSize: 15, fontWeight: 600, color: C.text }}>{idea.title}</span>
-                </td>
-                <td style={{ padding: "13px 0", paddingRight: 24 }}>
-                  <span style={{ fontSize: 13, color: C.muted }}>{idea.area}</span>
-                </td>
-                <td style={{ padding: "13px 0" }}>
-                  <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: C.muted }}>
-                    <span style={{ width: 7, height: 7, borderRadius: "50%", background: statusDot[idea.status], display: "inline-block" }} />
-                    {idea.status}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </section>
+      <IdeasSection C={C} W={W} SH={SH} />
       <Rule />
 
       {/* ── AI EXPERTS ── */}

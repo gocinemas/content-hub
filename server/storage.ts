@@ -5,8 +5,9 @@ import {
   type CaseStudy, type InsertCaseStudy,
   type KnowledgeItem, type InsertKnowledgeItem,
   type InsertNewsletterSubscriber, type NewsletterSubscriber,
+  type Idea, type InsertIdea,
   users, leads, articles, caseStudies, knowledgeItems, newsletterSubscribers,
-  conversations, messages, unansweredQueries,
+  conversations, messages, unansweredQueries, ideas,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, or, ilike, desc } from "drizzle-orm";
@@ -26,6 +27,9 @@ export interface IStorage {
   createCaseStudy(cs: InsertCaseStudy): Promise<CaseStudy>;
   getKnowledgeItems(): Promise<KnowledgeItem[]>;
   createKnowledgeItem(item: InsertKnowledgeItem): Promise<KnowledgeItem>;
+  getIdeas(): Promise<Idea[]>;
+  createIdea(idea: InsertIdea): Promise<Idea>;
+  bulkCreateIdeas(ideas: InsertIdea[]): Promise<Idea[]>;
   subscribeNewsletter(sub: InsertNewsletterSubscriber): Promise<NewsletterSubscriber>;
   search(query: string): Promise<{ articles: Article[]; caseStudies: CaseStudy[]; knowledgeItems: KnowledgeItem[] }>;
   saveUnansweredQuery(query: string): Promise<void>;
@@ -99,6 +103,20 @@ export class DatabaseStorage implements IStorage {
   async createKnowledgeItem(item: InsertKnowledgeItem): Promise<KnowledgeItem> {
     const [created] = await db.insert(knowledgeItems).values(item).returning();
     return created;
+  }
+
+  async getIdeas(): Promise<Idea[]> {
+    return db.select().from(ideas).orderBy(desc(ideas.createdAt));
+  }
+
+  async createIdea(idea: InsertIdea): Promise<Idea> {
+    const [created] = await db.insert(ideas).values(idea).returning();
+    return created;
+  }
+
+  async bulkCreateIdeas(items: InsertIdea[]): Promise<Idea[]> {
+    if (items.length === 0) return [];
+    return db.insert(ideas).values(items).returning();
   }
 
   async subscribeNewsletter(sub: InsertNewsletterSubscriber): Promise<NewsletterSubscriber> {

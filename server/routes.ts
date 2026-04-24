@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import {
   insertLeadSchema,
   insertNewsletterSubscriberSchema,
+  insertIdeaSchema,
 } from "@shared/schema";
 import OpenAI from "openai";
 
@@ -47,6 +48,45 @@ export async function registerRoutes(
       res.json({ stories });
     } catch (error: any) {
       res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.get("/api/ideas", async (_req, res) => {
+    try {
+      const all = await storage.getIdeas();
+      res.json(all);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/ideas", async (req, res) => {
+    try {
+      const parsed = insertIdeaSchema.parse(req.body);
+      const idea = await storage.createIdea(parsed);
+      res.status(201).json(idea);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/ideas/import", async (req, res) => {
+    try {
+      const items = req.body as Array<{ title: string; description?: string; area?: string; status?: string }>;
+      if (!Array.isArray(items) || items.length === 0) {
+        return res.status(400).json({ message: "Expected a non-empty array of ideas" });
+      }
+      const parsed = items.map(i => insertIdeaSchema.parse({
+        title: i.title,
+        description: i.description || null,
+        area: i.area || null,
+        status: i.status || "Exploring",
+        source: "google-keep",
+      }));
+      const created = await storage.bulkCreateIdeas(parsed);
+      res.status(201).json({ imported: created.length, ideas: created });
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
     }
   });
 

@@ -344,8 +344,7 @@ function IdeasSection({ C, W, SH }: { C: typeof palette["sunny"]; W: React.CSSPr
   return (
     <section id="ideas" style={{ ...W, padding: "52px 32px" }} data-testid="section-ideas">
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 20 }}>
-        <SH title="Ideas & Notes" sub="From Keep" />
-        <a href="/admin/import-ideas" style={{ fontSize: 12, color: C.muted, textDecoration: "none" }}>Import from Keep →</a>
+        <SH title="Ideas & Notes" sub="In progress" />
       </div>
       {!loading && ideas.length > 0 && (
         <div style={{ display: "flex", gap: 6, marginBottom: 20, flexWrap: "wrap" as const }}>
@@ -361,7 +360,7 @@ function IdeasSection({ C, W, SH }: { C: typeof palette["sunny"]; W: React.CSSPr
       {loading ? (
         <p style={{ fontSize: 13, color: C.faint }}>Loading…</p>
       ) : ideas.length === 0 ? (
-        <p style={{ fontSize: 13, color: C.faint }}>No notes yet. <a href="/admin/import-ideas" style={{ color: C.accent }}>Import from Google Keep →</a></p>
+        <p style={{ fontSize: 13, color: C.faint }}>Ideas in progress — check back soon.</p>
       ) : (
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>

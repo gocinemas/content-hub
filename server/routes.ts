@@ -32,7 +32,7 @@ async function fetchNews(category: string): Promise<unknown[]> {
 }
 
 // Pre-warm the most common categories on startup
-const WARM_CATS = ["business", "technology", "ai", "world"];
+const WARM_CATS = ["business", "technology", "ai", "world", "science", "tech"];
 Promise.all(WARM_CATS.map(fetchNews)).catch(() => {});
 
 export async function registerRoutes(

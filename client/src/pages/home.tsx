@@ -122,7 +122,7 @@ const NEWS_CATS = [
   { key: "ai",         label: "AI"         },
   { key: "world",      label: "World"      },
   { key: "science",    label: "Science"    },
-  { key: "startups",   label: "Startups"   },
+  { key: "tech",        label: "Startups"   },
 ];
 
 const storyCache: Record<string, Story[]> = {};

@@ -305,25 +305,17 @@ function DailyStrip({ C }: { C: typeof palette["sunny"] }) {
   const dateStr = time.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const timeStr = time.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
+  const dot = <span style={{ margin: "0 8px", opacity: 0.35 }}>·</span>;
+
   return (
-    <div style={{ marginTop: 32, paddingTop: 24, borderTop: `1px solid ${C.border}`, display: "flex", flexWrap: "wrap" as const, gap: "12px 32px", alignItems: "flex-start" }}>
-      <div>
-        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" as const, color: C.faint, margin: "0 0 3px" }}>Today</p>
-        <p style={{ fontSize: 14, fontWeight: 600, color: C.text, margin: 0 }}>{dayName}, {dateStr}</p>
-        <p style={{ fontSize: 13, color: C.muted, margin: "2px 0 0" }}>{timeStr}</p>
-      </div>
-      {weather && (
-        <div>
-          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" as const, color: C.faint, margin: "0 0 3px" }}>Weather</p>
-          <p style={{ fontSize: 14, fontWeight: 600, color: C.text, margin: 0 }}>{weather.emoji} {weather.temp}°C</p>
-          <p style={{ fontSize: 13, color: C.muted, margin: "2px 0 0" }}>{weather.city}</p>
-        </div>
-      )}
-      <div style={{ flex: "1 1 240px" }}>
-        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" as const, color: C.faint, margin: "0 0 3px" }}>Today's thought</p>
-        <p style={{ fontSize: 14, fontStyle: "italic", color: C.text, margin: 0, lineHeight: 1.5 }}>"{quote.text}"</p>
-        <p style={{ fontSize: 12, color: C.muted, margin: "3px 0 0" }}>— {quote.author}</p>
-      </div>
+    <div style={{ marginBottom: 20, display: "flex", flexWrap: "wrap" as const, alignItems: "center", gap: "2px 0", fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
+      <span>{dayName}, {dateStr}</span>
+      {dot}
+      <span>{timeStr}</span>
+      {weather && <>{dot}<span>{weather.emoji} {weather.temp}°C {weather.city !== "Local" ? `· ${weather.city}` : ""}</span></>}
+      {dot}
+      <span style={{ fontStyle: "italic" }}>"{quote.text}"</span>
+      <span style={{ marginLeft: 4 }}>— {quote.author}</span>
     </div>
   );
 }
@@ -481,13 +473,13 @@ export default function HomePage() {
       {/* ── HERO ── */}
       <section data-testid="section-hero">
         <div style={{ ...W, padding: "72px 32px 60px" }}>
+          <DailyStrip C={C} />
           <h1 style={{ fontSize: "clamp(32px, 5vw, 64px)", fontWeight: 900, letterSpacing: "-2px", lineHeight: 1.05, color: C.text, maxWidth: 760, margin: "0 0 20px" }}>
             The deciding factor isn't the AI. It's you.
           </h1>
           <p style={{ fontSize: 17, color: C.muted, margin: 0, letterSpacing: "-0.2px" }}>
             Tools, ideas and intelligence for humans who want the edge.
           </p>
-          <DailyStrip C={C} />
         </div>
         <Rule />
       </section>

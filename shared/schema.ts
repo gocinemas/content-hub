@@ -122,3 +122,18 @@ export const unansweredQueries = pgTable("unanswered_queries", {
 export const insertUnansweredQuerySchema = createInsertSchema(unansweredQueries).omit({ id: true, createdAt: true });
 export type InsertUnansweredQuery = z.infer<typeof insertUnansweredQuerySchema>;
 export type UnansweredQuery = typeof unansweredQueries.$inferSelect;
+
+export const visitorLocations = pgTable("visitor_locations", {
+  id: serial("id").primaryKey(),
+  ip: text("ip").notNull(),
+  country: text("country"),
+  countryCode: text("country_code"),
+  city: text("city"),
+  lat: text("lat"),
+  lng: text("lng"),
+  visitedAt: timestamp("visited_at").defaultNow(),
+});
+
+export const insertVisitorLocationSchema = createInsertSchema(visitorLocations).omit({ id: true, visitedAt: true });
+export type InsertVisitorLocation = z.infer<typeof insertVisitorLocationSchema>;
+export type VisitorLocation = typeof visitorLocations.$inferSelect;

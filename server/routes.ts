@@ -40,6 +40,37 @@ export async function registerRoutes(
   app: Express
 ): Promise<Server> {
 
+  app.post("/api/visit", async (req, res) => {
+    try {
+      const raw = (req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.ip || "unknown";
+      const ip = raw.replace("::ffff:", "");
+      if (ip === "unknown" || ip === "127.0.0.1" || ip.startsWith("::")) return res.json({ ok: true });
+      const already = await storage.hasVisitorToday(ip);
+      if (already) return res.json({ ok: true });
+      const geo = await fetch(`http://ip-api.com/json/${ip}?fields=country,countryCode,city,lat,lon`).then(r => r.json()).catch(() => ({}));
+      await storage.logVisitor({
+        ip,
+        country: geo.country || null,
+        countryCode: geo.countryCode || null,
+        city: geo.city || null,
+        lat: geo.lat?.toString() || null,
+        lng: geo.lon?.toString() || null,
+      });
+      res.json({ ok: true });
+    } catch {
+      res.json({ ok: true });
+    }
+  });
+
+  app.get("/api/admin/visitors", async (_req, res) => {
+    try {
+      const visitors = await storage.getVisitorLocations();
+      res.json(visitors);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.get("/api/news", async (req, res) => {
     const category = (req.query.category as string) || "business";
     try {

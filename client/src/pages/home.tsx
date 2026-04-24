@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import AlgoliaSearch from "@/components/algolia-search";
@@ -378,6 +378,13 @@ export default function HomePage() {
   const [done, setDone]   = useState(false);
 
   useEffect(() => { localStorage.setItem("ha-theme", theme); }, [theme]);
+
+  const pinged = useRef(false);
+  useEffect(() => {
+    if (pinged.current) return;
+    pinged.current = true;
+    fetch("/api/visit", { method: "POST" }).catch(() => {});
+  }, []);
 
   const subscribe = useMutation({
     mutationFn: (e: string) => apiRequest("POST", "/api/newsletter", { email: e }),

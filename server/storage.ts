@@ -6,8 +6,9 @@ import {
   type KnowledgeItem, type InsertKnowledgeItem,
   type InsertNewsletterSubscriber, type NewsletterSubscriber,
   type Idea, type InsertIdea,
+  type InsertVisitorLocation, type VisitorLocation,
   users, leads, articles, caseStudies, knowledgeItems, newsletterSubscribers,
-  conversations, messages, unansweredQueries, ideas,
+  conversations, messages, unansweredQueries, ideas, visitorLocations,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, or, ilike, desc } from "drizzle-orm";
@@ -36,6 +37,9 @@ export interface IStorage {
   createConversation(title: string): Promise<typeof conversations.$inferSelect>;
   getConversationMessages(conversationId: number): Promise<(typeof messages.$inferSelect)[]>;
   createMessage(conversationId: number, role: string, content: string): Promise<typeof messages.$inferSelect>;
+  logVisitor(data: InsertVisitorLocation): Promise<VisitorLocation>;
+  getVisitorLocations(): Promise<VisitorLocation[]>;
+  hasVisitorToday(ip: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -150,6 +154,23 @@ export class DatabaseStorage implements IStorage {
   async createMessage(conversationId: number, role: string, content: string): Promise<typeof messages.$inferSelect> {
     const [msg] = await db.insert(messages).values({ conversationId, role, content }).returning();
     return msg;
+  }
+
+  async logVisitor(data: InsertVisitorLocation): Promise<VisitorLocation> {
+    const [v] = await db.insert(visitorLocations).values(data).returning();
+    return v;
+  }
+
+  async getVisitorLocations(): Promise<VisitorLocation[]> {
+    return db.select().from(visitorLocations).orderBy(desc(visitorLocations.visitedAt));
+  }
+
+  async hasVisitorToday(ip: string): Promise<boolean> {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const rows = await db.select().from(visitorLocations)
+      .where(eq(visitorLocations.ip, ip));
+    return rows.some(r => r.visitedAt && new Date(r.visitedAt) >= today);
   }
 }
 

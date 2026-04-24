@@ -286,30 +286,13 @@ export default function HomePage() {
 
       {/* ── HERO ── */}
       <section data-testid="section-hero">
-        <div style={{ ...W, padding: "72px 32px 64px", textAlign: "center" as const }}>
-          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "2px", textTransform: "uppercase" as const, color: C.accent, marginBottom: 24 }}>Human Agency</p>
-          <h1 style={{ fontSize: "clamp(32px, 4.5vw, 56px)", fontWeight: 900, letterSpacing: "-1.8px", lineHeight: 1.08, color: C.text, maxWidth: 680, margin: "0 auto 20px" }}>
-            The human who wields AI well<br />has an unfair advantage.
+        <div style={{ ...W, padding: "64px 32px 56px", textAlign: "center" as const }}>
+          <h1 style={{ fontSize: "clamp(28px, 4vw, 52px)", fontWeight: 900, letterSpacing: "-1.5px", lineHeight: 1.1, color: C.text, maxWidth: 640, margin: "0 auto 16px" }}>
+            The human who wields AI well has an unfair advantage.
           </h1>
-          <p style={{ fontSize: 16, color: C.muted, maxWidth: 500, margin: "0 auto 14px", lineHeight: 1.7 }}>
-            AI doesn't replace judgment — it amplifies it. Human Agency is about building tools, ideas, and habits that put that amplification in your hands.
+          <p style={{ fontSize: 16, color: C.muted, margin: 0 }}>
+            Tools. Ideas. Intelligence.
           </p>
-          <p style={{ fontSize: 13, color: C.faint, maxWidth: 400, margin: "0 auto 40px", lineHeight: 1.7 }}>
-            Below is what I'm building, reading, thinking, and exploring.
-          </p>
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12, maxWidth: 620, margin: "0 auto" }}>
-            {[
-              { icon: "🧠", label: "Think clearly",  sub: "Better frameworks, not more information." },
-              { icon: "⚡", label: "Act decisively", sub: "Tools that close the gap between insight and action." },
-              { icon: "🔭", label: "See further",    sub: "Local and global intelligence, on demand." },
-            ].map((p, i) => (
-              <div key={i} style={{ background: C.section, border: `1px solid ${C.border}`, borderRadius: 16, padding: "18px 14px" }} data-testid={`pillar-${i}`}>
-                <span style={{ fontSize: 22, display: "block", marginBottom: 8 }}>{p.icon}</span>
-                <p style={{ fontSize: 13, fontWeight: 700, color: C.text, marginBottom: 4 }}>{p.label}</p>
-                <p style={{ fontSize: 12, color: C.muted, lineHeight: 1.5 }}>{p.sub}</p>
-              </div>
-            ))}
-          </div>
         </div>
         <Rule />
       </section>

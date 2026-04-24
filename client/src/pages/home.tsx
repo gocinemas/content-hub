@@ -50,7 +50,7 @@ function NewsGrid() {
   useEffect(() => {
     if (storyCache[cat]) { setStories(storyCache[cat]); setLoading(false); return; }
     setLoading(true);
-    fetch(`https://miru.humanagency.co/api/kagi-news?category=${cat}`)
+    fetch(`/api/news?category=${cat}`)
       .then(r => r.json())
       .then(d => { const s = (d.stories || []).slice(0, 6); storyCache[cat] = s; setStories(s); })
       .catch(() => setStories([]))

@@ -12,10 +12,43 @@ const openai = new OpenAI({
   baseURL: process.env.AI_INTEGRATIONS_OPENAI_BASE_URL,
 });
 
+/* ── News cache ── */
+const newsCache = new Map<string, { stories: unknown[]; ts: number }>();
+const NEWS_TTL = 10 * 60 * 1000; // 10 minutes
+
+async function fetchNews(category: string): Promise<unknown[]> {
+  const cached = newsCache.get(category);
+  if (cached && Date.now() - cached.ts < NEWS_TTL) return cached.stories;
+  try {
+    const r = await fetch(`https://miru.humanagency.co/api/kagi-news?category=${encodeURIComponent(category)}`);
+    const d = await r.json() as { stories?: unknown[] };
+    const stories = (d.stories || []).slice(0, 6);
+    newsCache.set(category, { stories, ts: Date.now() });
+    return stories;
+  } catch {
+    return cached?.stories || [];
+  }
+}
+
+// Pre-warm the most common categories on startup
+const WARM_CATS = ["business", "technology", "ai", "world"];
+Promise.all(WARM_CATS.map(fetchNews)).catch(() => {});
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+
+  app.get("/api/news", async (req, res) => {
+    const category = (req.query.category as string) || "business";
+    try {
+      const stories = await fetchNews(category);
+      res.set("Cache-Control", "public, max-age=300");
+      res.json({ stories });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
 
   app.post("/api/leads", async (req, res) => {
     try {

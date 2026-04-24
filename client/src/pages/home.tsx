@@ -342,7 +342,7 @@ function IdeasSection({ C, W, SH }: { C: typeof palette["sunny"]; W: React.CSSPr
   const visible = filter === "All" ? ideas : ideas.filter(i => (i.type || "Idea") === filter);
 
   return (
-    <section id="ideas" style={{ ...W, padding: "52px 32px" }} data-testid="section-ideas">
+    <section id="ideas" style={{ ...W, padding: "40px 32px" }} data-testid="section-ideas">
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 20 }}>
         <SH title="Ideas & Notes" sub="In progress" />
       </div>
@@ -474,7 +474,7 @@ export default function HomePage() {
 
       {/* ── HERO ── */}
       <section data-testid="section-hero">
-        <div style={{ ...W, padding: "48px 32px 56px" }}>
+        <div style={{ ...W, padding: "28px 32px 40px" }}>
           <DailyStrip C={C} />
           <h1 style={{ fontSize: "clamp(32px, 5vw, 64px)", fontWeight: 900, letterSpacing: "-2px", lineHeight: 1.05, color: C.text, maxWidth: 760, margin: "0 0 20px" }}>
             The deciding factor isn't the AI. It's you.
@@ -488,7 +488,7 @@ export default function HomePage() {
 
       {/* ── MIRU ── */}
       <section id="miru" data-testid="section-miru">
-        <div style={{ ...W, padding: "56px 32px" }}>
+        <div style={{ ...W, padding: "40px 32px" }}>
           <div style={{ marginBottom: 28 }}>
             <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" as const, color: C.faint, marginBottom: 6 }}>First tool</p>
             <h2 style={{ fontSize: 17, fontWeight: 800, letterSpacing: "-0.4px", color: C.text }}>Miru — local intelligence for the UK</h2>
@@ -531,14 +531,14 @@ export default function HomePage() {
       </section>
 
       {/* ── NEWS ── */}
-      <section id="news" style={{ ...W, padding: "52px 32px" }} data-testid="section-news">
+      <section id="news" style={{ ...W, padding: "40px 32px" }} data-testid="section-news">
         <SH title="News" />
         <NewsGrid theme={theme} />
       </section>
       <Rule />
 
       {/* ── TWEETS ── */}
-      <section id="tweets" style={{ ...W, padding: "52px 32px" }} data-testid="section-tweets">
+      <section id="tweets" style={{ ...W, padding: "40px 32px" }} data-testid="section-tweets">
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 28 }}>
           <SH title="Latest Tweets" />
           <a href="https://x.com/mekalav" target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: C.muted, textDecoration: "none", marginTop: -28 }}>@mekalav on X →</a>
@@ -552,7 +552,7 @@ export default function HomePage() {
       <Rule />
 
       {/* ── AI EXPERTS ── */}
-      <section id="experts" style={{ ...W, padding: "52px 32px" }} data-testid="section-experts">
+      <section id="experts" style={{ ...W, padding: "40px 32px" }} data-testid="section-experts">
         <SH title="AI Experts" sub="People worth following" />
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
@@ -583,7 +583,7 @@ export default function HomePage() {
       <Rule />
 
       {/* ── NEWSLETTER + FOOTER ── */}
-      <div style={{ ...W, padding: "52px 32px 64px" }}>
+      <div style={{ ...W, padding: "40px 32px 52px" }}>
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" as const, gap: 24, marginBottom: 40 }}>
           <div>
             <p style={{ fontSize: 15, fontWeight: 800, letterSpacing: "-0.3px", color: C.text, marginBottom: 4 }}>The Human Agency Letter</p>

@@ -173,23 +173,58 @@ export default function HomePage() {
         </div>
       </header>
 
-      {/* ── HERO / MIRU ── */}
+      {/* ── HERO ── */}
+      <section data-testid="section-hero">
+        <div style={{ ...W, padding: "72px 32px 64px", textAlign: "center" as const }}>
+          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "2px", textTransform: "uppercase" as const, color: "#dc2626", marginBottom: 24 }}>Human Agency</p>
+          <h1 style={{ fontSize: "clamp(32px, 4.5vw, 58px)", fontWeight: 900, letterSpacing: "-1.8px", lineHeight: 1.08, color: "#111", maxWidth: 700, margin: "0 auto 24px" }}>
+            The human who wields AI well<br />has an unfair advantage.
+          </h1>
+          <p style={{ fontSize: 16, color: "#666", maxWidth: 520, margin: "0 auto 16px", lineHeight: 1.7 }}>
+            AI doesn't replace judgment — it amplifies it. Human Agency is about building tools, ideas, and habits that put that amplification in your hands.
+          </p>
+          <p style={{ fontSize: 14, color: "#aaa", maxWidth: 460, margin: "0 auto 40px", lineHeight: 1.7 }}>
+            Below is what I'm building, reading, thinking, and exploring.
+          </p>
+          {/* three pillars */}
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 12, maxWidth: 640, margin: "0 auto" }}>
+            {[
+              { icon: "🧠", label: "Think clearly",  sub: "Better frameworks, not more information." },
+              { icon: "⚡", label: "Act decisively", sub: "Tools that close the gap between insight and action." },
+              { icon: "🔭", label: "See further",    sub: "Local and global intelligence, on demand." },
+            ].map((p,i) => (
+              <div key={i} style={{ background: "#f9f9f9", border: "1px solid #f0f0f0", borderRadius: 16, padding: "20px 16px" }} data-testid={`pillar-${i}`}>
+                <span style={{ fontSize: 24, display: "block", marginBottom: 8 }}>{p.icon}</span>
+                <p style={{ fontSize: 13, fontWeight: 700, color: "#111", marginBottom: 4 }}>{p.label}</p>
+                <p style={{ fontSize: 12, color: "#999", lineHeight: 1.5 }}>{p.sub}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div style={{ borderTop: "1px solid #ebebeb" }} />
+      </section>
+
+      {/* ── MIRU ── */}
       <section id="miru" data-testid="section-miru">
-        <div style={{ ...W, padding: "64px 32px 56px" }}>
+        <div style={{ ...W, padding: "56px 32px 56px" }}>
+          <div style={{ marginBottom: 32 }}>
+            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" as const, color: "#aaa", marginBottom: 6 }}>First tool</p>
+            <h2 style={{ fontSize: 17, fontWeight: 800, letterSpacing: "-0.4px", color: "#111" }}>Miru — local intelligence for the UK</h2>
+          </div>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 48, alignItems: "center" }}>
             <div>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "#10b981", marginBottom: 20 }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" as const, color: "#10b981", marginBottom: 20 }}>
                 <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#10b981", display: "inline-block" }} />
                 Live now
               </span>
-              <h1 style={{ fontSize: "clamp(36px, 4vw, 54px)", fontWeight: 900, letterSpacing: "-1.5px", lineHeight: 1.1, color: "#111", marginBottom: 20 }}>
-                Miru
-              </h1>
-              <p style={{ fontSize: 18, color: "#555", lineHeight: 1.65, marginBottom: 32, maxWidth: 420 }}>
-                Local intelligence for the UK. AI-powered area reports, fuel prices, company intel, and your own personal knowledge library.
+              <p style={{ fontSize: 28, fontWeight: 900, letterSpacing: "-0.8px", lineHeight: 1.2, color: "#111", marginBottom: 16 }}>
+                Know more.<br />Decide better.
+              </p>
+              <p style={{ fontSize: 15, color: "#555", lineHeight: 1.7, marginBottom: 32, maxWidth: 380 }}>
+                Miru gives you the kind of local intelligence that used to take hours of research — area reports, company intel, fuel prices, your own document library — all in one place, powered by AI.
               </p>
               <a href="https://miru.humanagency.co" target="_blank" rel="noopener noreferrer"
-                style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, padding: "12px 24px", borderRadius: 50, background: "#111", color: "#fff", textDecoration: "none", letterSpacing: "-0.2px" }}
+                style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, padding: "12px 24px", borderRadius: 50, background: "#111", color: "#fff", textDecoration: "none" }}
                 data-testid="link-miru">
                 Open Miru →
               </a>

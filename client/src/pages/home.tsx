@@ -305,17 +305,20 @@ function DailyStrip({ C }: { C: typeof palette["sunny"] }) {
   const dateStr = time.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
   const timeStr = time.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
 
-  const dot = <span style={{ margin: "0 8px", opacity: 0.35 }}>·</span>;
+  const dot = <span style={{ margin: "0 7px", opacity: 0.3 }}>·</span>;
 
   return (
-    <div style={{ marginBottom: 20, display: "flex", flexWrap: "wrap" as const, alignItems: "center", gap: "2px 0", fontSize: 12, color: C.muted, lineHeight: 1.6 }}>
-      <span>{dayName}, {dateStr}</span>
-      {dot}
-      <span>{timeStr}</span>
-      {weather && <>{dot}<span>{weather.emoji} {weather.temp}°C {weather.city !== "Local" ? `· ${weather.city}` : ""}</span></>}
-      {dot}
-      <span style={{ fontStyle: "italic" }}>"{quote.text}"</span>
-      <span style={{ marginLeft: 4 }}>— {quote.author}</span>
+    <div style={{ marginBottom: 18, fontSize: 12, color: C.muted, lineHeight: 1.7 }}>
+      <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap" as const }}>
+        <span>{dayName}, {dateStr}</span>
+        {dot}
+        <span>{timeStr}</span>
+        {weather && <>{dot}<span>{weather.emoji} {weather.temp}°C{weather.city !== "Local" ? ` · ${weather.city}` : ""}</span></>}
+      </div>
+      <div>
+        <span style={{ fontStyle: "italic" }}>"{quote.text}"</span>
+        <span style={{ marginLeft: 5 }}>— {quote.author}</span>
+      </div>
     </div>
   );
 }
@@ -472,7 +475,7 @@ export default function HomePage() {
 
       {/* ── HERO ── */}
       <section data-testid="section-hero">
-        <div style={{ ...W, padding: "72px 32px 60px" }}>
+        <div style={{ ...W, padding: "48px 32px 56px" }}>
           <DailyStrip C={C} />
           <h1 style={{ fontSize: "clamp(32px, 5vw, 64px)", fontWeight: 900, letterSpacing: "-2px", lineHeight: 1.05, color: C.text, maxWidth: 760, margin: "0 0 20px" }}>
             The deciding factor isn't the AI. It's you.

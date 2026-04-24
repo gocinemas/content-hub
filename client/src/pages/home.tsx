@@ -357,11 +357,11 @@ export default function HomePage() {
 
       {/* ── HERO ── */}
       <section data-testid="section-hero">
-        <div style={{ ...W, padding: "64px 32px 56px", textAlign: "center" as const }}>
-          <h1 style={{ fontSize: "clamp(28px, 4vw, 52px)", fontWeight: 900, letterSpacing: "-1.5px", lineHeight: 1.1, color: C.text, maxWidth: 640, margin: "0 auto 16px" }}>
+        <div style={{ ...W, padding: "72px 32px 60px" }}>
+          <h1 style={{ fontSize: "clamp(32px, 5vw, 64px)", fontWeight: 900, letterSpacing: "-2px", lineHeight: 1.05, color: C.text, maxWidth: 760, margin: "0 0 20px" }}>
             The human who wields AI well has an unfair advantage.
           </h1>
-          <p style={{ fontSize: 16, color: C.muted, margin: 0 }}>
+          <p style={{ fontSize: 17, color: C.muted, margin: 0, letterSpacing: "-0.2px" }}>
             Tools. Ideas. Intelligence.
           </p>
         </div>

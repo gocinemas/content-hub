@@ -65,48 +65,24 @@ const palette: Record<Theme, {
 };
 
 /* ────────────────────────────────────────────
-   X / TWITTER TIMELINE
+   CURATOR.IO FEED
 ──────────────────────────────────────────── */
 function TwitterFeed({ theme }: { theme: Theme }) {
-  const C = palette[theme];
-
   useEffect(() => {
-    // Load or re-run the Twitter widget script
-    const existing = document.getElementById("twitter-wjs");
-    if (existing) {
-      // Force widget re-render on theme change
-      if ((window as any).twttr?.widgets) {
-        (window as any).twttr.widgets.load();
-      }
-      return;
-    }
+    const id = "curator-feed-script";
+    if (document.getElementById(id)) return;
     const s = document.createElement("script");
-    s.id = "twitter-wjs";
+    s.id = id;
     s.async = true;
-    s.src = "https://platform.twitter.com/widgets.js";
+    s.src = "https://cdn.curator.io/published/334adab4-f87d-4796-959a-19fed67d8190.js";
     document.body.appendChild(s);
-  }, [theme]);
+  }, []);
 
   return (
-    <div data-testid="twitter-feed" style={{ display: "flex", justifyContent: "center" }}>
-      <a
-        className="twitter-timeline"
-        data-theme={theme === "dark" ? "dark" : "light"}
-        data-tweet-limit="6"
-        data-chrome="noheader nofooter noborders"
-        data-width="900"
-        href="https://twitter.com/mekalav"
-        style={{
-          display: "block",
-          borderRadius: 16,
-          overflow: "hidden",
-          border: `1px solid ${C.border}`,
-          width: "100%",
-          maxWidth: 900,
-        }}
-      >
-        Tweets by @mekalav
-      </a>
+    <div data-testid="twitter-feed">
+      <div id="curator-feed-default-feed-layout">
+        <a href="https://curator.io" target="_blank" rel="noopener noreferrer" className="crt-logo crt-tag">Powered by Curator.io</a>
+      </div>
     </div>
   );
 }

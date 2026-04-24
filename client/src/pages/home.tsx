@@ -359,10 +359,10 @@ export default function HomePage() {
       <section data-testid="section-hero">
         <div style={{ ...W, padding: "72px 32px 60px" }}>
           <h1 style={{ fontSize: "clamp(32px, 5vw, 64px)", fontWeight: 900, letterSpacing: "-2px", lineHeight: 1.05, color: C.text, maxWidth: 760, margin: "0 0 20px" }}>
-            The human who wields AI well has an unfair advantage.
+            The deciding factor isn't the AI. It's you.
           </h1>
           <p style={{ fontSize: 17, color: C.muted, margin: 0, letterSpacing: "-0.2px" }}>
-            Tools. Ideas. Intelligence.
+            Tools, ideas and intelligence for humans who want the edge.
           </p>
         </div>
         <Rule />

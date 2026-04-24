@@ -77,7 +77,7 @@ const links = [
   {
     label: "Live Tweets",
     desc: "What I'm thinking in real time",
-    href: "https://twitter.com/humanagency",
+    href: "https://x.com/mekalav",
     external: true,
   },
   {

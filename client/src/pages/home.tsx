@@ -205,6 +205,124 @@ const EXPERTS = [
   { name: "Reid Hoffman",    role: "Partner, Greylock",        focus: "AI + Society",               x: "reidhoffman"   },
 ];
 
+/* ────────────────────────────────────────────
+   QUOTES
+──────────────────────────────────────────── */
+const QUOTES = [
+  { text: "The best way to predict the future is to create it.", author: "Peter Drucker" },
+  { text: "A person who never made a mistake never tried anything new.", author: "Albert Einstein" },
+  { text: "You are the average of the five people you spend the most time with.", author: "Jim Rohn" },
+  { text: "The only way to do great work is to love what you do.", author: "Steve Jobs" },
+  { text: "It always seems impossible until it's done.", author: "Nelson Mandela" },
+  { text: "The mind is everything. What you think you become.", author: "Buddha" },
+  { text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein" },
+  { text: "What we fear doing most is usually what we most need to do.", author: "Tim Ferriss" },
+  { text: "Small daily improvements over time lead to stunning results.", author: "Robin Sharma" },
+  { text: "The biggest risk is not taking any risk.", author: "Mark Zuckerberg" },
+  { text: "Move fast and fix things.", author: "Human Agency" },
+  { text: "First, solve the problem. Then, write the code.", author: "John Johnson" },
+  { text: "Clarity about what matters provides clarity about what does not.", author: "Cal Newport" },
+  { text: "The quality of your decisions determines the quality of your life.", author: "Naval Ravikant" },
+  { text: "You don't need more information. You need more courage.", author: "Seth Godin" },
+  { text: "Ideas are worthless. Execution is everything.", author: "Steve Jobs" },
+  { text: "The secret of getting ahead is getting started.", author: "Mark Twain" },
+  { text: "All progress takes place outside the comfort zone.", author: "Michael John Bobak" },
+  { text: "The people who are crazy enough to think they can change the world, are the ones who do.", author: "Steve Jobs" },
+  { text: "Don't watch the clock; do what it does. Keep going.", author: "Sam Levenson" },
+  { text: "An investment in knowledge pays the best interest.", author: "Benjamin Franklin" },
+  { text: "Whether you think you can or you think you can't — you're right.", author: "Henry Ford" },
+  { text: "Simplicity is the ultimate sophistication.", author: "Leonardo da Vinci" },
+  { text: "The man who moves a mountain begins by carrying away small stones.", author: "Confucius" },
+  { text: "You miss 100% of the shots you don't take.", author: "Wayne Gretzky" },
+  { text: "Great things are done by a series of small things brought together.", author: "Vincent Van Gogh" },
+  { text: "Do one thing every day that scares you.", author: "Eleanor Roosevelt" },
+  { text: "Success is not final, failure is not fatal: it is the courage to continue that counts.", author: "Winston Churchill" },
+  { text: "The future belongs to those who prepare for it today.", author: "Malcolm X" },
+  { text: "Don't count the days, make the days count.", author: "Muhammad Ali" },
+];
+
+const WX_CODE: Record<number, { label: string; emoji: string }> = {
+  0: { label: "Clear sky", emoji: "☀️" },
+  1: { label: "Mainly clear", emoji: "🌤️" },
+  2: { label: "Partly cloudy", emoji: "⛅" },
+  3: { label: "Overcast", emoji: "☁️" },
+  45: { label: "Foggy", emoji: "🌫️" },
+  48: { label: "Foggy", emoji: "🌫️" },
+  51: { label: "Drizzle", emoji: "🌦️" },
+  53: { label: "Drizzle", emoji: "🌦️" },
+  55: { label: "Drizzle", emoji: "🌦️" },
+  61: { label: "Rain", emoji: "🌧️" },
+  63: { label: "Rain", emoji: "🌧️" },
+  65: { label: "Heavy rain", emoji: "🌧️" },
+  71: { label: "Snow", emoji: "❄️" },
+  80: { label: "Showers", emoji: "🌦️" },
+  95: { label: "Thunderstorm", emoji: "⛈️" },
+};
+
+function DailyStrip({ C }: { C: typeof palette["sunny"] }) {
+  const [time, setTime] = useState(new Date());
+  const [weather, setWeather] = useState<{ temp: number; emoji: string; city: string } | null>(null);
+
+  const today = new Date();
+  const quote = QUOTES[today.getDate() % QUOTES.length];
+
+  useEffect(() => {
+    const t = setInterval(() => setTime(new Date()), 60000);
+    return () => clearInterval(t);
+  }, []);
+
+  useEffect(() => {
+    const fetch_wx = (lat: number, lon: number, city: string) => {
+      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`)
+        .then(r => r.json())
+        .then(d => {
+          const code = d.current?.weather_code ?? 0;
+          const temp = Math.round(d.current?.temperature_2m ?? 0);
+          const wx = WX_CODE[code] || WX_CODE[Math.floor(code / 10) * 10] || { emoji: "🌡️", label: "" };
+          setWeather({ temp, emoji: wx.emoji, city });
+        })
+        .catch(() => {});
+    };
+    const fallback = setTimeout(() => fetch_wx(51.5074, -0.1278, "London"), 3000);
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(
+        pos => { clearTimeout(fallback); fetch_wx(pos.coords.latitude, pos.coords.longitude, "Local"); },
+        () => { clearTimeout(fallback); fetch_wx(51.5074, -0.1278, "London"); },
+        { timeout: 5000 }
+      );
+    } else {
+      clearTimeout(fallback);
+      fetch_wx(51.5074, -0.1278, "London");
+    }
+  }, []);
+
+  const dayName = time.toLocaleDateString("en-GB", { weekday: "long" });
+  const dateStr = time.toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+  const timeStr = time.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+
+  return (
+    <div style={{ marginTop: 32, paddingTop: 24, borderTop: `1px solid ${C.border}`, display: "flex", flexWrap: "wrap" as const, gap: "12px 32px", alignItems: "flex-start" }}>
+      <div>
+        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" as const, color: C.faint, margin: "0 0 3px" }}>Today</p>
+        <p style={{ fontSize: 14, fontWeight: 600, color: C.text, margin: 0 }}>{dayName}, {dateStr}</p>
+        <p style={{ fontSize: 13, color: C.muted, margin: "2px 0 0" }}>{timeStr}</p>
+      </div>
+      {weather && (
+        <div>
+          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" as const, color: C.faint, margin: "0 0 3px" }}>Weather</p>
+          <p style={{ fontSize: 14, fontWeight: 600, color: C.text, margin: 0 }}>{weather.emoji} {weather.temp}°C</p>
+          <p style={{ fontSize: 13, color: C.muted, margin: "2px 0 0" }}>{weather.city}</p>
+        </div>
+      )}
+      <div style={{ flex: "1 1 240px" }}>
+        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" as const, color: C.faint, margin: "0 0 3px" }}>Today's thought</p>
+        <p style={{ fontSize: 14, fontStyle: "italic", color: C.text, margin: 0, lineHeight: 1.5 }}>"{quote.text}"</p>
+        <p style={{ fontSize: 12, color: C.muted, margin: "3px 0 0" }}>— {quote.author}</p>
+      </div>
+    </div>
+  );
+}
+
 const statusDot: Record<string, string> = { Building: "#10b981", Soon: "#f59e0b", Exploring: "#94a3b8" };
 const typeColor: Record<string, string> = { Idea: "#e63329", Podcast: "#7c3aed", Article: "#0369a1", Note: "#888" };
 
@@ -364,6 +482,7 @@ export default function HomePage() {
           <p style={{ fontSize: 17, color: C.muted, margin: 0, letterSpacing: "-0.2px" }}>
             Tools, ideas and intelligence for humans who want the edge.
           </p>
+          <DailyStrip C={C} />
         </div>
         <Rule />
       </section>

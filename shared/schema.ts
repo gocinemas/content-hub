@@ -79,6 +79,7 @@ export const ideas = pgTable("ideas", {
   title: text("title").notNull(),
   description: text("description"),
   area: text("area"),
+  type: text("type").default("Idea"),
   status: text("status").default("Exploring"),
   source: text("source").default("manual"),
   createdAt: timestamp("created_at").defaultNow(),

@@ -192,7 +192,7 @@ function NewsGrid({ theme }: { theme: Theme }) {
 /* ────────────────────────────────────────────
    DATA
 ──────────────────────────────────────────── */
-type Idea = { id: number; title: string; description: string | null; area: string | null; status: string | null };
+type Idea = { id: number; title: string; description: string | null; area: string | null; type: string | null; status: string | null };
 
 const EXPERTS = [
   { name: "Sam Altman",      role: "CEO, OpenAI",              focus: "AGI / Foundation Models",    x: "sama"          },
@@ -206,10 +206,12 @@ const EXPERTS = [
 ];
 
 const statusDot: Record<string, string> = { Building: "#10b981", Soon: "#f59e0b", Exploring: "#94a3b8" };
+const typeColor: Record<string, string> = { Idea: "#e63329", Podcast: "#7c3aed", Article: "#0369a1", Note: "#888" };
 
 function IdeasSection({ C, W, SH }: { C: typeof palette["sunny"]; W: React.CSSProperties; SH: (p: { title: string; sub?: string }) => JSX.Element }) {
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [loading, setLoading] = useState(true);
+  const [filter, setFilter] = useState("All");
 
   useEffect(() => {
     fetch("/api/ideas")
@@ -218,38 +220,57 @@ function IdeasSection({ C, W, SH }: { C: typeof palette["sunny"]; W: React.CSSPr
       .catch(() => setLoading(false));
   }, []);
 
+  const types = ["All", ...Array.from(new Set(ideas.map(i => i.type || "Idea")))];
+  const visible = filter === "All" ? ideas : ideas.filter(i => (i.type || "Idea") === filter);
+
   return (
     <section id="ideas" style={{ ...W, padding: "52px 32px" }} data-testid="section-ideas">
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 28 }}>
-        <SH title="Ideas Database" sub="Startups & AI" />
+      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 20 }}>
+        <SH title="Ideas & Notes" sub="From Keep" />
         <a href="/admin/import-ideas" style={{ fontSize: 12, color: C.muted, textDecoration: "none" }}>Import from Keep →</a>
       </div>
+      {!loading && ideas.length > 0 && (
+        <div style={{ display: "flex", gap: 6, marginBottom: 20, flexWrap: "wrap" as const }}>
+          {types.map(t => (
+            <button key={t} onClick={() => setFilter(t)} style={{
+              padding: "4px 12px", borderRadius: 16, border: `1.5px solid ${filter === t ? (typeColor[t] || C.accent) : C.border}`,
+              background: filter === t ? (typeColor[t] || C.accent) : "transparent",
+              color: filter === t ? "#fff" : C.muted, fontSize: 12, fontWeight: 600, cursor: "pointer"
+            }}>{t}</button>
+          ))}
+        </div>
+      )}
       {loading ? (
         <p style={{ fontSize: 13, color: C.faint }}>Loading…</p>
       ) : ideas.length === 0 ? (
-        <p style={{ fontSize: 13, color: C.faint }}>No ideas yet. <a href="/admin/import-ideas" style={{ color: C.accent }}>Import from Google Keep →</a></p>
+        <p style={{ fontSize: 13, color: C.faint }}>No notes yet. <a href="/admin/import-ideas" style={{ color: C.accent }}>Import from Google Keep →</a></p>
       ) : (
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
             <tr style={{ borderBottom: `1px solid ${C.border}` }}>
-              {["Idea","Area","Status"].map(h => (
+              {["Type & Title","Area","Status"].map(h => (
                 <th key={h} style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".8px", textTransform: "uppercase" as const, color: C.faint, textAlign: "left" as const, paddingBottom: 10, paddingRight: 24 }}>{h}</th>
               ))}
             </tr>
           </thead>
           <tbody>
-            {ideas.map((idea, i) => (
-              <tr key={idea.id} style={{ borderBottom: i < ideas.length - 1 ? `1px solid ${C.section}` : "none" }} data-testid={`idea-${i}`}>
-                <td style={{ padding: "13px 0", paddingRight: 24 }}>
-                  <span style={{ fontSize: 15, fontWeight: 600, color: C.text }}>{idea.title}</span>
+            {visible.map((idea, i) => (
+              <tr key={idea.id} style={{ borderBottom: i < visible.length - 1 ? `1px solid ${C.section}` : "none" }} data-testid={`idea-${i}`}>
+                <td style={{ padding: "12px 0", paddingRight: 24 }}>
+                  <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 2 }}>
+                    <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".5px", textTransform: "uppercase" as const, color: typeColor[idea.type || "Idea"] || C.accent, background: `${typeColor[idea.type || "Idea"] || C.accent}15`, padding: "2px 7px", borderRadius: 10, flexShrink: 0 }}>
+                      {idea.type || "Idea"}
+                    </span>
+                    <span style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{idea.title}</span>
+                  </div>
                   {idea.description && (
-                    <p style={{ fontSize: 12, color: C.muted, margin: "2px 0 0", lineHeight: 1.4 }}>{idea.description}</p>
+                    <p style={{ fontSize: 12, color: C.muted, margin: "0 0 0 0", lineHeight: 1.4, paddingLeft: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const, maxWidth: 480 }}>{idea.description}</p>
                   )}
                 </td>
-                <td style={{ padding: "13px 0", paddingRight: 24 }}>
+                <td style={{ padding: "12px 0", paddingRight: 24 }}>
                   <span style={{ fontSize: 13, color: C.muted }}>{idea.area || "—"}</span>
                 </td>
-                <td style={{ padding: "13px 0" }}>
+                <td style={{ padding: "12px 0" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: C.muted }}>
                     <span style={{ width: 7, height: 7, borderRadius: "50%", background: statusDot[idea.status || "Exploring"], display: "inline-block" }} />
                     {idea.status || "Exploring"}

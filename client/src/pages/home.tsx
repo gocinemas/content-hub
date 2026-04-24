@@ -31,26 +31,74 @@ function CuratorFeed() {
 /* ── Kagi news ── */
 type Story = { title: string; summary: string; url: string; image?: string; domain?: string; sources?: number; emoji?: string };
 
+const NEWS_CATS = [
+  { key: "business",    label: "Business"    },
+  { key: "technology",  label: "Technology"  },
+  { key: "ai",          label: "AI"          },
+  { key: "world",       label: "World"       },
+  { key: "science",     label: "Science"     },
+  { key: "startups",    label: "Startups"    },
+];
+
+const storyCache: Record<string, Story[]> = {};
+
 function NewsGrid() {
+  const [cat, setCat] = useState("business");
   const [stories, setStories] = useState<Story[]>([]);
   const [loading, setLoading] = useState(true);
+
   useEffect(() => {
-    fetch("https://miru.humanagency.co/api/kagi-news?category=business")
-      .then(r => r.json()).then(d => d.stories && setStories(d.stories.slice(0, 6)))
-      .catch(() => {}).finally(() => setLoading(false));
-  }, []);
-  if (loading) return <p style={{ color: "#999", fontSize: 13 }}>Loading…</p>;
-  if (!stories.length) return null;
+    if (storyCache[cat]) { setStories(storyCache[cat]); setLoading(false); return; }
+    setLoading(true);
+    fetch(`https://miru.humanagency.co/api/kagi-news?category=${cat}`)
+      .then(r => r.json())
+      .then(d => { const s = (d.stories || []).slice(0, 6); storyCache[cat] = s; setStories(s); })
+      .catch(() => setStories([]))
+      .finally(() => setLoading(false));
+  }, [cat]);
+
   return (
-    <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 1, border: "1px solid #ebebeb", borderRadius: 16, overflow: "hidden", background: "#ebebeb" }}>
-      {stories.map((s, i) => (
-        <a key={i} href={s.url} target="_blank" rel="noopener noreferrer"
-          style={{ background: "#fff", padding: "18px 20px", textDecoration: "none", display: "flex", flexDirection: "column", gap: 6 }}
-          className="hover:bg-stone-50 transition-colors" data-testid={`news-${i}`}>
-          <p style={{ fontSize: 14, fontWeight: 650, color: "#111", lineHeight: 1.4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{s.title}</p>
-          <p style={{ fontSize: 12, color: "#aaa" }}>{s.domain}{s.sources && s.sources > 1 ? ` · ${s.sources} sources` : ""}</p>
-        </a>
-      ))}
+    <div>
+      {/* Category tabs */}
+      <div style={{ display: "flex", gap: 6, marginBottom: 20, flexWrap: "wrap" as const }}>
+        {NEWS_CATS.map(c => (
+          <button key={c.key} onClick={() => setCat(c.key)} data-testid={`tab-${c.key}`}
+            style={{
+              fontSize: 13, fontWeight: cat === c.key ? 700 : 500,
+              padding: "6px 14px", borderRadius: 50, border: "1px solid",
+              borderColor: cat === c.key ? "#111" : "#e0e0e0",
+              background: cat === c.key ? "#111" : "#fff",
+              color: cat === c.key ? "#fff" : "#666",
+              cursor: "pointer", transition: "all .15s",
+            }}>
+            {c.label}
+          </button>
+        ))}
+      </div>
+      {/* Stories */}
+      {loading ? (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 1, border: "1px solid #ebebeb", borderRadius: 16, overflow: "hidden", background: "#ebebeb" }}>
+          {[...Array(6)].map((_, i) => (
+            <div key={i} style={{ background: "#fff", padding: "18px 20px", height: 72 }}>
+              <div style={{ height: 14, background: "#f0f0f0", borderRadius: 6, marginBottom: 8 }} />
+              <div style={{ height: 10, background: "#f5f5f5", borderRadius: 6, width: "60%" }} />
+            </div>
+          ))}
+        </div>
+      ) : stories.length === 0 ? (
+        <p style={{ color: "#999", fontSize: 13 }}>No stories available right now.</p>
+      ) : (
+        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 1, border: "1px solid #ebebeb", borderRadius: 16, overflow: "hidden", background: "#ebebeb" }}>
+          {stories.map((s, i) => (
+            <a key={i} href={s.url} target="_blank" rel="noopener noreferrer"
+              style={{ background: "#fff", padding: "18px 20px", textDecoration: "none", display: "flex", flexDirection: "column", gap: 6 }}
+              className="hover:bg-stone-50 transition-colors" data-testid={`news-${i}`}>
+              <p style={{ fontSize: 14, fontWeight: 650, color: "#111", lineHeight: 1.4, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{s.title}</p>
+              <p style={{ fontSize: 12, color: "#aaa" }}>{s.domain}{s.sources && s.sources > 1 ? ` · ${s.sources} sources` : ""}</p>
+            </a>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -169,7 +217,7 @@ export default function HomePage() {
 
       {/* ── NEWS ── */}
       <section id="news" style={{ ...W, padding: "52px 32px" }} data-testid="section-news">
-        <SectionHead title="Business News" sub="via Kagi · Miru" link={{ href: "https://miru.humanagency.co", label: "More in Miru" }} />
+        <SectionHead title="News" />
         <NewsGrid />
       </section>
       <Rule />

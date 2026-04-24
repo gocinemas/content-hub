@@ -263,8 +263,13 @@ function DailyStrip({ C }: { C: typeof palette["sunny"] }) {
   const [time, setTime] = useState(new Date());
   const [weather, setWeather] = useState<{ temp: number; emoji: string; city: string } | null>(null);
 
-  const today = new Date();
-  const quote = QUOTES[today.getDate() % QUOTES.length];
+  const [quoteIdx, setQuoteIdx] = useState(() => Math.floor(Math.random() * QUOTES.length));
+  const quote = QUOTES[quoteIdx];
+
+  useEffect(() => {
+    const t = setInterval(() => setQuoteIdx(Math.floor(Math.random() * QUOTES.length)), 30 * 60 * 1000);
+    return () => clearInterval(t);
+  }, []);
 
   useEffect(() => {
     const t = setInterval(() => setTime(new Date()), 60000);

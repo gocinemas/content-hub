@@ -277,28 +277,15 @@ function DailyStrip({ C }: { C: typeof palette["sunny"] }) {
   }, []);
 
   useEffect(() => {
-    const fetch_wx = (lat: number, lon: number, city: string) => {
-      fetch(`https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,weather_code&timezone=auto`)
-        .then(r => r.json())
-        .then(d => {
-          const code = d.current?.weather_code ?? 0;
-          const temp = Math.round(d.current?.temperature_2m ?? 0);
-          const wx = WX_CODE[code] || WX_CODE[Math.floor(code / 10) * 10] || { emoji: "🌡️", label: "" };
-          setWeather({ temp, emoji: wx.emoji, city });
-        })
-        .catch(() => {});
-    };
-    const fallback = setTimeout(() => fetch_wx(51.5074, -0.1278, "London"), 3000);
-    if (navigator.geolocation) {
-      navigator.geolocation.getCurrentPosition(
-        pos => { clearTimeout(fallback); fetch_wx(pos.coords.latitude, pos.coords.longitude, "Local"); },
-        () => { clearTimeout(fallback); fetch_wx(51.5074, -0.1278, "London"); },
-        { timeout: 5000 }
-      );
-    } else {
-      clearTimeout(fallback);
-      fetch_wx(51.5074, -0.1278, "London");
-    }
+    fetch(`https://api.open-meteo.com/v1/forecast?latitude=51.5074&longitude=-0.1278&current=temperature_2m,weather_code&timezone=Europe/London`)
+      .then(r => r.json())
+      .then(d => {
+        const code = d.current?.weather_code ?? 0;
+        const temp = Math.round(d.current?.temperature_2m ?? 0);
+        const wx = WX_CODE[code] || WX_CODE[Math.floor(code / 10) * 10] || { emoji: "🌡️", label: "" };
+        setWeather({ temp, emoji: wx.emoji, city: "London" });
+      })
+      .catch(() => {});
   }, []);
 
   const dayName = time.toLocaleDateString("en-GB", { weekday: "long" });
@@ -313,7 +300,7 @@ function DailyStrip({ C }: { C: typeof palette["sunny"] }) {
         <span>{dayName}, {dateStr}</span>
         {dot}
         <span>{timeStr}</span>
-        {weather && <>{dot}<span>{weather.emoji} {weather.temp}°C{weather.city !== "Local" ? ` · ${weather.city}` : ""}</span></>}
+        {weather && <>{dot}<span>{weather.emoji} {weather.temp}°C · {weather.city}</span></>}
       </div>
       <div>
         <span style={{ fontStyle: "italic" }}>"{quote.text}"</span>

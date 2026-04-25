@@ -667,11 +667,11 @@ export default function HomePage() {
       {/* ── MIRU ── */}
       <section id="miru" data-testid="section-miru">
         <div style={{ ...W, padding: M ? "32px 16px" : "40px 32px" }}>
-          <div style={{ marginBottom: 24 }}>
-            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1.2px", textTransform: "uppercase" as const, color: C.accent, marginBottom: 6, opacity: 0.8 }}>First tool</p>
-            <h2 style={{ fontSize: M ? 20 : 22, fontWeight: 800, letterSpacing: "-0.5px", color: C.text, margin: 0, lineHeight: 1.2 }}>Miru — local intelligence for the UK</h2>
+          <div style={{ marginBottom: 28 }}>
+            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1.2px", textTransform: "uppercase" as const, color: C.accent, marginBottom: 6, opacity: 0.8 }}>Tools</p>
+            <h2 style={{ fontSize: M ? 20 : 22, fontWeight: 800, letterSpacing: "-0.5px", color: C.text, margin: 0, lineHeight: 1.2 }}>Miru — seven tools for smarter decisions</h2>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: M ? "1fr" : "1fr 1fr", gap: M ? 28 : 48, alignItems: "center" }}>
+          <div style={{ display: "grid", gridTemplateColumns: M ? "1fr" : "1fr 1fr", gap: M ? 28 : 48, alignItems: "start" }}>
             <div>
               <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" as const, color: "#10b981", marginBottom: 14 }}>
                 <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#10b981", display: "inline-block" }} />
@@ -679,7 +679,7 @@ export default function HomePage() {
               </span>
               <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: M ? 24 : 30, fontWeight: 800, letterSpacing: "-0.5px", lineHeight: 1.2, color: C.text, marginBottom: 12 }}>Know more.<br />Decide better.</p>
               <p style={{ fontSize: 15, color: C.muted, lineHeight: 1.7, marginBottom: 24, maxWidth: 380 }}>
-                Miru gives you the kind of local intelligence that used to take hours — area reports, company intel, fuel prices, your own document library — powered by AI.
+                Miru is your AI toolkit for the UK — area intelligence, company research, fuel prices, brand analysis, product lookup, elections data, and your own private document library. Real information, on demand.
               </p>
               <a href="https://miru.humanagency.co" target="_blank" rel="noopener noreferrer"
                 style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, padding: "12px 24px", borderRadius: 50, background: C.btnBg, color: C.btnText, textDecoration: "none" }}
@@ -687,12 +687,15 @@ export default function HomePage() {
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               {[
-                { icon: "🏠", t: "Area Reports",  d: "Schools, pubs, prices, transport." },
-                { icon: "💼", t: "Company Intel",  d: "News, roles & overview in seconds." },
-                { icon: "📚", t: "Your Library",   d: "Chat with your own documents." },
-                { icon: "⛽", t: "Fuel Prices",    d: "Live local prices near you." },
+                { icon: "🏠", t: "Area Report",     d: "Property & local intel for any UK postcode.",  url: "https://miru.humanagency.co/area" },
+                { icon: "💼", t: "Company Intel",    d: "Research any company in seconds.",              url: "https://miru.humanagency.co/company" },
+                { icon: "📚", t: "My Library",       d: "Chat with your own docs & PDFs.",              url: "https://miru.humanagency.co/library" },
+                { icon: "⛽", t: "Fuel Prices",      d: "Live UK pump prices near you.",                url: "https://miru.humanagency.co/fuel" },
+                { icon: "🏷️", t: "Brand Intel",      d: "Timeline, rivals & brand landscape.",          url: "https://miru.humanagency.co/brand" },
+                { icon: "📦", t: "Product Finder",   d: "Scan or search any product instantly.",        url: "https://miru.humanagency.co/product" },
+                { icon: "🗳️", t: "Elections",        d: "Candidates, parties & polling stations.",      url: "https://miru.humanagency.co/elections" },
               ].map((f, i) => (
-                <a key={i} href="https://miru.humanagency.co" target="_blank" rel="noopener noreferrer"
+                <a key={i} href={f.url} target="_blank" rel="noopener noreferrer"
                   style={{ background: C.section, borderRadius: 14, padding: M ? "14px 12px" : "16px 14px", textDecoration: "none", border: `1px solid ${C.border}`, transition: "border-color .12s" }}
                   onMouseOver={e => (e.currentTarget.style.borderColor = C.muted)}
                   onMouseOut={e => (e.currentTarget.style.borderColor = C.border)}

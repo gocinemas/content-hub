@@ -4,6 +4,19 @@ import { apiRequest } from "@/lib/queryClient";
 import AlgoliaSearch from "@/components/algolia-search";
 
 /* ────────────────────────────────────────────
+   MOBILE HOOK
+──────────────────────────────────────────── */
+function useWindowWidth() {
+  const [w, setW] = useState(typeof window !== "undefined" ? window.innerWidth : 1200);
+  useEffect(() => {
+    const h = () => setW(window.innerWidth);
+    window.addEventListener("resize", h);
+    return () => window.removeEventListener("resize", h);
+  }, []);
+  return w;
+}
+
+/* ────────────────────────────────────────────
    THEME
 ──────────────────────────────────────────── */
 type Theme = "sunny" | "dark" | "cloudy";
@@ -103,7 +116,7 @@ const NEWS_CATS = [
 
 const storyCache: Record<string, Story[]> = {};
 
-function NewsGrid({ theme }: { theme: Theme }) {
+function NewsGrid({ theme, mobile }: { theme: Theme; mobile: boolean }) {
   const [cat, setCat]         = useState("business");
   const [stories, setStories] = useState<Story[]>([]);
   const [loading, setLoading] = useState(true);
@@ -137,8 +150,8 @@ function NewsGrid({ theme }: { theme: Theme }) {
         ))}
       </div>
       {loading ? (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 1, border: `1px solid ${C.border}`, borderRadius: 16, overflow: "hidden", background: C.border }}>
-          {[...Array(6)].map((_, i) => (
+        <div style={{ display: "grid", gridTemplateColumns: mobile ? "1fr" : "repeat(3,1fr)", gap: 1, border: `1px solid ${C.border}`, borderRadius: 16, overflow: "hidden", background: C.border }}>
+          {[...Array(mobile ? 3 : 6)].map((_, i) => (
             <div key={i} style={{ background: C.card, padding: "18px 20px", height: 72 }}>
               <div style={{ height: 14, background: C.pill, borderRadius: 6, marginBottom: 8 }} />
               <div style={{ height: 10, background: C.section, borderRadius: 6, width: "60%" }} />
@@ -148,7 +161,7 @@ function NewsGrid({ theme }: { theme: Theme }) {
       ) : stories.length === 0 ? (
         <p style={{ color: C.faint, fontSize: 13 }}>No stories available.</p>
       ) : (
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3,1fr)", gap: 1, border: `1px solid ${C.border}`, borderRadius: 16, overflow: "hidden", background: C.border }}>
+        <div style={{ display: "grid", gridTemplateColumns: mobile ? "1fr" : "repeat(3,1fr)", gap: 1, border: `1px solid ${C.border}`, borderRadius: 16, overflow: "hidden", background: C.border }}>
           {stories.map((s, i) => (
             <a key={i} href={s.url} target="_blank" rel="noopener noreferrer"
               style={{ background: C.card, padding: "18px 20px", textDecoration: "none", display: "flex", flexDirection: "column", gap: 6, transition: "background .12s" }}
@@ -289,7 +302,7 @@ function DailyStrip({ C }: { C: typeof palette["sunny"] }) {
 const statusDot: Record<string, string> = { Building: "#10b981", Soon: "#f59e0b", Exploring: "#94a3b8" };
 const typeColor: Record<string, string> = { Idea: "#e63329", Podcast: "#7c3aed", Article: "#0369a1", Note: "#888" };
 
-function IdeasSection({ C, W, SH }: { C: typeof palette["sunny"]; W: React.CSSProperties; SH: (p: { title: string; sub?: string }) => JSX.Element }) {
+function IdeasSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CSSProperties; SH: (p: { title: string; sub?: string }) => React.ReactElement; M: boolean }) {
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [loading, setLoading] = useState(true);
   const [filter, setFilter] = useState("All");
@@ -303,9 +316,10 @@ function IdeasSection({ C, W, SH }: { C: typeof palette["sunny"]; W: React.CSSPr
 
   const types = ["All", ...Array.from(new Set(ideas.map(i => i.type || "Idea")))];
   const visible = filter === "All" ? ideas : ideas.filter(i => (i.type || "Idea") === filter);
+  const P = M ? "32px 16px" : "40px 32px";
 
   return (
-    <section id="ideas" style={{ ...W, padding: "40px 32px" }} data-testid="section-ideas">
+    <section id="ideas" style={{ ...W, padding: P }} data-testid="section-ideas">
       <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 20 }}>
         <SH title="Ideas & Notes" sub="In progress" />
       </div>
@@ -324,6 +338,23 @@ function IdeasSection({ C, W, SH }: { C: typeof palette["sunny"]; W: React.CSSPr
         <p style={{ fontSize: 13, color: C.faint }}>Loading…</p>
       ) : ideas.length === 0 ? (
         <p style={{ fontSize: 13, color: C.faint }}>Ideas in progress — check back soon.</p>
+      ) : M ? (
+        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+          {visible.map((idea, i) => (
+            <div key={idea.id} style={{ background: C.section, borderRadius: 12, padding: "14px 16px", border: `1px solid ${C.border}` }} data-testid={`idea-${i}`}>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".5px", textTransform: "uppercase" as const, color: typeColor[idea.type || "Idea"] || C.accent, background: `${typeColor[idea.type || "Idea"] || C.accent}15`, padding: "2px 7px", borderRadius: 10, flexShrink: 0 }}>{idea.type || "Idea"}</span>
+                <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontSize: 11, fontWeight: 600, color: C.muted, marginLeft: "auto" }}>
+                  <span style={{ width: 6, height: 6, borderRadius: "50%", background: statusDot[idea.status || "Exploring"], display: "inline-block" }} />
+                  {idea.status || "Exploring"}
+                </span>
+              </div>
+              <p style={{ fontSize: 14, fontWeight: 600, color: C.text, margin: "0 0 4px" }}>{idea.title}</p>
+              {idea.description && <p style={{ fontSize: 12, color: C.muted, margin: 0, lineHeight: 1.4 }}>{idea.description}</p>}
+              {idea.area && <p style={{ fontSize: 11, color: C.faint, margin: "6px 0 0" }}>{idea.area}</p>}
+            </div>
+          ))}
+        </div>
       ) : (
         <table style={{ width: "100%", borderCollapse: "collapse" }}>
           <thead>
@@ -338,18 +369,12 @@ function IdeasSection({ C, W, SH }: { C: typeof palette["sunny"]; W: React.CSSPr
               <tr key={idea.id} style={{ borderBottom: i < visible.length - 1 ? `1px solid ${C.section}` : "none" }} data-testid={`idea-${i}`}>
                 <td style={{ padding: "12px 0", paddingRight: 24 }}>
                   <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 2 }}>
-                    <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".5px", textTransform: "uppercase" as const, color: typeColor[idea.type || "Idea"] || C.accent, background: `${typeColor[idea.type || "Idea"] || C.accent}15`, padding: "2px 7px", borderRadius: 10, flexShrink: 0 }}>
-                      {idea.type || "Idea"}
-                    </span>
+                    <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".5px", textTransform: "uppercase" as const, color: typeColor[idea.type || "Idea"] || C.accent, background: `${typeColor[idea.type || "Idea"] || C.accent}15`, padding: "2px 7px", borderRadius: 10, flexShrink: 0 }}>{idea.type || "Idea"}</span>
                     <span style={{ fontSize: 14, fontWeight: 600, color: C.text }}>{idea.title}</span>
                   </div>
-                  {idea.description && (
-                    <p style={{ fontSize: 12, color: C.muted, margin: "0 0 0 0", lineHeight: 1.4, paddingLeft: 0, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const, maxWidth: 480 }}>{idea.description}</p>
-                  )}
+                  {idea.description && <p style={{ fontSize: 12, color: C.muted, margin: 0, lineHeight: 1.4, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const, maxWidth: 480 }}>{idea.description}</p>}
                 </td>
-                <td style={{ padding: "12px 0", paddingRight: 24 }}>
-                  <span style={{ fontSize: 13, color: C.muted }}>{idea.area || "—"}</span>
-                </td>
+                <td style={{ padding: "12px 0", paddingRight: 24 }}><span style={{ fontSize: 13, color: C.muted }}>{idea.area || "—"}</span></td>
                 <td style={{ padding: "12px 0" }}>
                   <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 12, fontWeight: 600, color: C.muted }}>
                     <span style={{ width: 7, height: 7, borderRadius: "50%", background: statusDot[idea.status || "Exploring"], display: "inline-block" }} />
@@ -376,8 +401,11 @@ export default function HomePage() {
   );
   const [email, setEmail] = useState("");
   const [done, setDone]   = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const M = useWindowWidth() < 768;
 
   useEffect(() => { localStorage.setItem("ha-theme", theme); }, [theme]);
+  useEffect(() => { if (!M) setMenuOpen(false); }, [M]);
 
   const pinged = useRef(false);
   useEffect(() => {
@@ -408,48 +436,66 @@ export default function HomePage() {
 
       {/* ── NAV ── */}
       <header style={{ borderBottom: `1px solid ${C.border}`, position: "sticky", top: 0, zIndex: 200, background: C.header, backdropFilter: "blur(10px)", transition: "background .25s, border-color .25s" }}>
-        <div style={{ ...W, height: 54, display: "flex", alignItems: "center", gap: 16 }}>
+        <div style={{ ...W, padding: M ? "0 16px" : "0 32px", height: 54, display: "flex", alignItems: "center", gap: 12 }}>
           <a href="/" style={{ fontSize: 15, fontWeight: 900, letterSpacing: "-0.5px", color: C.text, textDecoration: "none", marginRight: "auto" }}>
             Human<span style={{ color: C.accent }}>Agency</span>
           </a>
 
-          {/* anchor nav */}
-          <nav style={{ display: "flex", gap: 2 }}>
-            {[["#miru","Miru"],["#news","News"],["#tweets","Tweets"],["#ideas","Ideas"],["#experts","AI Experts"]].map(([h,l]) => (
-              <a key={h} href={h}
-                style={{ fontSize: 13, fontWeight: 500, color: C.muted, textDecoration: "none", padding: "5px 10px", borderRadius: 8, transition: "background .12s, color .12s" }}
-                onMouseOver={e => { e.currentTarget.style.background = C.section; e.currentTarget.style.color = C.text; }}
-                onMouseOut={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.muted; }}>{l}</a>
-            ))}
-          </nav>
+          {/* desktop nav */}
+          {!M && (
+            <nav style={{ display: "flex", gap: 2 }}>
+              {[["#miru","Miru"],["#news","News"],["#tweets","Tweets"],["#ideas","Ideas"],["#experts","AI Experts"]].map(([h,l]) => (
+                <a key={h} href={h}
+                  style={{ fontSize: 13, fontWeight: 500, color: C.muted, textDecoration: "none", padding: "5px 10px", borderRadius: 8, transition: "background .12s, color .12s" }}
+                  onMouseOver={e => { e.currentTarget.style.background = C.section; e.currentTarget.style.color = C.text; }}
+                  onMouseOut={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.muted; }}>{l}</a>
+              ))}
+            </nav>
+          )}
 
-          {/* search */}
-          <AlgoliaSearch theme={theme} />
+          {/* search — desktop only */}
+          {!M && <AlgoliaSearch theme={theme} />}
 
           {/* theme toggle */}
           <div style={{ display: "flex", background: C.section, borderRadius: 50, padding: 3, border: `1px solid ${C.border}`, gap: 2 }}>
             {THEMES.map(t => (
               <button key={t.key} onClick={() => setTheme(t.key)} title={t.label} data-testid={`theme-${t.key}`}
-                style={{
-                  fontSize: 14, lineHeight: 1, padding: "5px 8px", borderRadius: 50, border: "none", cursor: "pointer",
-                  background: theme === t.key ? C.btnBg : "transparent",
-                  transition: "background .15s",
-                }}>
+                style={{ fontSize: 14, lineHeight: 1, padding: "5px 8px", borderRadius: 50, border: "none", cursor: "pointer", background: theme === t.key ? C.btnBg : "transparent", transition: "background .15s" }}>
                 {t.icon}
               </button>
             ))}
           </div>
+
+          {/* hamburger — mobile only */}
+          {M && (
+            <button onClick={() => setMenuOpen(o => !o)} style={{ background: "none", border: "none", cursor: "pointer", padding: 6, color: C.text, fontSize: 20, lineHeight: 1 }}>
+              {menuOpen ? "✕" : "☰"}
+            </button>
+          )}
         </div>
+
+        {/* mobile dropdown */}
+        {M && menuOpen && (
+          <div style={{ borderTop: `1px solid ${C.border}`, background: C.header, padding: "8px 16px 16px" }}>
+            <nav style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 12 }}>
+              {[["#miru","Miru"],["#news","News"],["#tweets","Tweets"],["#ideas","Ideas"],["#experts","AI Experts"]].map(([h,l]) => (
+                <a key={h} href={h} onClick={() => setMenuOpen(false)}
+                  style={{ fontSize: 15, fontWeight: 500, color: C.muted, textDecoration: "none", padding: "10px 8px", borderRadius: 8 }}>{l}</a>
+              ))}
+            </nav>
+            <AlgoliaSearch theme={theme} />
+          </div>
+        )}
       </header>
 
       {/* ── HERO ── */}
       <section data-testid="section-hero">
-        <div style={{ ...W, padding: "28px 32px 40px" }}>
+        <div style={{ ...W, padding: M ? "20px 16px 28px" : "28px 32px 40px" }}>
           <DailyStrip C={C} />
-          <h1 style={{ fontSize: "clamp(32px, 5vw, 64px)", fontWeight: 900, letterSpacing: "-2px", lineHeight: 1.05, color: C.text, maxWidth: 760, margin: "0 0 20px" }}>
+          <h1 style={{ fontSize: "clamp(28px, 7vw, 64px)", fontWeight: 900, letterSpacing: "-2px", lineHeight: 1.05, color: C.text, maxWidth: 760, margin: "0 0 16px" }}>
             The deciding factor isn't the AI. It's you.
           </h1>
-          <p style={{ fontSize: 17, color: C.muted, margin: 0, letterSpacing: "-0.2px" }}>
+          <p style={{ fontSize: M ? 15 : 17, color: C.muted, margin: 0, letterSpacing: "-0.2px" }}>
             Tools, ideas and intelligence for humans who want the edge.
           </p>
         </div>
@@ -458,26 +504,26 @@ export default function HomePage() {
 
       {/* ── MIRU ── */}
       <section id="miru" data-testid="section-miru">
-        <div style={{ ...W, padding: "40px 32px" }}>
-          <div style={{ marginBottom: 28 }}>
+        <div style={{ ...W, padding: M ? "32px 16px" : "40px 32px" }}>
+          <div style={{ marginBottom: 24 }}>
             <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" as const, color: C.faint, marginBottom: 6 }}>First tool</p>
             <h2 style={{ fontSize: 17, fontWeight: 800, letterSpacing: "-0.4px", color: C.text }}>Miru — local intelligence for the UK</h2>
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 48, alignItems: "center" }}>
+          <div style={{ display: "grid", gridTemplateColumns: M ? "1fr" : "1fr 1fr", gap: M ? 28 : 48, alignItems: "center" }}>
             <div>
-              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" as const, color: "#10b981", marginBottom: 18 }}>
+              <span style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" as const, color: "#10b981", marginBottom: 14 }}>
                 <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#10b981", display: "inline-block" }} />
                 Live now
               </span>
-              <p style={{ fontSize: 26, fontWeight: 900, letterSpacing: "-0.8px", lineHeight: 1.2, color: C.text, marginBottom: 14 }}>Know more.<br />Decide better.</p>
-              <p style={{ fontSize: 15, color: C.muted, lineHeight: 1.7, marginBottom: 28, maxWidth: 380 }}>
+              <p style={{ fontSize: M ? 22 : 26, fontWeight: 900, letterSpacing: "-0.8px", lineHeight: 1.2, color: C.text, marginBottom: 12 }}>Know more.<br />Decide better.</p>
+              <p style={{ fontSize: 15, color: C.muted, lineHeight: 1.7, marginBottom: 24, maxWidth: 380 }}>
                 Miru gives you the kind of local intelligence that used to take hours — area reports, company intel, fuel prices, your own document library — powered by AI.
               </p>
               <a href="https://miru.humanagency.co" target="_blank" rel="noopener noreferrer"
                 style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, padding: "12px 24px", borderRadius: 50, background: C.btnBg, color: C.btnText, textDecoration: "none" }}
                 data-testid="link-miru">Open Miru →</a>
             </div>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 12 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               {[
                 { icon: "🏠", t: "Area Reports",  d: "Schools, pubs, prices, transport." },
                 { icon: "💼", t: "Company Intel",  d: "News, roles & overview in seconds." },
@@ -485,7 +531,7 @@ export default function HomePage() {
                 { icon: "⛽", t: "Fuel Prices",    d: "Live local prices near you." },
               ].map((f, i) => (
                 <a key={i} href="https://miru.humanagency.co" target="_blank" rel="noopener noreferrer"
-                  style={{ background: C.section, borderRadius: 16, padding: "16px 14px", textDecoration: "none", border: `1px solid ${C.border}`, transition: "border-color .12s" }}
+                  style={{ background: C.section, borderRadius: 14, padding: M ? "14px 12px" : "16px 14px", textDecoration: "none", border: `1px solid ${C.border}`, transition: "border-color .12s" }}
                   onMouseOver={e => (e.currentTarget.style.borderColor = C.muted)}
                   onMouseOut={e => (e.currentTarget.style.borderColor = C.border)}
                   data-testid={`miru-feat-${i}`}>
@@ -501,60 +547,76 @@ export default function HomePage() {
       </section>
 
       {/* ── NEWS ── */}
-      <section id="news" style={{ ...W, padding: "40px 32px" }} data-testid="section-news">
+      <section id="news" style={{ ...W, padding: M ? "32px 16px" : "40px 32px" }} data-testid="section-news">
         <SH title="News" />
-        <NewsGrid theme={theme} />
+        <NewsGrid theme={theme} mobile={M} />
       </section>
       <Rule />
 
       {/* ── TWEETS ── */}
-      <section id="tweets" style={{ ...W, padding: "40px 32px" }} data-testid="section-tweets">
+      <section id="tweets" style={{ ...W, padding: M ? "32px 16px" : "40px 32px" }} data-testid="section-tweets">
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 28 }}>
           <SH title="Latest Tweets" />
-          <a href="https://x.com/mekalav" target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: C.muted, textDecoration: "none", marginTop: -28 }}>@mekalav on X →</a>
+          {!M && <a href="https://x.com/mekalav" target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: C.muted, textDecoration: "none", marginTop: -28 }}>@mekalav on X →</a>}
         </div>
         <TwitterFeed theme={theme} />
       </section>
       <Rule />
 
       {/* ── IDEAS ── */}
-      <IdeasSection C={C} W={W} SH={SH} />
+      <IdeasSection C={C} W={W} SH={SH} M={M} />
       <Rule />
 
       {/* ── AI EXPERTS ── */}
-      <section id="experts" style={{ ...W, padding: "40px 32px" }} data-testid="section-experts">
+      <section id="experts" style={{ ...W, padding: M ? "32px 16px" : "40px 32px" }} data-testid="section-experts">
         <SH title="AI Experts" sub="People worth following" />
-        <table style={{ width: "100%", borderCollapse: "collapse" }}>
-          <thead>
-            <tr style={{ borderBottom: `1px solid ${C.border}` }}>
-              {["Name","Role","Focus","X"].map(h => (
-                <th key={h} style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".8px", textTransform: "uppercase", color: C.faint, textAlign: "left", paddingBottom: 10, paddingRight: 24 }}>{h}</th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
+        {M ? (
+          <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
             {EXPERTS.map((e, i) => (
-              <tr key={i} style={{ borderBottom: i < EXPERTS.length - 1 ? `1px solid ${C.section}` : "none" }} data-testid={`expert-${i}`}>
-                <td style={{ padding: "12px 0", paddingRight: 24 }}><span style={{ fontSize: 14, fontWeight: 700, color: C.text }}>{e.name}</span></td>
-                <td style={{ padding: "12px 0", paddingRight: 24 }}><span style={{ fontSize: 13, color: C.muted }}>{e.role}</span></td>
-                <td style={{ padding: "12px 0", paddingRight: 24 }}><span style={{ fontSize: 13, color: C.faint }}>{e.focus}</span></td>
-                <td style={{ padding: "12px 0" }}>
+              <div key={i} style={{ background: C.section, borderRadius: 12, padding: "14px 16px", border: `1px solid ${C.border}` }} data-testid={`expert-${i}`}>
+                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 2 }}>
+                  <p style={{ fontSize: 14, fontWeight: 700, color: C.text, margin: 0 }}>{e.name}</p>
                   <a href={`https://x.com/${e.x}`} target="_blank" rel="noopener noreferrer"
-                    style={{ fontSize: 12, color: C.faint, textDecoration: "none", fontWeight: 500, transition: "color .12s" }}
-                    onMouseOver={ev => (ev.currentTarget.style.color = C.text)}
-                    onMouseOut={ev => (ev.currentTarget.style.color = C.faint)}
-                    data-testid={`expert-x-${i}`}>@{e.x}</a>
-                </td>
-              </tr>
+                    style={{ fontSize: 12, color: C.faint, textDecoration: "none" }}>@{e.x}</a>
+                </div>
+                <p style={{ fontSize: 13, color: C.muted, margin: "2px 0" }}>{e.role}</p>
+                <p style={{ fontSize: 12, color: C.faint, margin: 0 }}>{e.focus}</p>
+              </div>
             ))}
-          </tbody>
-        </table>
+          </div>
+        ) : (
+          <table style={{ width: "100%", borderCollapse: "collapse" }}>
+            <thead>
+              <tr style={{ borderBottom: `1px solid ${C.border}` }}>
+                {["Name","Role","Focus","X"].map(h => (
+                  <th key={h} style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".8px", textTransform: "uppercase" as const, color: C.faint, textAlign: "left" as const, paddingBottom: 10, paddingRight: 24 }}>{h}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {EXPERTS.map((e, i) => (
+                <tr key={i} style={{ borderBottom: i < EXPERTS.length - 1 ? `1px solid ${C.section}` : "none" }} data-testid={`expert-${i}`}>
+                  <td style={{ padding: "12px 0", paddingRight: 24 }}><span style={{ fontSize: 14, fontWeight: 700, color: C.text }}>{e.name}</span></td>
+                  <td style={{ padding: "12px 0", paddingRight: 24 }}><span style={{ fontSize: 13, color: C.muted }}>{e.role}</span></td>
+                  <td style={{ padding: "12px 0", paddingRight: 24 }}><span style={{ fontSize: 13, color: C.faint }}>{e.focus}</span></td>
+                  <td style={{ padding: "12px 0" }}>
+                    <a href={`https://x.com/${e.x}`} target="_blank" rel="noopener noreferrer"
+                      style={{ fontSize: 12, color: C.faint, textDecoration: "none", fontWeight: 500, transition: "color .12s" }}
+                      onMouseOver={ev => (ev.currentTarget.style.color = C.text)}
+                      onMouseOut={ev => (ev.currentTarget.style.color = C.faint)}
+                      data-testid={`expert-x-${i}`}>@{e.x}</a>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </section>
       <Rule />
 
       {/* ── NEWSLETTER + FOOTER ── */}
-      <div style={{ ...W, padding: "40px 32px 52px" }}>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" as const, gap: 24, marginBottom: 40 }}>
+      <div style={{ ...W, padding: M ? "32px 16px 40px" : "40px 32px 52px" }}>
+        <div style={{ display: "flex", flexDirection: M ? "column" : "row", alignItems: M ? "flex-start" : "center", justifyContent: "space-between", gap: 20, marginBottom: 36 }}>
           <div>
             <p style={{ fontSize: 15, fontWeight: 800, letterSpacing: "-0.3px", color: C.text, marginBottom: 4 }}>The Human Agency Letter</p>
             <p style={{ fontSize: 13, color: C.muted }}>AI, startups, and better decisions. No spam.</p>
@@ -562,10 +624,10 @@ export default function HomePage() {
           {done ? (
             <p style={{ fontSize: 14, fontWeight: 600, color: "#10b981" }} data-testid="text-subscribed">✓ You're subscribed!</p>
           ) : (
-            <form onSubmit={e => { e.preventDefault(); if (email) subscribe.mutate(email); }} style={{ display: "flex", gap: 8 }} data-testid="form-newsletter">
+            <form onSubmit={e => { e.preventDefault(); if (email) subscribe.mutate(email); }} style={{ display: "flex", flexDirection: M ? "column" : "row", gap: 8, width: M ? "100%" : "auto" }} data-testid="form-newsletter">
               <input type="email" placeholder="your@email.com" value={email} onChange={e => setEmail(e.target.value)} required
                 data-testid="input-email"
-                style={{ fontFamily: "Inter,sans-serif", fontSize: 13, padding: "9px 14px", borderRadius: 10, border: `1px solid ${C.border}`, outline: "none", width: 200, color: C.text, background: C.section }} />
+                style={{ fontFamily: "Inter,sans-serif", fontSize: 13, padding: "9px 14px", borderRadius: 10, border: `1px solid ${C.border}`, outline: "none", width: M ? "100%" : 200, color: C.text, background: C.section, boxSizing: "border-box" as const }} />
               <button type="submit" disabled={subscribe.isPending} data-testid="button-subscribe"
                 style={{ fontFamily: "Inter,sans-serif", fontSize: 13, fontWeight: 700, padding: "9px 18px", borderRadius: 10, border: "none", background: C.btnBg, color: C.btnText, cursor: "pointer" }}>
                 {subscribe.isPending ? "…" : "Subscribe"}
@@ -573,7 +635,7 @@ export default function HomePage() {
             </form>
           )}
         </div>
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 24, borderTop: `1px solid ${C.border}` }}>
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", paddingTop: 20, borderTop: `1px solid ${C.border}` }}>
           <p style={{ fontSize: 12, color: C.faint }}>© {new Date().getFullYear()} Human Agency</p>
           <div style={{ display: "flex", gap: 20 }}>
             {[["https://miru.humanagency.co","Miru"],["https://x.com/mekalav","X"],["mailto:hello@humanagency.co","Email"]].map(([h,l]) => (

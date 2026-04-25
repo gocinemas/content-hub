@@ -284,17 +284,16 @@ function DailyStrip({ C }: { C: typeof palette["sunny"] }) {
   const dot = <span style={{ margin: "0 7px", opacity: 0.3 }}>·</span>;
 
   return (
-    <div style={{ marginBottom: 18, fontSize: 12, color: C.muted, lineHeight: 1.7 }}>
-      <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap" as const }}>
+    <div style={{ marginBottom: 22 }}>
+      <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap" as const, fontSize: 12, fontWeight: 500, color: C.muted, letterSpacing: "0.1px", marginBottom: 6 }}>
         <span>{dayName}, {dateStr}</span>
         {dot}
         <span>{timeStr}</span>
         {weather && <>{dot}<span>{weather.emoji} {weather.temp}°C · {weather.city}</span></>}
       </div>
-      <div>
-        <span style={{ fontStyle: "italic" }}>"{quote.text}"</span>
-        <span style={{ marginLeft: 5 }}>— {quote.author}</span>
-      </div>
+      <p style={{ fontSize: 13, color: C.faint, fontStyle: "italic", margin: 0, lineHeight: 1.5 }}>
+        "{quote.text}" <span style={{ fontStyle: "normal", fontWeight: 500 }}>— {quote.author}</span>
+      </p>
     </div>
   );
 }
@@ -320,8 +319,11 @@ function IdeasSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
 
   return (
     <section id="ideas" style={{ ...W, padding: P }} data-testid="section-ideas">
-      <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 20 }}>
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 20 }}>
         <SH title="Ideas & Notes" sub="In progress" />
+        <a href="/admin/ideas" style={{ fontSize: 12, color: C.faint, textDecoration: "none", marginTop: 2, whiteSpace: "nowrap" as const, flexShrink: 0, marginLeft: 16 }}
+          onMouseOver={e => (e.currentTarget.style.color = C.text)}
+          onMouseOut={e => (e.currentTarget.style.color = C.faint)}>Manage →</a>
       </div>
       {!loading && ideas.length > 0 && (
         <div style={{ display: "flex", gap: 6, marginBottom: 20, flexWrap: "wrap" as const }}>
@@ -424,15 +426,17 @@ export default function HomePage() {
   const Rule = () => <hr style={{ border: "none", borderTop: `1px solid ${C.border}`, margin: 0 }} />;
 
   const SH = ({ title, sub }: { title: string; sub?: string }) => (
-    <div style={{ display: "flex", alignItems: "baseline", gap: 10, marginBottom: 28 }}>
-      <h2 style={{ fontSize: 17, fontWeight: 800, letterSpacing: "-0.4px", color: C.text }}>{title}</h2>
-      {sub && <span style={{ fontSize: 12, color: C.faint, fontWeight: 500 }}>{sub}</span>}
+    <div style={{ marginBottom: 24 }}>
+      {sub && (
+        <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1.2px", textTransform: "uppercase" as const, color: C.accent, margin: "0 0 6px", opacity: 0.8 }}>{sub}</p>
+      )}
+      <h2 style={{ fontSize: M ? 20 : 22, fontWeight: 800, letterSpacing: "-0.5px", color: C.text, margin: 0, lineHeight: 1.2 }}>{title}</h2>
     </div>
   );
 
   return (
     <div style={{ fontFamily: "'Inter', ui-sans-serif, system-ui, sans-serif", background: C.page, color: C.text, lineHeight: 1.6, WebkitFontSmoothing: "antialiased" as const, transition: "background .25s, color .25s", minHeight: "100vh" }}>
-      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+      <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Playfair+Display:wght@700;800;900&display=swap" rel="stylesheet" />
 
       {/* ── NAV ── */}
       <header style={{ borderBottom: `1px solid ${C.border}`, position: "sticky", top: 0, zIndex: 200, background: C.header, backdropFilter: "blur(10px)", transition: "background .25s, border-color .25s" }}>
@@ -492,10 +496,10 @@ export default function HomePage() {
       <section data-testid="section-hero">
         <div style={{ ...W, padding: M ? "20px 16px 28px" : "28px 32px 40px" }}>
           <DailyStrip C={C} />
-          <h1 style={{ fontSize: "clamp(28px, 7vw, 64px)", fontWeight: 900, letterSpacing: "-2px", lineHeight: 1.05, color: C.text, maxWidth: 760, margin: "0 0 16px" }}>
-            The deciding factor isn't the AI. It's you.
+          <h1 style={{ fontFamily: "'Playfair Display', Georgia, 'Times New Roman', serif", fontSize: M ? "clamp(34px, 10vw, 52px)" : "clamp(42px, 6vw, 78px)", fontWeight: 800, letterSpacing: "-1px", lineHeight: 1.1, color: C.text, maxWidth: 820, margin: "0 0 20px" }}>
+            The deciding factor<br />isn't the AI. It's you.
           </h1>
-          <p style={{ fontSize: M ? 15 : 17, color: C.muted, margin: 0, letterSpacing: "-0.2px" }}>
+          <p style={{ fontSize: M ? 15 : 18, color: C.muted, margin: 0, maxWidth: 540, lineHeight: 1.6 }}>
             Tools, ideas and intelligence for humans who want the edge.
           </p>
         </div>
@@ -506,8 +510,8 @@ export default function HomePage() {
       <section id="miru" data-testid="section-miru">
         <div style={{ ...W, padding: M ? "32px 16px" : "40px 32px" }}>
           <div style={{ marginBottom: 24 }}>
-            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase" as const, color: C.faint, marginBottom: 6 }}>First tool</p>
-            <h2 style={{ fontSize: 17, fontWeight: 800, letterSpacing: "-0.4px", color: C.text }}>Miru — local intelligence for the UK</h2>
+            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1.2px", textTransform: "uppercase" as const, color: C.accent, marginBottom: 6, opacity: 0.8 }}>First tool</p>
+            <h2 style={{ fontSize: M ? 20 : 22, fontWeight: 800, letterSpacing: "-0.5px", color: C.text, margin: 0, lineHeight: 1.2 }}>Miru — local intelligence for the UK</h2>
           </div>
           <div style={{ display: "grid", gridTemplateColumns: M ? "1fr" : "1fr 1fr", gap: M ? 28 : 48, alignItems: "center" }}>
             <div>
@@ -515,7 +519,7 @@ export default function HomePage() {
                 <span style={{ width: 6, height: 6, borderRadius: "50%", background: "#10b981", display: "inline-block" }} />
                 Live now
               </span>
-              <p style={{ fontSize: M ? 22 : 26, fontWeight: 900, letterSpacing: "-0.8px", lineHeight: 1.2, color: C.text, marginBottom: 12 }}>Know more.<br />Decide better.</p>
+              <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: M ? 24 : 30, fontWeight: 800, letterSpacing: "-0.5px", lineHeight: 1.2, color: C.text, marginBottom: 12 }}>Know more.<br />Decide better.</p>
               <p style={{ fontSize: 15, color: C.muted, lineHeight: 1.7, marginBottom: 24, maxWidth: 380 }}>
                 Miru gives you the kind of local intelligence that used to take hours — area reports, company intel, fuel prices, your own document library — powered by AI.
               </p>

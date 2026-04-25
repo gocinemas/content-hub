@@ -101,6 +101,29 @@ export async function registerRoutes(
     }
   });
 
+  app.put("/api/ideas/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) return res.status(400).json({ message: "Invalid id" });
+      const data = insertIdeaSchema.partial().parse(req.body);
+      const updated = await storage.updateIdea(id, data);
+      res.json(updated);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/ideas/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) return res.status(400).json({ message: "Invalid id" });
+      await storage.deleteIdea(id);
+      res.json({ ok: true });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
   app.post("/api/ideas/import", async (req, res) => {
     try {
       const items = req.body as Array<{ title: string; description?: string; area?: string; status?: string }>;

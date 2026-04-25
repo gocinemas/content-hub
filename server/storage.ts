@@ -30,6 +30,8 @@ export interface IStorage {
   createKnowledgeItem(item: InsertKnowledgeItem): Promise<KnowledgeItem>;
   getIdeas(): Promise<Idea[]>;
   createIdea(idea: InsertIdea): Promise<Idea>;
+  updateIdea(id: number, data: Partial<InsertIdea>): Promise<Idea>;
+  deleteIdea(id: number): Promise<void>;
   bulkCreateIdeas(ideas: InsertIdea[]): Promise<Idea[]>;
   subscribeNewsletter(sub: InsertNewsletterSubscriber): Promise<NewsletterSubscriber>;
   search(query: string): Promise<{ articles: Article[]; caseStudies: CaseStudy[]; knowledgeItems: KnowledgeItem[] }>;
@@ -116,6 +118,15 @@ export class DatabaseStorage implements IStorage {
   async createIdea(idea: InsertIdea): Promise<Idea> {
     const [created] = await db.insert(ideas).values(idea).returning();
     return created;
+  }
+
+  async updateIdea(id: number, data: Partial<InsertIdea>): Promise<Idea> {
+    const [updated] = await db.update(ideas).set(data).where(eq(ideas.id, id)).returning();
+    return updated;
+  }
+
+  async deleteIdea(id: number): Promise<void> {
+    await db.delete(ideas).where(eq(ideas.id, id));
   }
 
   async bulkCreateIdeas(items: InsertIdea[]): Promise<Idea[]> {

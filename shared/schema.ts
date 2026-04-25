@@ -89,6 +89,26 @@ export const insertIdeaSchema = createInsertSchema(ideas).omit({ id: true, creat
 export type InsertIdea = z.infer<typeof insertIdeaSchema>;
 export type Idea = typeof ideas.$inferSelect;
 
+export const aiPeople = pgTable("ai_people", {
+  id: serial("id").primaryKey(),
+  name: text("name").notNull(),
+  role: text("role").notNull(),
+  company: text("company"),
+  specialism: text("specialism"),
+  location: text("location"),
+  linkedin: text("linkedin"),
+  twitter: text("twitter"),
+  email: text("email"),
+  notes: text("notes"),
+  tags: text("tags").array(),
+  featured: text("featured").default("no"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertAiPersonSchema = createInsertSchema(aiPeople).omit({ id: true, createdAt: true });
+export type InsertAiPerson = z.infer<typeof insertAiPersonSchema>;
+export type AiPerson = typeof aiPeople.$inferSelect;
+
 export const newsletterSubscribers = pgTable("newsletter_subscribers", {
   id: serial("id").primaryKey(),
   email: text("email").notNull().unique(),

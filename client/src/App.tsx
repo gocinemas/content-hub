@@ -15,6 +15,7 @@ import OnboardingPage from "@/pages/onboarding";
 import CrmPage from "@/pages/crm";
 import ImportIdeasPage from "@/pages/import-ideas";
 import AdminIdeasPage from "@/pages/admin-ideas";
+import AdminAiPeoplePage from "@/pages/admin-ai-people";
 import VisitorsPage from "@/pages/visitors";
 
 function Router() {
@@ -30,6 +31,7 @@ function Router() {
       <Route path="/admin/crm" component={CrmPage} />
       <Route path="/admin/import-ideas" component={ImportIdeasPage} />
       <Route path="/admin/ideas" component={AdminIdeasPage} />
+      <Route path="/admin/ai-people" component={AdminAiPeoplePage} />
       <Route path="/admin/visitors" component={VisitorsPage} />
       <Route component={NotFound} />
     </Switch>

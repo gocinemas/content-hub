@@ -6,9 +6,10 @@ import {
   type KnowledgeItem, type InsertKnowledgeItem,
   type InsertNewsletterSubscriber, type NewsletterSubscriber,
   type Idea, type InsertIdea,
+  type AiPerson, type InsertAiPerson,
   type InsertVisitorLocation, type VisitorLocation,
   users, leads, articles, caseStudies, knowledgeItems, newsletterSubscribers,
-  conversations, messages, unansweredQueries, ideas, visitorLocations,
+  conversations, messages, unansweredQueries, ideas, visitorLocations, aiPeople,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, or, ilike, desc } from "drizzle-orm";
@@ -33,6 +34,10 @@ export interface IStorage {
   updateIdea(id: number, data: Partial<InsertIdea>): Promise<Idea>;
   deleteIdea(id: number): Promise<void>;
   bulkCreateIdeas(ideas: InsertIdea[]): Promise<Idea[]>;
+  getAiPeople(): Promise<AiPerson[]>;
+  createAiPerson(person: InsertAiPerson): Promise<AiPerson>;
+  updateAiPerson(id: number, data: Partial<InsertAiPerson>): Promise<AiPerson>;
+  deleteAiPerson(id: number): Promise<void>;
   subscribeNewsletter(sub: InsertNewsletterSubscriber): Promise<NewsletterSubscriber>;
   search(query: string): Promise<{ articles: Article[]; caseStudies: CaseStudy[]; knowledgeItems: KnowledgeItem[] }>;
   saveUnansweredQuery(query: string): Promise<void>;
@@ -132,6 +137,24 @@ export class DatabaseStorage implements IStorage {
   async bulkCreateIdeas(items: InsertIdea[]): Promise<Idea[]> {
     if (items.length === 0) return [];
     return db.insert(ideas).values(items).returning();
+  }
+
+  async getAiPeople(): Promise<AiPerson[]> {
+    return db.select().from(aiPeople).orderBy(desc(aiPeople.createdAt));
+  }
+
+  async createAiPerson(person: InsertAiPerson): Promise<AiPerson> {
+    const [created] = await db.insert(aiPeople).values(person).returning();
+    return created;
+  }
+
+  async updateAiPerson(id: number, data: Partial<InsertAiPerson>): Promise<AiPerson> {
+    const [updated] = await db.update(aiPeople).set(data).where(eq(aiPeople.id, id)).returning();
+    return updated;
+  }
+
+  async deleteAiPerson(id: number): Promise<void> {
+    await db.delete(aiPeople).where(eq(aiPeople.id, id));
   }
 
   async subscribeNewsletter(sub: InsertNewsletterSubscriber): Promise<NewsletterSubscriber> {

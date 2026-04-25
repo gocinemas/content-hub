@@ -5,6 +5,7 @@ import {
   insertLeadSchema,
   insertNewsletterSubscriberSchema,
   insertIdeaSchema,
+  insertAiPersonSchema,
 } from "@shared/schema";
 import OpenAI from "openai";
 
@@ -142,6 +143,37 @@ export async function registerRoutes(
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }
+  });
+
+  /* ── AI People directory ── */
+  app.get("/api/ai-people", async (_req, res) => {
+    try { res.json(await storage.getAiPeople()); }
+    catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
+  app.post("/api/ai-people", async (req, res) => {
+    try {
+      const parsed = insertAiPersonSchema.parse(req.body);
+      res.status(201).json(await storage.createAiPerson(parsed));
+    } catch (e: any) { res.status(400).json({ message: e.message }); }
+  });
+
+  app.put("/api/ai-people/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) return res.status(400).json({ message: "Invalid id" });
+      const data = insertAiPersonSchema.partial().parse(req.body);
+      res.json(await storage.updateAiPerson(id, data));
+    } catch (e: any) { res.status(400).json({ message: e.message }); }
+  });
+
+  app.delete("/api/ai-people/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) return res.status(400).json({ message: "Invalid id" });
+      await storage.deleteAiPerson(id);
+      res.json({ ok: true });
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
   });
 
   app.post("/api/leads", async (req, res) => {

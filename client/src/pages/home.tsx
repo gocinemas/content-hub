@@ -301,6 +301,164 @@ function DailyStrip({ C }: { C: typeof palette["sunny"] }) {
 const statusDot: Record<string, string> = { Building: "#10b981", Soon: "#f59e0b", Exploring: "#94a3b8" };
 const typeColor: Record<string, string> = { Idea: "#e63329", Podcast: "#7c3aed", Article: "#0369a1", Note: "#888" };
 
+/* ────────────────────────────────────────────
+   AI PEOPLE DIRECTORY
+──────────────────────────────────────────── */
+type AiPersonEntry = {
+  id: number; name: string; role: string; company: string | null;
+  specialism: string | null; location: string | null;
+  linkedin: string | null; twitter: string | null; featured: string | null;
+};
+
+const ROLE_COLOR: Record<string, string> = {
+  "AI Engineer": "#2563eb", "ML Engineer": "#7c3aed", "AI Researcher": "#0369a1",
+  "Data Scientist": "#0891b2", "Field AI Engineer": "#059669", "Solutions Architect": "#d97706",
+  "AI Product Manager": "#db2777", "AI Consultant": "#64748b", "Founder": "#e63329",
+  "CTO": "#111", "Other": "#888",
+};
+
+function AiPeopleSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CSSProperties; SH: (p: { title: string; sub?: string }) => React.ReactElement; M: boolean }) {
+  const [people, setPeople] = useState<AiPersonEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [roleFilter, setRoleFilter] = useState("All");
+  const [search, setSearch] = useState("");
+
+  useEffect(() => {
+    fetch("/api/ai-people")
+      .then(r => r.json())
+      .then(d => { setPeople(d); setLoading(false); })
+      .catch(() => setLoading(false));
+  }, []);
+
+  const roles = ["All", ...Array.from(new Set(people.map(p => p.role))).sort()];
+  const visible = people.filter(p => {
+    if (roleFilter !== "All" && p.role !== roleFilter) return false;
+    if (search && !p.name.toLowerCase().includes(search.toLowerCase()) &&
+        !(p.company || "").toLowerCase().includes(search.toLowerCase())) return false;
+    return true;
+  });
+
+  const P = M ? "32px 16px" : "40px 32px";
+
+  function RoleBadge({ role }: { role: string }) {
+    const color = ROLE_COLOR[role] || "#888";
+    return (
+      <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".4px", textTransform: "uppercase" as const,
+        color, background: `${color}15`, padding: "2px 7px", borderRadius: 10, flexShrink: 0 }}>
+        {role}
+      </span>
+    );
+  }
+
+  return (
+    <section id="directory" style={{ ...W, padding: P }} data-testid="section-ai-people">
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 20 }}>
+        <SH title="AI People Directory" sub="Specialists & engineers" />
+        <a href="/admin/ai-people" style={{ fontSize: 12, color: C.faint, textDecoration: "none", marginTop: 2, whiteSpace: "nowrap" as const, flexShrink: 0, marginLeft: 16 }}
+          onMouseOver={e => (e.currentTarget.style.color = C.text)}
+          onMouseOut={e => (e.currentTarget.style.color = C.faint)}>Manage →</a>
+      </div>
+
+      {loading ? (
+        <p style={{ fontSize: 13, color: C.faint }}>Loading…</p>
+      ) : people.length === 0 ? (
+        <div style={{ textAlign: "center" as const, padding: "40px 24px", background: C.section, borderRadius: 16, border: `1px dashed ${C.border}` }}>
+          <p style={{ fontSize: 24, margin: "0 0 8px" }}>👤</p>
+          <p style={{ fontSize: 15, fontWeight: 700, color: C.text, margin: "0 0 6px" }}>Directory is empty</p>
+          <p style={{ fontSize: 13, color: C.muted, margin: "0 0 16px" }}>Add AI engineers, researchers, and specialists to build your network.</p>
+          <a href="/admin/ai-people" style={{ fontSize: 13, fontWeight: 700, padding: "9px 18px", borderRadius: 8, background: C.btnBg, color: C.btnText, textDecoration: "none" }}>
+            Add first person →
+          </a>
+        </div>
+      ) : (
+        <>
+          {/* Filters */}
+          <div style={{ display: "flex", gap: 8, marginBottom: 20, flexWrap: "wrap" as const, alignItems: "center" }}>
+            <input placeholder="Search…" value={search} onChange={e => setSearch(e.target.value)}
+              style={{ fontFamily: "Inter,sans-serif", fontSize: 12, padding: "6px 10px", borderRadius: 8,
+                border: `1px solid ${C.border}`, outline: "none", color: C.text, background: C.section, width: M ? "100%" : 180 }}
+              data-testid="input-people-search" />
+            {!M && roles.map(r => (
+              <button key={r} onClick={() => setRoleFilter(r)} style={{
+                padding: "4px 10px", borderRadius: 14, fontSize: 11, fontWeight: 600, cursor: "pointer",
+                border: `1.5px solid ${roleFilter === r ? (ROLE_COLOR[r] || C.accent) : C.border}`,
+                background: roleFilter === r ? (ROLE_COLOR[r] || C.accent) : "transparent",
+                color: roleFilter === r ? "#fff" : C.muted,
+              }}>{r}</button>
+            ))}
+            {M && (
+              <select value={roleFilter} onChange={e => setRoleFilter(e.target.value)}
+                style={{ fontFamily: "Inter,sans-serif", fontSize: 12, padding: "6px 10px", borderRadius: 8,
+                  border: `1px solid ${C.border}`, background: C.section, color: C.text }}>
+                {roles.map(r => <option key={r}>{r}</option>)}
+              </select>
+            )}
+            <span style={{ marginLeft: "auto", fontSize: 11, color: C.faint }}>{visible.length} shown</span>
+          </div>
+
+          {/* Cards on mobile, table on desktop */}
+          {M ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
+              {visible.map(p => (
+                <div key={p.id} style={{ background: C.section, borderRadius: 12, padding: "14px 16px", border: `1px solid ${C.border}` }} data-testid={`person-${p.id}`}>
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 4 }}>
+                    <p style={{ fontSize: 14, fontWeight: 700, color: C.text, margin: 0 }}>{p.name}</p>
+                    <div style={{ display: "flex", gap: 4 }}>
+                      {p.linkedin && <a href={p.linkedin} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: "#0369a1", fontWeight: 700, textDecoration: "none", background: "#e0f2fe", borderRadius: 5, padding: "1px 6px" }}>in</a>}
+                      {p.twitter && <a href={`https://x.com/${p.twitter.replace("@","")}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: "#555", fontWeight: 700, textDecoration: "none", background: "#f3f4f6", borderRadius: 5, padding: "1px 6px" }}>𝕏</a>}
+                    </div>
+                  </div>
+                  <RoleBadge role={p.role} />
+                  {p.company && <p style={{ fontSize: 13, color: C.muted, margin: "6px 0 2px" }}>{p.company}</p>}
+                  {p.specialism && <p style={{ fontSize: 12, color: C.faint, margin: 0 }}>{p.specialism}</p>}
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div style={{ border: `1px solid ${C.border}`, borderRadius: 14, overflow: "hidden" }}>
+              <table style={{ width: "100%", borderCollapse: "collapse" }}>
+                <thead>
+                  <tr style={{ background: C.section, borderBottom: `1px solid ${C.border}` }}>
+                    {["Role","Name","Company","Specialism","Location","Links"].map(h => (
+                      <th key={h} style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".7px", textTransform: "uppercase" as const,
+                        color: C.faint, textAlign: "left" as const, padding: "10px 14px" }}>{h}</th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {visible.map((p, i) => (
+                    <tr key={p.id} data-testid={`person-${p.id}`}
+                      style={{ borderBottom: i < visible.length - 1 ? `1px solid ${C.section}` : "none", transition: "background .1s" }}
+                      onMouseOver={e => (e.currentTarget.style.background = C.section)}
+                      onMouseOut={e => (e.currentTarget.style.background = "")}>
+                      <td style={{ padding: "11px 14px" }}><RoleBadge role={p.role} /></td>
+                      <td style={{ padding: "11px 14px" }}>
+                        <span style={{ fontSize: 14, fontWeight: 700, color: C.text }}>
+                          {p.featured === "yes" && <span style={{ fontSize: 10, color: "#f59e0b", marginRight: 4 }}>★</span>}
+                          {p.name}
+                        </span>
+                      </td>
+                      <td style={{ padding: "11px 14px" }}><span style={{ fontSize: 13, color: C.muted }}>{p.company || <span style={{ color: C.faint }}>—</span>}</span></td>
+                      <td style={{ padding: "11px 14px", maxWidth: 200 }}><span style={{ fontSize: 12, color: C.faint, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" as const, display: "block" }}>{p.specialism || <span style={{ color: C.faint }}>—</span>}</span></td>
+                      <td style={{ padding: "11px 14px" }}><span style={{ fontSize: 12, color: C.faint }}>{p.location || "—"}</span></td>
+                      <td style={{ padding: "11px 14px" }}>
+                        <div style={{ display: "flex", gap: 5 }}>
+                          {p.linkedin && <a href={p.linkedin} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, fontWeight: 700, color: "#0369a1", textDecoration: "none", background: "#e0f2fe", borderRadius: 6, padding: "2px 7px" }}>in</a>}
+                          {p.twitter && <a href={`https://x.com/${p.twitter.replace("@","")}`} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, fontWeight: 700, color: "#555", textDecoration: "none", background: "#f3f4f6", borderRadius: 6, padding: "2px 7px" }}>𝕏</a>}
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </>
+      )}
+    </section>
+  );
+}
+
 function IdeasSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CSSProperties; SH: (p: { title: string; sub?: string }) => React.ReactElement; M: boolean }) {
   const [ideas, setIdeas] = useState<Idea[]>([]);
   const [loading, setLoading] = useState(true);
@@ -448,7 +606,7 @@ export default function HomePage() {
           {/* desktop nav */}
           {!M && (
             <nav style={{ display: "flex", gap: 2 }}>
-              {[["#miru","Miru"],["#news","News"],["#tweets","Tweets"],["#ideas","Ideas"],["#experts","AI Experts"]].map(([h,l]) => (
+              {[["#miru","Miru"],["#news","News"],["#tweets","Tweets"],["#ideas","Ideas"],["#directory","Directory"],["#experts","Experts"]].map(([h,l]) => (
                 <a key={h} href={h}
                   style={{ fontSize: 13, fontWeight: 500, color: C.muted, textDecoration: "none", padding: "5px 10px", borderRadius: 8, transition: "background .12s, color .12s" }}
                   onMouseOver={e => { e.currentTarget.style.background = C.section; e.currentTarget.style.color = C.text; }}
@@ -482,7 +640,7 @@ export default function HomePage() {
         {M && menuOpen && (
           <div style={{ borderTop: `1px solid ${C.border}`, background: C.header, padding: "8px 16px 16px" }}>
             <nav style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 12 }}>
-              {[["#miru","Miru"],["#news","News"],["#tweets","Tweets"],["#ideas","Ideas"],["#experts","AI Experts"]].map(([h,l]) => (
+              {[["#miru","Miru"],["#news","News"],["#tweets","Tweets"],["#ideas","Ideas"],["#directory","Directory"],["#experts","Experts"]].map(([h,l]) => (
                 <a key={h} href={h} onClick={() => setMenuOpen(false)}
                   style={{ fontSize: 15, fontWeight: 500, color: C.muted, textDecoration: "none", padding: "10px 8px", borderRadius: 8 }}>{l}</a>
               ))}
@@ -569,6 +727,10 @@ export default function HomePage() {
 
       {/* ── IDEAS ── */}
       <IdeasSection C={C} W={W} SH={SH} M={M} />
+      <Rule />
+
+      {/* ── AI PEOPLE DIRECTORY ── */}
+      <AiPeopleSection C={C} W={W} SH={SH} M={M} />
       <Rule />
 
       {/* ── AI EXPERTS ── */}

@@ -330,8 +330,8 @@ const WATCH_ITEMS: {
   {
     type: "video",
     tag: "YouTube",
-    title: "Must-watch: interesting find",
-    desc: "Something worth your time.",
+    title: "Namibia: Live stream in the Namib Desert",
+    desc: "A live window into the Namib Desert — wildlife, light, and silence. Good for thinking.",
     url: "https://www.youtube.com/watch?v=ydYDqZQpim8",
     videoId: "ydYDqZQpim8",
   },

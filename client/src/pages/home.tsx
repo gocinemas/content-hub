@@ -317,6 +317,87 @@ const ROLE_COLOR: Record<string, string> = {
   "CTO": "#111", "Other": "#888",
 };
 
+/* ── WATCH ITEMS ────────────────────────────────── */
+const WATCH_ITEMS: {
+  type: "video" | "article" | "tool";
+  tag: string;
+  title: string;
+  desc: string;
+  url: string;
+  videoId?: string;
+  thumb?: string;
+}[] = [
+  {
+    type: "video",
+    tag: "YouTube",
+    title: "Must-watch: interesting find",
+    desc: "Something worth your time.",
+    url: "https://www.youtube.com/watch?v=ydYDqZQpim8",
+    videoId: "ydYDqZQpim8",
+  },
+];
+
+const TAG_COLORS: Record<string, string> = {
+  YouTube: "#e63329",
+  Article: "#2563eb",
+  Tool: "#10b981",
+  Talk: "#7c3aed",
+  Podcast: "#f59e0b",
+};
+
+function WatchCard({ item, C }: { item: typeof WATCH_ITEMS[0]; C: typeof palette["sunny"] }) {
+  const [hovered, setHovered] = useState(false);
+  const thumb = item.videoId
+    ? `https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg`
+    : item.thumb || "";
+
+  return (
+    <a
+      href={item.url}
+      target="_blank"
+      rel="noopener noreferrer"
+      onMouseOver={() => setHovered(true)}
+      onMouseOut={() => setHovered(false)}
+      style={{ textDecoration: "none", display: "flex", flexDirection: "column", borderRadius: 14, overflow: "hidden", border: `1px solid ${hovered ? C.muted : C.border}`, background: C.section, transition: "border-color .15s, transform .15s", transform: hovered ? "translateY(-2px)" : "none" }}
+      data-testid={`watch-card-${item.videoId || item.title.slice(0,8)}`}>
+      {/* thumbnail */}
+      <div style={{ position: "relative", aspectRatio: "16/9", background: C.border, overflow: "hidden" }}>
+        {thumb && (
+          <img src={thumb} alt={item.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+        )}
+        {item.type === "video" && (
+          <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <div style={{ width: 48, height: 48, borderRadius: "50%", background: "rgba(0,0,0,.6)", display: "flex", alignItems: "center", justifyContent: "center", transition: "transform .15s", transform: hovered ? "scale(1.1)" : "scale(1)" }}>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+            </div>
+          </div>
+        )}
+        <span style={{ position: "absolute", top: 10, left: 10, fontSize: 10, fontWeight: 700, letterSpacing: ".6px", textTransform: "uppercase", background: TAG_COLORS[item.tag] || "#888", color: "#fff", padding: "3px 8px", borderRadius: 20 }}>{item.tag}</span>
+      </div>
+      {/* text */}
+      <div style={{ padding: "14px 16px 16px" }}>
+        <p style={{ fontSize: 14, fontWeight: 700, color: C.text, margin: "0 0 6px", lineHeight: 1.4 }}>{item.title}</p>
+        {item.desc && <p style={{ fontSize: 12, color: C.muted, margin: 0, lineHeight: 1.5 }}>{item.desc}</p>}
+      </div>
+    </a>
+  );
+}
+
+function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CSSProperties; SH: (p: { title: string; sub?: string }) => React.ReactElement; M: boolean }) {
+  const cols = M ? 1 : WATCH_ITEMS.length === 1 ? 1 : WATCH_ITEMS.length === 2 ? 2 : 3;
+  const maxW = WATCH_ITEMS.length === 1 ? 480 : "100%";
+  return (
+    <section id="watch" style={{ ...W, padding: M ? "32px 16px" : "40px 32px" }} data-testid="section-watch">
+      <SH title="Watch" sub="Interesting things worth your time" />
+      <div style={{ display: "grid", gridTemplateColumns: `repeat(${cols}, 1fr)`, gap: 16, maxWidth: maxW }}>
+        {WATCH_ITEMS.map((item, i) => (
+          <WatchCard key={i} item={item} C={C} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function AiPeopleSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CSSProperties; SH: (p: { title: string; sub?: string }) => React.ReactElement; M: boolean }) {
   const [people, setPeople] = useState<AiPersonEntry[]>([]);
   const [loading, setLoading] = useState(true);
@@ -606,7 +687,7 @@ export default function HomePage() {
           {/* desktop nav */}
           {!M && (
             <nav style={{ display: "flex", gap: 2 }}>
-              {[["#miru","Miru"],["#news","News"],["#tweets","Tweets"],["#ideas","Ideas"],["#directory","Directory"],["#experts","Experts"]].map(([h,l]) => (
+              {[["#miru","Miru"],["#news","News"],["#tweets","Tweets"],["#watch","Watch"],["#ideas","Ideas"],["#directory","Directory"],["#experts","Experts"]].map(([h,l]) => (
                 <a key={h} href={h}
                   style={{ fontSize: 13, fontWeight: 500, color: C.muted, textDecoration: "none", padding: "5px 10px", borderRadius: 8, transition: "background .12s, color .12s" }}
                   onMouseOver={e => { e.currentTarget.style.background = C.section; e.currentTarget.style.color = C.text; }}
@@ -640,7 +721,7 @@ export default function HomePage() {
         {M && menuOpen && (
           <div style={{ borderTop: `1px solid ${C.border}`, background: C.header, padding: "8px 16px 16px" }}>
             <nav style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 12 }}>
-              {[["#miru","Miru"],["#news","News"],["#tweets","Tweets"],["#ideas","Ideas"],["#directory","Directory"],["#experts","Experts"]].map(([h,l]) => (
+              {[["#miru","Miru"],["#news","News"],["#tweets","Tweets"],["#watch","Watch"],["#ideas","Ideas"],["#directory","Directory"],["#experts","Experts"]].map(([h,l]) => (
                 <a key={h} href={h} onClick={() => setMenuOpen(false)}
                   style={{ fontSize: 15, fontWeight: 500, color: C.muted, textDecoration: "none", padding: "10px 8px", borderRadius: 8 }}>{l}</a>
               ))}
@@ -726,6 +807,10 @@ export default function HomePage() {
         </div>
         <TwitterFeed theme={theme} />
       </section>
+      <Rule />
+
+      {/* ── WATCH ── */}
+      <WatchSection C={C} W={W} SH={SH} M={M} />
       <Rule />
 
       {/* ── IDEAS ── */}

@@ -351,6 +351,14 @@ const WATCH_ITEMS: {
     url: "https://youtu.be/nmBbcNTUkOg",
     videoId: "nmBbcNTUkOg",
   },
+  {
+    type: "video",
+    tag: "YouTube",
+    title: "Navigating the Matrix",
+    desc: "Worth watching.",
+    url: "https://youtu.be/Pdp3p23P-TI",
+    videoId: "Pdp3p23P-TI",
+  },
 ];
 
 const TAG_COLORS: Record<string, string> = {

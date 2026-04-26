@@ -335,6 +335,14 @@ const WATCH_ITEMS: {
     url: "https://www.youtube.com/watch?v=ydYDqZQpim8",
     videoId: "ydYDqZQpim8",
   },
+  {
+    type: "video",
+    tag: "YouTube",
+    title: "Bret Taylor on AI and the Future of Software | Ep. 42",
+    desc: "The Salesforce co-CEO and Sierra founder on where AI is taking software.",
+    url: "https://youtu.be/tJwiP0zqVp4",
+    videoId: "tJwiP0zqVp4",
+  },
 ];
 
 const TAG_COLORS: Record<string, string> = {

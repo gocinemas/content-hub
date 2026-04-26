@@ -819,7 +819,7 @@ export default function HomePage() {
               </span>
               <p style={{ fontFamily: "'Playfair Display', Georgia, serif", fontSize: M ? 24 : 30, fontWeight: 800, letterSpacing: "-0.5px", lineHeight: 1.2, color: C.text, marginBottom: 12 }}>Know more.<br />Decide better.</p>
               <p style={{ fontSize: 15, color: C.muted, lineHeight: 1.7, marginBottom: 24, maxWidth: 380 }}>
-                Seven AI-powered tools that give you the kind of intelligence that used to take hours. Area reports, company research, brand analysis, fuel prices, elections data, product lookup, and your own document library — built for the UK.
+                Eight AI-powered tools that give you the kind of intelligence that used to take hours. Area reports, company research, brand analysis, fuel prices, elections data, product lookup, interesting places nearby, and your own document library — built for the UK.
               </p>
               <a href="https://miru.humanagency.co" target="_blank" rel="noopener noreferrer"
                 style={{ display: "inline-flex", alignItems: "center", gap: 8, fontSize: 14, fontWeight: 700, padding: "12px 24px", borderRadius: 50, background: C.btnBg, color: C.btnText, textDecoration: "none" }}
@@ -827,13 +827,14 @@ export default function HomePage() {
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               {[
-                { icon: "🏠", t: "Area Report",     d: "Property & local intel.",          url: "https://miru.humanagency.co/area" },
-                { icon: "💼", t: "Company Intel",    d: "Research any company.",            url: "https://miru.humanagency.co/company" },
-                { icon: "📚", t: "My Library",       d: "Docs, PDFs & chat.",               url: "https://miru.humanagency.co/library" },
-                { icon: "⛽", t: "Fuel Prices",      d: "Live UK prices near you.",         url: "https://miru.humanagency.co/fuel" },
-                { icon: "🏷️", t: "Brand Intel",      d: "Timeline, rivals & more.",         url: "https://miru.humanagency.co/brand" },
-                { icon: "📦", t: "Product Finder",   d: "Scan or search any product.",      url: "https://miru.humanagency.co/product" },
-                { icon: "🗳️", t: "Elections",        d: "Candidates & polling station.",    url: "https://miru.humanagency.co/elections" },
+                { icon: "🏠", t: "Area Report",          d: "Property & local intel.",          url: "https://miru.humanagency.co/area" },
+                { icon: "💼", t: "Company Intel",       d: "Research any company.",            url: "https://miru.humanagency.co/company" },
+                { icon: "📚", t: "My Library",          d: "Docs, PDFs & chat.",               url: "https://miru.humanagency.co/library" },
+                { icon: "⛽", t: "Fuel Prices",         d: "Live UK prices near you.",         url: "https://miru.humanagency.co/fuel" },
+                { icon: "🏷️", t: "Brand Intel",         d: "Timeline, rivals & more.",         url: "https://miru.humanagency.co/brand" },
+                { icon: "📦", t: "Product Finder",      d: "Scan or search any product.",      url: "https://miru.humanagency.co/product" },
+                { icon: "🗳️", t: "Elections",           d: "Candidates & polling station.",    url: "https://miru.humanagency.co/elections" },
+                { icon: "📍", t: "Interesting Places",  d: "Cafes, pubs, parks & more nearby.", url: "https://miru.humanagency.co/places" },
               ].map((f, i) => (
                 <a key={i} href={f.url} target="_blank" rel="noopener noreferrer"
                   style={{ background: C.section, borderRadius: 14, padding: M ? "14px 12px" : "16px 14px", textDecoration: "none", border: `1px solid ${C.border}`, transition: "border-color .12s" }}

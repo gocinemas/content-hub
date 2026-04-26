@@ -744,11 +744,12 @@ export default function HomePage() {
           {/* desktop nav */}
           {!M && (
             <nav style={{ display: "flex", gap: 2 }}>
-              {[["#miru","Miru"],["#news","News"],["#tweets","Tweets"],["#watch","Watch"],["#ideas","Ideas"],["#directory","Directory"],["#experts","Experts"]].map(([h,l]) => (
-                <a key={h} href={h}
-                  style={{ fontSize: 13, fontWeight: 500, color: C.muted, textDecoration: "none", padding: "5px 10px", borderRadius: 8, transition: "background .12s, color .12s" }}
+              {[["miru","Miru"],["news","News"],["tweets","Tweets"],["watch","Watch"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
+                <button key={id}
+                  onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })}
+                  style={{ fontSize: 13, fontWeight: 500, color: C.muted, background: "transparent", border: "none", cursor: "pointer", padding: "5px 10px", borderRadius: 8, transition: "background .12s, color .12s" }}
                   onMouseOver={e => { e.currentTarget.style.background = C.section; e.currentTarget.style.color = C.text; }}
-                  onMouseOut={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.muted; }}>{l}</a>
+                  onMouseOut={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.muted; }}>{l}</button>
               ))}
             </nav>
           )}
@@ -778,9 +779,10 @@ export default function HomePage() {
         {M && menuOpen && (
           <div style={{ borderTop: `1px solid ${C.border}`, background: C.header, padding: "8px 16px 16px" }}>
             <nav style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 12 }}>
-              {[["#miru","Miru"],["#news","News"],["#tweets","Tweets"],["#watch","Watch"],["#ideas","Ideas"],["#directory","Directory"],["#experts","Experts"]].map(([h,l]) => (
-                <a key={h} href={h} onClick={() => setMenuOpen(false)}
-                  style={{ fontSize: 15, fontWeight: 500, color: C.muted, textDecoration: "none", padding: "10px 8px", borderRadius: 8 }}>{l}</a>
+              {[["miru","Miru"],["news","News"],["tweets","Tweets"],["watch","Watch"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
+                <button key={id}
+                  onClick={() => { setMenuOpen(false); setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 80); }}
+                  style={{ fontSize: 15, fontWeight: 500, color: C.muted, background: "none", border: "none", cursor: "pointer", padding: "10px 8px", borderRadius: 8, textAlign: "left" as const }}>{l}</button>
               ))}
             </nav>
             <AlgoliaSearch theme={theme} />

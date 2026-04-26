@@ -343,6 +343,14 @@ const WATCH_ITEMS: {
     url: "https://youtu.be/tJwiP0zqVp4",
     videoId: "tJwiP0zqVp4",
   },
+  {
+    type: "video",
+    tag: "YouTube",
+    title: "Step Inside the International Space Station (POV Tour)",
+    desc: "A first-person walkthrough of the ISS — one of the most extraordinary places humans have ever built.",
+    url: "https://youtu.be/nmBbcNTUkOg",
+    videoId: "nmBbcNTUkOg",
+  },
 ];
 
 const TAG_COLORS: Record<string, string> = {

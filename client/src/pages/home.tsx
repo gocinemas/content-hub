@@ -331,15 +331,12 @@ type WatchItemDB = {
 };
 
 const TAG_COLORS: Record<string, string> = {
-  YouTube:    "#e63329",
-  Article:    "#2563eb",
-  Newsletter: "#059669",
-  Thread:     "#be185d",
-  Blog:       "#0369a1",
-  Book:       "#7c3aed",
-  Tool:       "#10b981",
-  Talk:       "#7c3aed",
-  Podcast:    "#f59e0b",
+  YouTube:            "#e63329",
+  Podcast:            "#f59e0b",
+  Article:            "#2563eb",
+  Blog:               "#0369a1",
+  "Book Suggestions": "#7c3aed",
+  "Tool Suggestions": "#10b981",
 };
 
 function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CSSProperties; SH: (p: { title: string; sub?: string }) => React.ReactElement; M: boolean }) {
@@ -355,10 +352,10 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
 
   const TAB_GROUPS = [
     { id: "All",    label: "All" },
-    { id: "Watch",  label: "Watch",   tags: ["YouTube", "Talk"] },
+    { id: "Watch",  label: "Watch",   tags: ["YouTube"] },
     { id: "Listen", label: "Listen",  tags: ["Podcast"] },
-    { id: "Read",   label: "Read",    tags: ["Article", "Newsletter", "Thread", "Blog", "Book"] },
-    { id: "Tools",  label: "Tools",   tags: ["Tool"] },
+    { id: "Read",   label: "Read",    tags: ["Article", "Blog", "Book Suggestions"] },
+    { id: "Tools",  label: "Tools",   tags: ["Tool Suggestions"] },
   ] as const;
 
   const filteredItems = activeTab === "All"
@@ -560,8 +557,8 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
               (() => {
                 const tag = active.tag || "Article";
                 const accentColor = TAG_COLORS[tag] || C.accent;
-                const isReadType = ["Article", "Newsletter", "Thread", "Blog", "Book"].includes(tag);
-                const actionText = tag === "Podcast" ? "Listen →" : tag === "Tool" ? "Open →" : "Read →";
+                const isReadType = ["Article", "Blog", "Book Suggestions"].includes(tag);
+                const actionText = tag === "Podcast" ? "Listen →" : tag === "Tool Suggestions" ? "Open →" : "Read →";
 
                 // Render note: HTML from rich editor, or plain text / bullet list fallback
                 function renderNote(note: string | null) {
@@ -647,18 +644,17 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
                   );
                 }
 
-                // Podcast / Tool / Talk — original icon card style
+                // Podcast / Tool Suggestions — icon card style
                 const icons: Record<string, React.ReactElement> = {
                   Podcast: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="23"/><line x1="8" y1="23" x2="16" y2="23"/></svg>,
-                  Tool: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>,
-                  Talk: <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>,
+                  "Tool Suggestions": <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>,
                 };
                 return (
                   <div style={{ borderRadius: 14, border: `1px solid ${C.border}`, padding: 28, display: "flex", flexDirection: "column" as const, gap: 16, background: C.card, minHeight: 220, justifyContent: "space-between" }}>
                     <div>
                       <div style={{ display: "flex", alignItems: "flex-start", gap: 16, marginBottom: 14 }}>
                         <div style={{ width: 52, height: 52, borderRadius: 14, background: `${accentColor}18`, display: "flex", alignItems: "center", justifyContent: "center", color: accentColor, flexShrink: 0 }}>
-                          {icons[tag] || icons.Tool}
+                          {icons[tag] || icons.Podcast}
                         </div>
                         <div style={{ minWidth: 0 }}>
                           <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".8px", textTransform: "uppercase" as const, color: accentColor }}>{tag}</span>

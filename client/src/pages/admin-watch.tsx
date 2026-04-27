@@ -14,24 +14,22 @@ type WatchItem = {
   createdAt: string;
 };
 
-const TAG_OPTIONS = ["YouTube", "Talk", "Podcast", "Article", "Newsletter", "Thread", "Blog", "Book", "Tool"];
-const isYouTube = (tag: string) => tag === "YouTube" || tag === "Talk";
+const TAG_OPTIONS = ["YouTube", "Podcast", "Article", "Blog", "Book Suggestions", "Tool Suggestions"];
+const isYouTube = (tag: string) => tag === "YouTube";
 function actionLabel(tag: string) {
   if (tag === "Podcast") return "Listen";
-  if (tag === "Article" || tag === "Blog" || tag === "Newsletter" || tag === "Thread" || tag === "Book") return "Read";
+  if (tag === "Tool Suggestions") return "Open";
+  if (tag === "Article" || tag === "Blog" || tag === "Book Suggestions") return "Read";
   return "Watch";
 }
 
 const TAG_BADGE_COLOR: Record<string, { bg: string; text: string }> = {
-  YouTube:    { bg: "#fee2e2", text: "#dc2626" },
-  Talk:       { bg: "#ede9fe", text: "#7c3aed" },
-  Podcast:    { bg: "#fef3c7", text: "#d97706" },
-  Article:    { bg: "#dbeafe", text: "#2563eb" },
-  Newsletter: { bg: "#d1fae5", text: "#059669" },
-  Thread:     { bg: "#fce7f3", text: "#be185d" },
-  Blog:       { bg: "#e0f2fe", text: "#0369a1" },
-  Book:       { bg: "#f3e8ff", text: "#7c3aed" },
-  Tool:       { bg: "#d1fae5", text: "#10b981" },
+  YouTube:          { bg: "#fee2e2", text: "#dc2626" },
+  Podcast:          { bg: "#fef3c7", text: "#d97706" },
+  Article:          { bg: "#dbeafe", text: "#2563eb" },
+  Blog:             { bg: "#e0f2fe", text: "#0369a1" },
+  "Book Suggestions": { bg: "#f3e8ff", text: "#7c3aed" },
+  "Tool Suggestions": { bg: "#d1fae5", text: "#10b981" },
 };
 
 type TypeConfig = {
@@ -87,41 +85,7 @@ function getTypeConfig(tag: string): TypeConfig {
         notePlaceholder: "Write your notes, highlights, or key points here…",
         showVideoId: false,
       };
-    case "Newsletter":
-      return {
-        urlRequired: true,
-        urlPlaceholder: "https://… (link to the issue or subscription page)",
-        urlHelp: "Paste the newsletter URL (Substack, Beehiiv, etc.).",
-        titleLabel: "Newsletter Name / Issue Title",
-        titlePlaceholder: "e.g. The Rundown AI — Weekly Digest",
-        authorLabel: "Author / Publisher",
-        authorPlaceholder: "e.g. Ben Tossell, Every",
-        showDesc: true,
-        descLabel: "What it covers",
-        descPlaceholder: "What topics or themes does this newsletter focus on?",
-        descMultiline: false,
-        noteLabel: "Why subscribe",
-        notePlaceholder: "What makes this newsletter worth reading? Any standout issues?",
-        showVideoId: false,
-      };
-    case "Thread":
-      return {
-        urlRequired: true,
-        urlPlaceholder: "https://x.com/… or https://twitter.com/…",
-        urlHelp: "Paste the link to the X/Twitter thread.",
-        titleLabel: "Thread topic",
-        titlePlaceholder: "e.g. How I built a RAG pipeline in one weekend",
-        authorLabel: "Author handle",
-        authorPlaceholder: "@username",
-        showDesc: false,
-        descLabel: "",
-        descPlaceholder: "",
-        descMultiline: false,
-        noteLabel: "Key points from the thread",
-        notePlaceholder: "- Point one\n- Point two\n- Point three",
-        showVideoId: false,
-      };
-    case "Book":
+    case "Book Suggestions":
       return {
         urlRequired: false,
         urlPlaceholder: "https://… (Goodreads, Amazon, or publisher link — optional)",
@@ -155,7 +119,7 @@ function getTypeConfig(tag: string): TypeConfig {
         notePlaceholder: "What resonated? What do you want others to notice?",
         showVideoId: false,
       };
-    case "Tool":
+    case "Tool Suggestions":
       return {
         urlRequired: true,
         urlPlaceholder: "https://… (link to the tool)",
@@ -172,7 +136,7 @@ function getTypeConfig(tag: string): TypeConfig {
         notePlaceholder: "How do you use it? What makes it stand out?",
         showVideoId: false,
       };
-    default: // YouTube, Talk
+    default: // YouTube
       return {
         urlRequired: true,
         urlPlaceholder: "https://www.youtube.com/watch?v=…",
@@ -543,7 +507,7 @@ export default function AdminWatchPage() {
                       value={draft.note}
                       onChange={html => setDraft(d => ({ ...d, note: html }))}
                       placeholder={cfg.notePlaceholder}
-                      minHeight={["Article", "Newsletter", "Blog"].includes(draft.tag) ? 220 : 140}
+                      minHeight={["Article", "Blog", "Book Suggestions"].includes(draft.tag) ? 220 : 140}
                     />
                   </div>
 

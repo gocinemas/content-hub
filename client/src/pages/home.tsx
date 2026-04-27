@@ -1278,11 +1278,14 @@ export default function HomePage() {
       <section data-testid="section-hero">
         <div style={{ ...W, padding: M ? "20px 16px 28px" : "28px 32px 40px" }}>
           <DailyStrip C={C} />
+          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1.5px", textTransform: "uppercase" as const, color: C.accent, marginBottom: 16, opacity: 0.75 }}>
+            Human Agency + AI
+          </p>
           <h1 style={{ fontFamily: "'Playfair Display', Georgia, 'Times New Roman', serif", fontSize: M ? "clamp(34px, 10vw, 52px)" : "clamp(42px, 6vw, 78px)", fontWeight: 800, letterSpacing: "-1px", lineHeight: 1.1, color: C.text, maxWidth: 820, margin: "0 0 20px" }}>
-            The deciding factor<br />isn't the AI. It's you.
+            All you need<br />is a curious mind.
           </h1>
-          <p style={{ fontSize: M ? 15 : 18, color: C.muted, margin: 0, maxWidth: 540, lineHeight: 1.6 }}>
-            Tools, ideas and intelligence for humans who want the edge.
+          <p style={{ fontSize: M ? 15 : 18, color: C.muted, margin: 0, maxWidth: 560, lineHeight: 1.6 }}>
+            If you're curious, you're already ahead. Tools, ideas and intelligence to take it further — the AI is just the engine. You're the driver.
           </p>
         </div>
         <Rule />

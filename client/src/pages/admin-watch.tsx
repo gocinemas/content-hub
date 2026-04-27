@@ -13,7 +13,19 @@ type WatchItem = {
   createdAt: string;
 };
 
-const TAG_OPTIONS = ["YouTube", "Talk", "Podcast", "Article", "Tool"];
+const TAG_OPTIONS = ["YouTube", "Talk", "Podcast", "Article", "Blog", "Tool"];
+const isYouTube = (tag: string) => tag === "YouTube" || tag === "Talk";
+function itemLabel(tag: string) {
+  if (tag === "Podcast") return "episode";
+  if (tag === "Article" || tag === "Blog") return "article";
+  if (tag === "Tool") return "tool";
+  return "video";
+}
+function actionLabel(tag: string) {
+  if (tag === "Podcast") return "Listen";
+  if (tag === "Article" || tag === "Blog") return "Read";
+  return "Watch";
+}
 
 function extractVideoId(url: string): string | null {
   try {
@@ -163,7 +175,7 @@ export default function AdminWatchPage() {
   }
 
   async function del(id: number) {
-    if (!confirm("Delete this video?")) return;
+    if (!confirm("Delete this item?")) return;
     setDeleting(id);
     await fetch(`/api/watch-items/${id}`, { method: "DELETE" });
     flash("Deleted");
@@ -248,7 +260,7 @@ export default function AdminWatchPage() {
           <a href="/#watch" style={{ fontSize: 12, color: "#666", textDecoration: "none" }}>← View on site</a>
           <button onClick={startNew} data-testid="button-add-video"
             style={{ fontSize: 13, fontWeight: 700, padding: "7px 16px", borderRadius: 8, border: "none", background: "#111", color: "#fff", cursor: "pointer" }}>
-            + Add Video
+            + Add Item
           </button>
         </div>
       </header>
@@ -263,54 +275,62 @@ export default function AdminWatchPage() {
         {/* ── Form ── */}
         {editId !== null && (
           <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #e5e7eb", padding: 24, marginBottom: 28 }}>
-            <h2 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 20px" }}>{editId === "new" ? "Add New Video" : "Edit Video"}</h2>
+            <h2 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 20px" }}>
+              {editId === "new" ? `Add New ${draft.tag || "Item"}` : `Edit ${draft.tag || "Item"}`}
+            </h2>
 
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
               <div style={{ gridColumn: "1 / -1" }}>
-                <label style={label}>YouTube / Video URL *</label>
-                <input style={inp} placeholder="https://www.youtube.com/watch?v=..." value={draft.url}
-                  onChange={e => handleUrlChange(e.target.value)} data-testid="input-url" />
+                <label style={label}>URL *</label>
+                <input style={inp}
+                  placeholder={isYouTube(draft.tag) ? "https://www.youtube.com/watch?v=..." : "https://…"}
+                  value={draft.url} onChange={e => handleUrlChange(e.target.value)} data-testid="input-url" />
                 <p style={{ fontSize: 11, color: fetchingMeta ? "#6366f1" : "#888", marginTop: 4 }}>
-                  {fetchingMeta ? "⏳ Fetching title and channel name…" : "Paste a YouTube URL — title and channel name are auto-filled."}
+                  {fetchingMeta ? "⏳ Fetching title and channel name…" : isYouTube(draft.tag) ? "Paste a YouTube URL — title and channel are auto-filled." : "Paste the link to the article, episode, or post."}
                 </p>
               </div>
 
               <div>
-                <label style={label}>Title *</label>
-                <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }} placeholder="Auto-filled from YouTube" value={draft.title}
-                  onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} data-testid="input-title" />
-              </div>
-
-              <div>
-                <label style={label}>Channel / Author</label>
-                <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }} placeholder="Auto-filled from YouTube" value={draft.author}
-                  onChange={e => setDraft(d => ({ ...d, author: e.target.value }))} data-testid="input-author" />
-              </div>
-
-              <div>
-                <label style={label}>Tag</label>
-                <select style={inp} value={draft.tag} onChange={e => setDraft(d => ({ ...d, tag: e.target.value }))} data-testid="select-tag">
+                <label style={label}>Type</label>
+                <select style={inp} value={draft.tag} onChange={e => setDraft(d => ({ ...d, tag: e.target.value, videoId: isYouTube(e.target.value) ? d.videoId : "" }))} data-testid="select-tag">
                   {TAG_OPTIONS.map(t => <option key={t}>{t}</option>)}
                 </select>
               </div>
 
+              <div>
+                <label style={label}>Title *</label>
+                <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }}
+                  placeholder={isYouTube(draft.tag) ? "Auto-filled from YouTube" : "Title of the article / episode"}
+                  value={draft.title} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} data-testid="input-title" />
+              </div>
+
               <div style={{ gridColumn: "1 / -1" }}>
-                <label style={label}>Short description (shown under the player)</label>
+                <label style={label}>Author / Publisher</label>
+                <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }}
+                  placeholder={isYouTube(draft.tag) ? "Auto-filled from YouTube" : "e.g. The Economist, Lenny's Podcast"}
+                  value={draft.author} onChange={e => setDraft(d => ({ ...d, author: e.target.value }))} data-testid="input-author" />
+              </div>
+
+              <div style={{ gridColumn: "1 / -1" }}>
+                <label style={label}>Short description</label>
                 <input style={inp} placeholder="One-line description…" value={draft.desc}
                   onChange={e => setDraft(d => ({ ...d, desc: e.target.value }))} data-testid="input-desc" />
               </div>
 
               <div style={{ gridColumn: "1 / -1" }}>
-                <label style={label}>Your note / commentary (personal thoughts shown to visitors)</label>
-                <textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} placeholder="Write something about this video — why it's worth watching, what you took from it…"
+                <label style={label}>Your commentary (shown to visitors)</label>
+                <textarea style={{ ...inp, minHeight: 80, resize: "vertical" }}
+                  placeholder={`Write something about this ${itemLabel(draft.tag)} — why it's worth your time, what you took from it…`}
                   value={draft.note} onChange={e => setDraft(d => ({ ...d, note: e.target.value }))} data-testid="input-note" />
               </div>
 
-              <div>
-                <label style={label}>Video ID (auto-filled from URL)</label>
-                <input style={{ ...inp, background: "#f9f9f9", color: "#888" }} placeholder="e.g. dQw4w9WgXcQ"
-                  value={draft.videoId} onChange={e => setDraft(d => ({ ...d, videoId: e.target.value }))} data-testid="input-video-id" />
-              </div>
+              {isYouTube(draft.tag) && (
+                <div>
+                  <label style={label}>Video ID (auto-filled from URL)</label>
+                  <input style={{ ...inp, background: "#f9f9f9", color: "#888" }} placeholder="e.g. dQw4w9WgXcQ"
+                    value={draft.videoId} onChange={e => setDraft(d => ({ ...d, videoId: e.target.value }))} data-testid="input-video-id" />
+                </div>
+              )}
 
               <div>
                 <label style={label}>Sort order (lower = first)</label>
@@ -320,7 +340,7 @@ export default function AdminWatchPage() {
             </div>
 
             {/* Preview thumbnail */}
-            {draft.videoId && (
+            {draft.videoId && isYouTube(draft.tag) && (
               <div style={{ marginBottom: 16 }}>
                 <label style={label}>Preview</label>
                 <img src={`https://img.youtube.com/vi/${draft.videoId}/hqdefault.jpg`} alt="thumb"
@@ -331,7 +351,7 @@ export default function AdminWatchPage() {
             <div style={{ display: "flex", gap: 10 }}>
               <button onClick={save} disabled={saving} data-testid="button-save"
                 style={{ fontSize: 13, fontWeight: 700, padding: "9px 20px", borderRadius: 9, border: "none", background: "#111", color: "#fff", cursor: "pointer" }}>
-                {saving ? "Saving…" : editId === "new" ? "Add Video" : "Save Changes"}
+                {saving ? "Saving…" : editId === "new" ? `Add ${draft.tag || "Item"}` : "Save Changes"}
               </button>
               <button onClick={() => setEditId(null)} data-testid="button-cancel"
                 style={{ fontSize: 13, fontWeight: 600, padding: "9px 16px", borderRadius: 9, border: "1px solid #d1d5db", background: "#fff", color: "#555", cursor: "pointer" }}>

@@ -426,12 +426,26 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
     try {
       const videoId = req.query.videoId as string;
       if (!videoId) return res.status(400).json({ message: "videoId required" });
-      const r = await fetch(
-        `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}&format=json`
-      );
-      if (!r.ok) return res.status(r.status).json({ message: "oEmbed fetch failed" });
-      const data = await r.json() as any;
-      res.json({ title: data.title || "", author: data.author_name || "" });
+
+      const [oembedRes, pageRes] = await Promise.all([
+        fetch(`https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}&format=json`),
+        fetch(`https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}`, {
+          headers: { "User-Agent": "Mozilla/5.0 (compatible; HumanAgencyBot/1.0)" },
+        }),
+      ]);
+
+      if (!oembedRes.ok) return res.status(oembedRes.status).json({ message: "oEmbed fetch failed" });
+      const data = await oembedRes.json() as any;
+
+      let desc = "";
+      if (pageRes.ok) {
+        const html = await pageRes.text();
+        const match = html.match(/<meta\s+(?:name|property)="(?:og:description|description)"\s+content="([^"]+)"/i)
+                   || html.match(/<meta\s+content="([^"]+)"\s+(?:name|property)="(?:og:description|description)"/i);
+        if (match) desc = match[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&#39;/g, "'").replace(/&quot;/g, '"');
+      }
+
+      res.json({ title: data.title || "", author: data.author_name || "", desc });
     } catch (e: any) { res.status(500).json({ message: e.message }); }
   });
 

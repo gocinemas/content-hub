@@ -66,7 +66,7 @@ export default function AdminWatchPage() {
     setTimeout(() => setMsg(null), 3200);
   }
 
-  async function fetchOembed(videoId: string): Promise<{ title: string; author: string } | null> {
+  async function fetchOembed(videoId: string): Promise<{ title: string; author: string; desc: string } | null> {
     try {
       const r = await fetch(`/api/watch-items/oembed?videoId=${encodeURIComponent(videoId)}`);
       if (!r.ok) return null;
@@ -140,6 +140,7 @@ export default function AdminWatchPage() {
           ...d,
           title: d.title || meta.title,
           author: d.author || meta.author,
+          desc: d.desc || meta.desc || "",
         }));
       }
       setFetchingMeta(false);
@@ -286,7 +287,7 @@ export default function AdminWatchPage() {
                   placeholder={isYouTube(draft.tag) ? "https://www.youtube.com/watch?v=..." : "https://…"}
                   value={draft.url} onChange={e => handleUrlChange(e.target.value)} data-testid="input-url" />
                 <p style={{ fontSize: 11, color: fetchingMeta ? "#6366f1" : "#888", marginTop: 4 }}>
-                  {fetchingMeta ? "⏳ Fetching title and channel name…" : isYouTube(draft.tag) ? "Paste a YouTube URL — title and channel are auto-filled." : "Paste the link to the article, episode, or post."}
+                  {fetchingMeta ? "⏳ Fetching title, channel and description…" : isYouTube(draft.tag) ? "Paste a YouTube URL — title, channel and description are auto-filled." : "Paste the link to the article, episode, or post."}
                 </p>
               </div>
 
@@ -313,7 +314,9 @@ export default function AdminWatchPage() {
 
               <div style={{ gridColumn: "1 / -1" }}>
                 <label style={label}>Short description</label>
-                <input style={inp} placeholder="One-line description…" value={draft.desc}
+                <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }}
+                  placeholder={isYouTube(draft.tag) ? "Auto-filled from YouTube" : "One-line description…"}
+                  value={draft.desc}
                   onChange={e => setDraft(d => ({ ...d, desc: e.target.value }))} data-testid="input-desc" />
               </div>
 

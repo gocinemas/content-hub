@@ -342,6 +342,7 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
   const [loading, setLoading] = useState(true);
   const [activeIdx, setActiveIdx] = useState(0);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
+  const [cinema, setCinema] = useState(false);
 
   useEffect(() => {
     fetch("/api/watch-items")
@@ -350,11 +351,50 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
       .catch(() => setLoading(false));
   }, []);
 
+  useEffect(() => {
+    if (!cinema) return;
+    const handler = (e: KeyboardEvent) => { if (e.key === "Escape") setCinema(false); };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [cinema]);
+
   const active = items[activeIdx];
   const embedId = active?.videoId;
 
   return (
     <section id="watch" style={{ ...W, padding: M ? "32px 16px" : "40px 32px" }} data-testid="section-watch">
+
+      {/* ── Cinema overlay ── */}
+      {cinema && active && embedId && (
+        <div style={{ position: "fixed", inset: 0, zIndex: 1000, background: "rgba(0,0,0,0.92)", display: "flex", flexDirection: "column" as const, alignItems: "center", justifyContent: "center", padding: M ? 12 : 32 }}
+          onClick={e => { if (e.target === e.currentTarget) setCinema(false); }}>
+          <div style={{ width: "100%", maxWidth: 1100, position: "relative" }}>
+            {/* Close button */}
+            <button onClick={() => setCinema(false)}
+              style={{ position: "absolute", top: -44, right: 0, background: "rgba(255,255,255,0.1)", border: "none", color: "#fff", fontSize: 18, width: 36, height: 36, borderRadius: "50%", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", lineHeight: 1, transition: "background .15s" }}
+              onMouseOver={e => (e.currentTarget.style.background = "rgba(255,255,255,0.2)")}
+              onMouseOut={e => (e.currentTarget.style.background = "rgba(255,255,255,0.1)")}
+              data-testid="button-cinema-close">✕</button>
+            {/* Player */}
+            <div style={{ borderRadius: 14, overflow: "hidden", background: "#000", boxShadow: "0 24px 80px rgba(0,0,0,.6)", aspectRatio: "16/9" }}>
+              <iframe
+                key={`cinema-${embedId}`}
+                src={`https://www.youtube.com/embed/${embedId}?autoplay=1&rel=0`}
+                title={active.title}
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowFullScreen
+                style={{ width: "100%", height: "100%", border: "none", display: "block" }}
+              />
+            </div>
+            {/* Title bar */}
+            <div style={{ marginTop: 16, display: "flex", alignItems: "center", justifyContent: "space-between", gap: 16 }}>
+              <p style={{ fontSize: 16, fontWeight: 700, color: "#fff", margin: 0 }}>{active.title}</p>
+              <a href={active.url} target="_blank" rel="noopener noreferrer"
+                style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", textDecoration: "none", flexShrink: 0, whiteSpace: "nowrap" as const }}>YouTube ↗</a>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ── Header ── */}
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 20 }}>
@@ -376,7 +416,7 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
           <div style={{ flex: "1 1 0", minWidth: 0 }}>
             {active && embedId ? (
               <>
-                <div style={{ borderRadius: 14, overflow: "hidden", background: "#000", boxShadow: "0 4px 24px rgba(0,0,0,0.14)" }}>
+                <div style={{ position: "relative", borderRadius: 14, overflow: "hidden", background: "#000", boxShadow: "0 4px 24px rgba(0,0,0,0.14)" }}>
                   <div style={{ aspectRatio: "16/9" }}>
                     <iframe
                       key={embedId}
@@ -388,6 +428,16 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
                       data-testid="watch-player"
                     />
                   </div>
+                  {/* Cinema mode button */}
+                  <button onClick={() => setCinema(true)}
+                    title="Cinema mode"
+                    data-testid="button-cinema"
+                    style={{ position: "absolute", bottom: 10, right: 10, background: "rgba(0,0,0,0.6)", border: "none", color: "#fff", borderRadius: 6, padding: "5px 8px", cursor: "pointer", fontSize: 13, display: "flex", alignItems: "center", gap: 5, backdropFilter: "blur(4px)", transition: "background .15s" }}
+                    onMouseOver={e => (e.currentTarget.style.background = "rgba(0,0,0,0.85)")}
+                    onMouseOut={e => (e.currentTarget.style.background = "rgba(0,0,0,0.6)")}>
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+                    Cinema
+                  </button>
                 </div>
                 <div style={{ marginTop: 14 }}>
                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 6 }}>

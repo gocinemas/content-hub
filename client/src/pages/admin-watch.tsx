@@ -41,6 +41,8 @@ export default function AdminWatchPage() {
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<number | null>(null);
   const [reordering, setReordering] = useState(false);
+  const [dragIdx, setDragIdx] = useState<number | null>(null);
+  const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
 
   function flash(text: string, ok = true) {
@@ -120,6 +122,34 @@ export default function AdminWatchPage() {
     flash("Deleted");
     setDeleting(null);
     load();
+  }
+
+  async function dropReorder(fromIdx: number, toIdx: number) {
+    if (fromIdx === toIdx) return;
+    setReordering(true);
+    const newItems = [...items];
+    const [moved] = newItems.splice(fromIdx, 1);
+    newItems.splice(toIdx, 0, moved);
+    // Reassign sortOrders 1..n based on new positions
+    const withOrder = newItems.map((item, idx) => ({ ...item, sortOrder: idx + 1 }));
+    setItems(withOrder);
+    try {
+      await Promise.all(
+        withOrder.map(item =>
+          fetch(`/api/watch-items/${item.id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ sortOrder: item.sortOrder }),
+          })
+        )
+      );
+      await load();
+    } catch {
+      flash("Failed to reorder", false);
+      await load();
+    } finally {
+      setReordering(false);
+    }
   }
 
   async function move(i: number, dir: -1 | 1) {
@@ -276,7 +306,13 @@ export default function AdminWatchPage() {
                 const thumb = item.videoId ? `https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg` : null;
                 return (
                   <div key={item.id} data-testid={`watch-item-${item.id}`}
-                    style={{ display: "flex", gap: 16, padding: "16px 20px", borderBottom: i < items.length - 1 ? "1px solid #f3f4f6" : "none", alignItems: "flex-start" }}>
+                    draggable
+                    onDragStart={() => setDragIdx(i)}
+                    onDragOver={e => { e.preventDefault(); setDragOverIdx(i); }}
+                    onDragLeave={() => setDragOverIdx(null)}
+                    onDrop={e => { e.preventDefault(); if (dragIdx !== null) dropReorder(dragIdx, i); setDragIdx(null); setDragOverIdx(null); }}
+                    onDragEnd={() => { setDragIdx(null); setDragOverIdx(null); }}
+                    style={{ display: "flex", gap: 16, padding: "16px 20px", borderBottom: i < items.length - 1 ? "1px solid #f3f4f6" : "none", alignItems: "flex-start", cursor: "grab", background: dragOverIdx === i ? "#f0f9ff" : dragIdx === i ? "#f9fafb" : "#fff", borderLeft: dragOverIdx === i ? "3px solid #3b82f6" : "3px solid transparent", transition: "background .1s, border-color .1s" }}>
                     {thumb && (
                       <img src={thumb} alt={item.title}
                         style={{ width: 120, flexShrink: 0, borderRadius: 8, objectFit: "cover", aspectRatio: "16/9", border: "1px solid #e5e7eb" }} />

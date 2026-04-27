@@ -563,11 +563,19 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
                 const isReadType = ["Article", "Newsletter", "Thread", "Blog", "Book"].includes(tag);
                 const actionText = tag === "Podcast" ? "Listen →" : tag === "Tool" ? "Open →" : "Read →";
 
-                // Parse note into bullet points when lines start with - • * or numbers
+                // Render note: HTML from rich editor, or plain text / bullet list fallback
                 function renderNote(note: string | null) {
                   if (!note) return null;
+                  const isHtml = note.trimStart().startsWith("<");
+                  if (isHtml) {
+                    return (
+                      <div className="rich-note" dangerouslySetInnerHTML={{ __html: note }}
+                        style={{ fontSize: 14, lineHeight: 1.75, color: C.text }} />
+                    );
+                  }
+                  // Plain text fallback — parse bullet lines
                   const lines = note.split("\n").filter(l => l.trim());
-                  const isBulletList = lines.length > 1 && lines.some(l => /^[-•*\d+\.]/.test(l.trim()));
+                  const isBulletList = lines.length > 1 && lines.some(l => /^[-•*\d]/.test(l.trim()));
                   if (isBulletList) {
                     return (
                       <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column" as const, gap: 10 }}>
@@ -576,7 +584,7 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
                           return (
                             <li key={i} style={{ display: "flex", gap: 10, alignItems: "flex-start" }}>
                               <span style={{ width: 6, height: 6, borderRadius: "50%", background: accentColor, flexShrink: 0, marginTop: 7 }} />
-                              <span style={{ fontSize: 14, color: C.text, lineHeight: 1.65, fontWeight: 400 }}>{clean}</span>
+                              <span style={{ fontSize: 14, color: C.text, lineHeight: 1.65 }}>{clean}</span>
                             </li>
                           );
                         })}
@@ -584,9 +592,7 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
                     );
                   }
                   return (
-                    <p style={{ fontSize: 13, color: C.muted, margin: 0, lineHeight: 1.75, fontStyle: "italic", whiteSpace: "pre-wrap" as const }}>
-                      {note}
-                    </p>
+                    <p style={{ fontSize: 13, color: C.muted, margin: 0, lineHeight: 1.75, fontStyle: "italic", whiteSpace: "pre-wrap" as const }}>{note}</p>
                   );
                 }
 

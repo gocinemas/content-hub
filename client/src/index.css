@@ -145,3 +145,17 @@
     background-size: 100% 1px;
   }
 }
+
+/* Rich text note renderer (public display) */
+.rich-note p { margin: 0 0 .55em; }
+.rich-note p:last-child { margin-bottom: 0; }
+.rich-note h2 { font-size: 17px; font-weight: 800; margin: .9em 0 .4em; letter-spacing: -.2px; }
+.rich-note h3 { font-size: 14px; font-weight: 700; margin: .8em 0 .3em; text-transform: uppercase; letter-spacing: .4px; }
+.rich-note ul { margin: .3em 0 .6em 1.1em; padding: 0; }
+.rich-note ol { margin: .3em 0 .6em 1.3em; padding: 0; }
+.rich-note li { margin-bottom: .25em; }
+.rich-note blockquote { border-left: 3px solid #d1d5db; margin: .6em 0; padding: .3em 0 .3em .9em; font-style: italic; opacity: .8; }
+.rich-note strong { font-weight: 700; }
+.rich-note em { font-style: italic; }
+.rich-note s { text-decoration: line-through; }
+.rich-note a { color: #2563eb; text-decoration: underline; }

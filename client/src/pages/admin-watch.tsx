@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
+import RichTextEditor from "../components/RichTextEditor";
 
 type WatchItem = {
   id: number;
@@ -537,9 +538,13 @@ export default function AdminWatchPage() {
                   {/* Note / Commentary */}
                   <div style={{ gridColumn: "1 / -1" }}>
                     <label style={label}>{cfg.noteLabel}</label>
-                    <textarea style={{ ...inp, minHeight: draft.tag === "Article" ? 160 : 90, resize: "vertical" as const }}
+                    <RichTextEditor
+                      key={String(editId)}
+                      value={draft.note}
+                      onChange={html => setDraft(d => ({ ...d, note: html }))}
                       placeholder={cfg.notePlaceholder}
-                      value={draft.note} onChange={e => setDraft(d => ({ ...d, note: e.target.value }))} data-testid="input-note" />
+                      minHeight={["Article", "Newsletter", "Blog"].includes(draft.tag) ? 220 : 140}
+                    />
                   </div>
 
                   {/* YouTube thumbnail preview + video ID */}
@@ -626,9 +631,12 @@ export default function AdminWatchPage() {
                       {item.author && <p style={{ fontSize: 11, fontWeight: 600, color: "#4b5563", margin: "0 0 3px" }}>by {item.author}</p>}
                       {item.desc && <p style={{ fontSize: 12, color: "#777", margin: "0 0 4px" }}>{item.desc}</p>}
                       {item.note && (
-                        <p style={{ fontSize: 12, color: "#555", fontStyle: "italic", margin: "0 0 4px", background: "#f9f9f9", padding: "6px 10px", borderRadius: 7, borderLeft: "3px solid #d1d5db", whiteSpace: "pre-wrap" }}>
-                          {item.note}
-                        </p>
+                        item.note.trimStart().startsWith("<")
+                          ? <div style={{ fontSize: 12, color: "#555", margin: "0 0 4px", background: "#f9f9f9", padding: "6px 10px", borderRadius: 7, borderLeft: "3px solid #d1d5db" }}
+                              dangerouslySetInnerHTML={{ __html: item.note.replace(/<[^>]+>/g, " ").slice(0, 120) + (item.note.length > 120 ? "…" : "") }} />
+                          : <p style={{ fontSize: 12, color: "#555", fontStyle: "italic", margin: "0 0 4px", background: "#f9f9f9", padding: "6px 10px", borderRadius: 7, borderLeft: "3px solid #d1d5db", whiteSpace: "pre-wrap", overflow: "hidden", maxHeight: 56 }}>
+                              {item.note.slice(0, 120)}{item.note.length > 120 ? "…" : ""}
+                            </p>
                       )}
                       <a href={item.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: "#888", textDecoration: "none" }}>{item.url.slice(0, 60)}{item.url.length > 60 ? "…" : ""}</a>
                     </div>

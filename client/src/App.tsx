@@ -18,6 +18,7 @@ import AdminIdeasPage from "@/pages/admin-ideas";
 import AdminAiPeoplePage from "@/pages/admin-ai-people";
 import AdminWatchPage from "@/pages/admin-watch";
 import VisitorsPage from "@/pages/visitors";
+import ShazamPage from "@/pages/shazam";
 
 function Router() {
   return (
@@ -35,6 +36,7 @@ function Router() {
       <Route path="/admin/ai-people" component={AdminAiPeoplePage} />
       <Route path="/admin/watch" component={AdminWatchPage} />
       <Route path="/admin/visitors" component={VisitorsPage} />
+      <Route path="/shazam" component={ShazamPage} />
       <Route component={NotFound} />
     </Switch>
   );

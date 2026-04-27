@@ -462,6 +462,33 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
     }
   });
 
+  /* ── Shazam ── */
+  const SHAZAM_HEADERS = {
+    "x-rapidapi-key": process.env.RAPIDAPI_KEY || "",
+    "x-rapidapi-host": "shazam.p.rapidapi.com",
+  };
+
+  app.get("/api/shazam/search", async (req, res) => {
+    try {
+      const term = (req.query.term as string || "").trim();
+      if (!term) return res.status(400).json({ message: "term is required" });
+      const url = `https://shazam.p.rapidapi.com/v2/search?term=${encodeURIComponent(term)}&locale=en-US&offset=0&limit=20`;
+      const r = await fetch(url, { headers: SHAZAM_HEADERS });
+      if (!r.ok) return res.status(r.status).json({ message: "Shazam API error" });
+      res.json(await r.json());
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
+  app.get("/api/shazam/discover", async (req, res) => {
+    try {
+      const genre = (req.query.genre as string) || "hits 2025";
+      const url = `https://shazam.p.rapidapi.com/v2/search?term=${encodeURIComponent(genre)}&locale=en-US&offset=0&limit=20`;
+      const r = await fetch(url, { headers: SHAZAM_HEADERS });
+      if (!r.ok) return res.status(r.status).json({ message: "Shazam API error" });
+      res.json(await r.json());
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
   /* ── Algolia Indexing ── */
   async function reindexAlgolia() {
     const APP_ID    = "47MUK51V9Q";

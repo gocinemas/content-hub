@@ -380,7 +380,7 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
                   <div style={{ aspectRatio: "16/9" }}>
                     <iframe
                       key={embedId}
-                      src={`https://www.youtube.com/embed/${embedId}?rel=0`}
+                      src={`https://www.youtube.com/embed/${embedId}?autoplay=1&rel=0`}
                       title={active.title}
                       allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                       allowFullScreen

@@ -366,6 +366,21 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
     return () => window.removeEventListener("keydown", handler);
   }, [cinema]);
 
+  useEffect(() => {
+    const handler = (e: KeyboardEvent) => {
+      if (["INPUT", "TEXTAREA", "SELECT"].includes((e.target as HTMLElement)?.tagName)) return;
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        setActiveIdx(i => Math.min(i + 1, items.length - 1));
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        setActiveIdx(i => Math.max(i - 1, 0));
+      }
+    };
+    window.addEventListener("keydown", handler);
+    return () => window.removeEventListener("keydown", handler);
+  }, [items.length]);
+
   const active = items[activeIdx];
   const embedId = active?.videoId;
 
@@ -500,7 +515,10 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
           {/* ── RIGHT: Sidebar playlist (only if >1 item) ── */}
           {items.length > 1 && (
             <div style={{ width: M ? "100%" : 260, flexShrink: 0, display: "flex", flexDirection: "column" as const, gap: 8 }}>
-              <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".8px", textTransform: "uppercase" as const, color: C.faint, margin: "0 0 4px" }}>Up next</p>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "0 0 4px" }}>
+                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".8px", textTransform: "uppercase" as const, color: C.faint, margin: 0 }}>Up next</p>
+                {!M && <span style={{ fontSize: 10, color: C.faint, opacity: 0.6 }}>← → keys</span>}
+              </div>
               {items.map((item, i) => {
                 const thumb = item.videoId ? `https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg` : "";
                 const isActive = i === activeIdx;

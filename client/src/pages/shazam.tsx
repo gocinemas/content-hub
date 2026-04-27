@@ -749,29 +749,70 @@ export default function ShazamPage() {
               </div>
             )}
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {bookmarks.map((b, i) => (
-                <div key={b.id} data-testid={`bookmark-${b.id}`} style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 16px", borderRadius: 14, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
-                  <span style={{ fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.28)", minWidth: 22, textAlign: "right", flexShrink: 0 }}>{i + 1}</span>
-                  {b.artworkUrl ? (
-                    <img src={b.artworkUrl} alt={b.title} style={{ width: 50, height: 50, borderRadius: 10, objectFit: "cover", flexShrink: 0 }} />
-                  ) : (
-                    <div style={{ width: 50, height: 50, borderRadius: 10, background: "rgba(255,255,255,0.1)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>🎵</div>
-                  )}
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 14, fontWeight: 600, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.title}</div>
-                    <div style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.artist}{b.album ? ` · ${b.album}` : ""}</div>
-                    <span style={{ fontSize: 10, color: "rgba(255,255,255,0.25)" }}>
-                      {new Date(b.identifiedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
-                    </span>
+              {bookmarks.map((b, i) => {
+                const bSong: Song = { id: b.shazamId || String(b.id), type: "song", title: b.title, artist: b.artist, album: b.album || "", artworkUrl: b.artworkUrl || "", musicUrl: b.musicUrl || "#", previewUrl: b.previewUrl || "", genre: b.genre || "" };
+                const isActive = player?.songId === bSong.id;
+                const isPlaying = isActive && player?.playing;
+                const spotifyUrl = `https://open.spotify.com/search/${encodeURIComponent(b.title + " " + b.artist)}`;
+                return (
+                  <div key={b.id} data-testid={`bookmark-${b.id}`} style={{ display: "flex", flexDirection: "column", borderRadius: 14, background: isActive ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.04)", border: `1px solid ${isActive ? "rgba(255,255,255,0.18)" : "rgba(255,255,255,0.08)"}`, transition: "all 0.15s" }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 16px" }}>
+                      <span style={{ fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.28)", minWidth: 22, textAlign: "right", flexShrink: 0 }}>{i + 1}</span>
+                      {b.artworkUrl ? (
+                        <img src={b.artworkUrl} alt={b.title} style={{ width: 50, height: 50, borderRadius: 10, objectFit: "cover", flexShrink: 0 }} />
+                      ) : (
+                        <div style={{ width: 50, height: 50, borderRadius: 10, background: "rgba(255,255,255,0.1)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>🎵</div>
+                      )}
+                      <div style={{ flex: 1, minWidth: 0 }}>
+                        <div style={{ fontSize: 14, fontWeight: 600, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.title}</div>
+                        <div style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.artist}{b.album ? ` · ${b.album}` : ""}</div>
+                        <span style={{ fontSize: 10, color: "rgba(255,255,255,0.25)" }}>
+                          {new Date(b.identifiedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                        </span>
+                      </div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+                        {/* Play / Pause preview */}
+                        {b.previewUrl && (
+                          <button data-testid={`button-play-bookmark-${b.id}`}
+                            onClick={() => isPlaying ? pauseTrack() : playTrack(bSong)}
+                            title={isPlaying ? "Pause" : "Play 30s preview"}
+                            style={{ width: 34, height: 34, borderRadius: "50%", border: "none", cursor: "pointer", background: isPlaying ? "#fff" : "rgba(255,255,255,0.14)", color: isPlaying ? "#000" : "#fff", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s", flexShrink: 0 }}>
+                            {isPlaying ? <PauseIcon /> : <PlayIcon />}
+                          </button>
+                        )}
+                        {/* Spotify search */}
+                        <a href={spotifyUrl} target="_blank" rel="noopener noreferrer"
+                          data-testid={`link-spotify-${b.id}`}
+                          title="Search on Spotify / Add to playlist"
+                          style={{ width: 34, height: 34, borderRadius: "50%", background: "rgba(29,185,84,0.15)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, transition: "background 0.15s" }}
+                          onMouseOver={e => ((e.currentTarget as HTMLElement).style.background = "rgba(29,185,84,0.35)")}
+                          onMouseOut={e => ((e.currentTarget as HTMLElement).style.background = "rgba(29,185,84,0.15)")}>
+                          <svg width="15" height="15" viewBox="0 0 24 24" fill="#1DB954"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                        </a>
+                        {/* Apple Music */}
+                        {b.musicUrl && <a href={b.musicUrl} target="_blank" rel="noopener noreferrer" title="Apple Music" style={{ color: "rgba(255,255,255,0.3)", display: "flex", transition: "color 0.15s" }} onMouseOver={e => ((e.currentTarget as HTMLElement).style.color = "#fff")} onMouseOut={e => ((e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.3)")}>
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                        </a>}
+                        <button onClick={() => deleteBookmark(b.id)} title="Remove" style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(255,255,255,0.25)", padding: 4, fontSize: 16, lineHeight: 1, transition: "color 0.15s" }} onMouseOver={e => ((e.currentTarget as HTMLElement).style.color = "#f87171")} onMouseOut={e => ((e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.25)")}>×</button>
+                      </div>
+                    </div>
+                    {/* Progress bar when playing */}
+                    {isActive && player && player.duration > 0 && (
+                      <div style={{ padding: "0 16px 10px", display: "flex", alignItems: "center", gap: 10 }}>
+                        <span style={{ fontSize: 11, color: "rgba(255,255,255,0.35)", minWidth: 30 }}>
+                          {`${Math.floor(player.progress / 60)}:${Math.floor(player.progress % 60).toString().padStart(2, "0")}`}
+                        </span>
+                        <div style={{ flex: 1, height: 3, borderRadius: 2, background: "rgba(255,255,255,0.12)", overflow: "hidden" }}>
+                          <div style={{ height: "100%", width: `${(player.progress / player.duration) * 100}%`, background: "#1DB954", borderRadius: 2, transition: "width 0.5s linear" }} />
+                        </div>
+                        <span style={{ fontSize: 11, color: "rgba(255,255,255,0.35)", minWidth: 30, textAlign: "right" }}>
+                          {`${Math.floor(player.duration / 60)}:${Math.floor(player.duration % 60).toString().padStart(2, "0")}`}
+                        </span>
+                      </div>
+                    )}
                   </div>
-                  <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
-                    {b.musicUrl && <a href={b.musicUrl} target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,0.35)", display: "flex", transition: "color 0.15s" }} onMouseOver={e => ((e.currentTarget as HTMLElement).style.color = "#fff")} onMouseOut={e => ((e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.35)")}>
-                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
-                    </a>}
-                    <button onClick={() => deleteBookmark(b.id)} title="Remove" style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(255,255,255,0.25)", padding: 4, fontSize: 16, lineHeight: 1, transition: "color 0.15s" }} onMouseOver={e => ((e.currentTarget as HTMLElement).style.color = "#f87171")} onMouseOut={e => ((e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.25)")}>×</button>
-                  </div>
-                </div>
-              ))}
+                );
+              })}
             </div>
           </div>
         )}

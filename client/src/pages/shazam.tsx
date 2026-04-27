@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { Link } from "wouter";
 
+/* ── Constants ── */
 const GENRES = [
   { label: "🔥 Hits 2025",   query: "hits 2025" },
   { label: "🎤 Pop",         query: "pop music 2025" },
@@ -14,6 +15,7 @@ const GENRES = [
   { label: "🎬 TV & Film",   query: "tv show soundtrack" },
 ];
 
+/* ── Types ── */
 type Song = {
   id: string;
   title: string;
@@ -26,6 +28,22 @@ type Song = {
   type: "song" | "artist";
 };
 
+type Bookmark = {
+  id: number;
+  title: string;
+  artist: string;
+  album: string | null;
+  artworkUrl: string | null;
+  musicUrl: string | null;
+  previewUrl: string | null;
+  genre: string | null;
+  shazamId: string | null;
+  identifiedAt: string;
+};
+
+type Tab = "identify" | "discover" | "saved";
+
+/* ── Helpers ── */
 function makeArtworkUrl(raw: string, size = 300): string {
   if (!raw) return "";
   return raw.replace("{w}", String(size)).replace("{h}", String(size));
@@ -37,8 +55,7 @@ function parseSongs(data: any): Song[] {
   for (const s of songs) {
     const a = s.attributes || {};
     results.push({
-      id: s.id,
-      type: "song",
+      id: s.id, type: "song",
       title: a.name || "Unknown",
       artist: a.artistName || "",
       album: a.albumName || "",
@@ -53,11 +70,10 @@ function parseSongs(data: any): Song[] {
     for (const ar of artists.slice(0, 12)) {
       const a = ar.attributes || {};
       results.push({
-        id: ar.id,
-        type: "artist",
+        id: ar.id, type: "artist",
         title: a.name || "Unknown",
         artist: a.genreNames?.[0] || "Artist",
-        album: a.editorialNotes?.short || "",
+        album: "",
         artworkUrl: makeArtworkUrl(a.artwork?.url || ""),
         musicUrl: a.url || "#",
         previewUrl: "",
@@ -68,135 +84,108 @@ function parseSongs(data: any): Song[] {
   return results;
 }
 
-/* ── Audio engine (singleton) ── */
-type PlayerState = { songId: string; playing: boolean; progress: number; duration: number };
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = reader.result as string;
+      resolve(result.split(",")[1]); // strip data: prefix
+    };
+    reader.onerror = reject;
+    reader.readAsDataURL(blob);
+  });
+}
 
+/* ── Icons ── */
 function PlayIcon() {
-  return (
-    <svg width="11" height="13" viewBox="0 0 11 13" fill="currentColor">
-      <path d="M0 0L11 6.5L0 13V0Z"/>
-    </svg>
-  );
+  return <svg width="11" height="13" viewBox="0 0 11 13" fill="currentColor"><path d="M0 0L11 6.5L0 13V0Z"/></svg>;
 }
 function PauseIcon() {
+  return <svg width="11" height="13" viewBox="0 0 11 13" fill="currentColor"><rect x="0" y="0" width="4" height="13"/><rect x="7" y="0" width="4" height="13"/></svg>;
+}
+function MicIcon({ size = 28 }: { size?: number }) {
   return (
-    <svg width="11" height="13" viewBox="0 0 11 13" fill="currentColor">
-      <rect x="0" y="0" width="4" height="13"/>
-      <rect x="7" y="0" width="4" height="13"/>
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+      <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+      <line x1="12" y1="19" x2="12" y2="23"/>
+      <line x1="8" y1="23" x2="16" y2="23"/>
+    </svg>
+  );
+}
+function BookmarkIcon({ filled = false }) {
+  return (
+    <svg width="15" height="15" viewBox="0 0 24 24" fill={filled ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2">
+      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>
     </svg>
   );
 }
 
-function SongCard({
-  song, rank, player, onPlay, onPause,
-}: {
-  song: Song;
-  rank?: number;
-  player: PlayerState | null;
-  onPlay: (song: Song) => void;
-  onPause: () => void;
+/* ── Song Card ── */
+function SongCard({ song, rank, player, onPlay, onPause, bookmarked, onBookmark }: {
+  song: Song; rank?: number;
+  player: { songId: string; playing: boolean; progress: number; duration: number } | null;
+  onPlay: (s: Song) => void; onPause: () => void;
+  bookmarked?: boolean; onBookmark?: (s: Song) => void;
 }) {
-  const isActive  = player?.songId === song.id;
+  const isActive = player?.songId === song.id;
   const isPlaying = isActive && player?.playing;
-  const progress  = isActive ? (player?.progress || 0) : 0;
-  const duration  = isActive ? (player?.duration || 0) : 0;
+  const progress = isActive ? (player?.progress || 0) : 0;
+  const duration = isActive ? (player?.duration || 0) : 0;
   const hasPreview = !!song.previewUrl;
-
   function fmt(s: number) {
     if (!s || isNaN(s)) return "0:00";
-    const m = Math.floor(s / 60);
-    const sec = Math.floor(s % 60);
-    return `${m}:${sec.toString().padStart(2, "0")}`;
+    return `${Math.floor(s / 60)}:${Math.floor(s % 60).toString().padStart(2, "0")}`;
   }
-
   return (
-    <div
-      data-testid={`song-card-${song.id}`}
-      style={{
-        display: "flex", flexDirection: "column",
-        borderRadius: 14, overflow: "hidden",
-        background: isActive ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.04)",
-        border: `1px solid ${isActive ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.08)"}`,
-        transition: "background 0.15s, border-color 0.15s",
-      }}
-    >
+    <div data-testid={`song-card-${song.id}`} style={{
+      display: "flex", flexDirection: "column", borderRadius: 14, overflow: "hidden",
+      background: isActive ? "rgba(255,255,255,0.08)" : "rgba(255,255,255,0.04)",
+      border: `1px solid ${isActive ? "rgba(255,255,255,0.2)" : "rgba(255,255,255,0.08)"}`,
+      transition: "all 0.15s",
+    }}>
       <div style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 16px" }}>
-        {rank !== undefined && (
-          <span style={{ fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.28)", minWidth: 22, textAlign: "right", flexShrink: 0 }}>
-            {rank}
-          </span>
-        )}
-
-        {/* Artwork */}
+        {rank !== undefined && <span style={{ fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.28)", minWidth: 22, textAlign: "right", flexShrink: 0 }}>{rank}</span>}
         <div style={{ position: "relative", flexShrink: 0 }}>
           {song.artworkUrl ? (
-            <img src={song.artworkUrl} alt={song.title}
-              style={{ width: 50, height: 50, borderRadius: song.type === "artist" ? "50%" : 10, objectFit: "cover", display: "block" }}
-            />
+            <img src={song.artworkUrl} alt={song.title} style={{ width: 50, height: 50, borderRadius: song.type === "artist" ? "50%" : 10, objectFit: "cover", display: "block" }} />
           ) : (
             <div style={{ width: 50, height: 50, borderRadius: 10, background: "rgba(255,255,255,0.1)", display: "flex", alignItems: "center", justifyContent: "center" }}>
               <span style={{ fontSize: 22 }}>{song.type === "artist" ? "🎤" : "🎵"}</span>
             </div>
           )}
-          {/* Pulse ring when playing */}
-          {isPlaying && (
-            <div style={{ position: "absolute", inset: -3, borderRadius: song.type === "artist" ? "50%" : 13, border: "2px solid rgba(255,255,255,0.5)", animation: "pulse-ring 1.5s ease-out infinite" }} />
-          )}
+          {isPlaying && <div style={{ position: "absolute", inset: -3, borderRadius: song.type === "artist" ? "50%" : 13, border: "2px solid rgba(255,255,255,0.5)", animation: "pulse-ring 1.5s ease-out infinite" }} />}
         </div>
-
-        {/* Info */}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 14, fontWeight: 600, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {song.title}
-          </div>
+          <div style={{ fontSize: 14, fontWeight: 600, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{song.title}</div>
           <div style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {song.artist}{song.album && song.type === "song" ? ` · ${song.album}` : ""}
           </div>
-          {song.genre && (
-            <span style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px", color: "rgba(255,255,255,0.3)" }}>
-              {song.genre}
-            </span>
-          )}
+          {song.genre && <span style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px", color: "rgba(255,255,255,0.3)" }}>{song.genre}</span>}
         </div>
-
-        {/* Controls */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0 }}>
-          {/* Play / Pause */}
+        <div style={{ display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+          {onBookmark && (
+            <button onClick={() => onBookmark(song)} title={bookmarked ? "Bookmarked" : "Save to bookmarks"}
+              style={{ background: "none", border: "none", cursor: "pointer", color: bookmarked ? "#fff" : "rgba(255,255,255,0.35)", padding: 6, display: "flex", transition: "color 0.15s" }}>
+              <BookmarkIcon filled={bookmarked} />
+            </button>
+          )}
           {hasPreview && (
-            <button
-              data-testid={`button-play-${song.id}`}
+            <button data-testid={`button-play-${song.id}`}
               onClick={() => isPlaying ? onPause() : onPlay(song)}
-              title={isPlaying ? "Pause preview" : "Play 30s preview"}
-              style={{
-                width: 36, height: 36, borderRadius: "50%", border: "none", cursor: "pointer",
-                background: isPlaying ? "#fff" : "rgba(255,255,255,0.15)",
-                color: isPlaying ? "#000" : "#fff",
-                display: "flex", alignItems: "center", justifyContent: "center",
-                transition: "background 0.15s, transform 0.1s",
-                flexShrink: 0,
-              }}
-              onMouseOver={e => (e.currentTarget.style.transform = "scale(1.08)")}
-              onMouseOut={e => (e.currentTarget.style.transform = "scale(1)")}
-            >
+              style={{ width: 36, height: 36, borderRadius: "50%", border: "none", cursor: "pointer", background: isPlaying ? "#fff" : "rgba(255,255,255,0.15)", color: isPlaying ? "#000" : "#fff", display: "flex", alignItems: "center", justifyContent: "center", transition: "all 0.15s", flexShrink: 0 }}>
               {isPlaying ? <PauseIcon /> : <PlayIcon />}
             </button>
           )}
-          {/* Apple Music link */}
-          <a href={song.musicUrl} target="_blank" rel="noopener noreferrer"
-            title="Open in Apple Music"
+          <a href={song.musicUrl} target="_blank" rel="noopener noreferrer" title="Apple Music"
             style={{ color: "rgba(255,255,255,0.3)", display: "flex", transition: "color 0.15s" }}
             onMouseOver={e => ((e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.8)")}
             onMouseOut={e => ((e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.3)")}
           >
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
-              <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
-            </svg>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
           </a>
         </div>
       </div>
-
-      {/* Progress bar — only when active */}
       {isActive && duration > 0 && (
         <div style={{ padding: "0 16px 10px", display: "flex", alignItems: "center", gap: 10 }}>
           <span style={{ fontSize: 11, color: "rgba(255,255,255,0.35)", minWidth: 30 }}>{fmt(progress)}</span>
@@ -222,54 +211,28 @@ function SkeletonRow() {
   );
 }
 
-/* ── Now Playing bar ── */
+/* ── Now Playing Bar ── */
 function NowPlayingBar({ song, player, onPause, onResume }: {
-  song: Song; player: PlayerState; onPause: () => void; onResume: () => void;
+  song: Song; player: any; onPause: () => void; onResume: () => void;
 }) {
-  const progress = player.progress || 0;
-  const duration = player.duration || 0;
-  const pct = duration ? (progress / duration) * 100 : 0;
-
+  const pct = player.duration ? (player.progress / player.duration) * 100 : 0;
   return (
-    <div style={{
-      position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 200,
-      background: "rgba(15,15,15,0.95)", backdropFilter: "blur(16px)",
-      borderTop: "1px solid rgba(255,255,255,0.1)",
-      padding: "10px 24px 12px",
-    }}>
-      {/* Progress bar at very top */}
+    <div style={{ position: "fixed", bottom: 0, left: 0, right: 0, zIndex: 200, background: "rgba(15,15,15,0.95)", backdropFilter: "blur(16px)", borderTop: "1px solid rgba(255,255,255,0.1)", padding: "10px 24px 12px" }}>
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: 2, background: "rgba(255,255,255,0.1)" }}>
         <div style={{ height: "100%", width: `${pct}%`, background: "#fff", transition: "width 0.5s linear" }} />
       </div>
-
       <div style={{ maxWidth: 820, margin: "0 auto", display: "flex", alignItems: "center", gap: 14 }}>
-        {song.artworkUrl && (
-          <img src={song.artworkUrl} alt={song.title}
-            style={{ width: 40, height: 40, borderRadius: 8, objectFit: "cover", flexShrink: 0 }}
-          />
-        )}
+        {song.artworkUrl && <img src={song.artworkUrl} alt={song.title} style={{ width: 40, height: 40, borderRadius: 8, objectFit: "cover", flexShrink: 0 }} />}
         <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 13, fontWeight: 600, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {song.title}
-          </div>
-          <div style={{ fontSize: 11, color: "rgba(255,255,255,0.45)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {song.artist} · 30s preview
-          </div>
+          <div style={{ fontSize: 13, fontWeight: 600, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{song.title}</div>
+          <div style={{ fontSize: 11, color: "rgba(255,255,255,0.45)" }}>{song.artist} · 30s preview</div>
         </div>
-        <button
-          onClick={player.playing ? onPause : onResume}
-          style={{
-            width: 38, height: 38, borderRadius: "50%", border: "none",
-            background: "#fff", color: "#000", cursor: "pointer",
-            display: "flex", alignItems: "center", justifyContent: "center",
-            flexShrink: 0,
-          }}
-        >
+        <button onClick={player.playing ? onPause : onResume}
+          style={{ width: 38, height: 38, borderRadius: "50%", border: "none", background: "#fff", color: "#000", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
           {player.playing ? <PauseIcon /> : <PlayIcon />}
         </button>
         <a href={song.musicUrl} target="_blank" rel="noopener noreferrer"
-          style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", textDecoration: "none", flexShrink: 0, fontWeight: 600 }}
-        >
+          style={{ fontSize: 12, color: "rgba(255,255,255,0.45)", textDecoration: "none", flexShrink: 0, fontWeight: 600 }}>
           Apple Music ↗
         </a>
       </div>
@@ -277,32 +240,273 @@ function NowPlayingBar({ song, player, onPause, onResume }: {
   );
 }
 
-/* ── Main page ── */
+/* ── Identify Tab ── */
+type ListenState = "idle" | "requesting" | "recording" | "identifying" | "result" | "no-match" | "error";
+
+function IdentifyTab({ onBookmark }: { onBookmark: (song: Song) => void }) {
+  const [state, setState]       = useState<ListenState>("idle");
+  const [countdown, setCountdown] = useState(5);
+  const [result, setResult]     = useState<Song | null>(null);
+  const [errMsg, setErrMsg]     = useState("");
+  const [saved, setSaved]       = useState(false);
+  const streamRef = useRef<MediaStream | null>(null);
+  const timerRef  = useRef<ReturnType<typeof setInterval>>();
+
+  async function startListening() {
+    setSaved(false);
+    setResult(null);
+    setState("requesting");
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      streamRef.current = stream;
+      setState("recording");
+      setCountdown(5);
+
+      const recorder = new MediaRecorder(stream);
+      const chunks: BlobPart[] = [];
+      recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
+      recorder.onstop = async () => {
+        stream.getTracks().forEach(t => t.stop());
+        setState("identifying");
+        try {
+          const blob = new Blob(chunks, { type: recorder.mimeType });
+          const base64 = await blobToBase64(blob);
+          const res = await fetch("/api/shazam/detect", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ audio: base64 }),
+          });
+          const data = await res.json();
+          if (data.track) {
+            const t = data.track;
+            const song: Song = {
+              id: t.key || "",
+              type: "song",
+              title: t.title || "Unknown",
+              artist: t.subtitle || "",
+              album: t.sections?.[0]?.metadata?.find((m: any) => m.title === "Album")?.text || "",
+              artworkUrl: t.images?.coverarthq || t.images?.coverart || "",
+              musicUrl: t.share?.href || t.hub?.options?.[0]?.actions?.[0]?.uri || "#",
+              previewUrl: t.hub?.actions?.find((a: any) => a.type === "uri")?.uri || "",
+              genre: t.genres?.primary || "",
+            };
+            setResult(song);
+            setState("result");
+          } else {
+            setState("no-match");
+          }
+        } catch {
+          setErrMsg("Identification failed. Please try again.");
+          setState("error");
+        }
+      };
+
+      recorder.start();
+
+      let remaining = 5;
+      timerRef.current = setInterval(() => {
+        remaining -= 1;
+        setCountdown(remaining);
+        if (remaining <= 0) {
+          clearInterval(timerRef.current);
+          recorder.stop();
+        }
+      }, 1000);
+
+    } catch (e: any) {
+      if (e.name === "NotAllowedError") {
+        setErrMsg("Microphone access denied. Please allow microphone access and try again.");
+      } else {
+        setErrMsg("Could not access microphone.");
+      }
+      setState("error");
+    }
+  }
+
+  function reset() {
+    clearInterval(timerRef.current);
+    streamRef.current?.getTracks().forEach(t => t.stop());
+    setState("idle");
+    setResult(null);
+    setCountdown(5);
+    setSaved(false);
+  }
+
+  function handleBookmark() {
+    if (result) { onBookmark(result); setSaved(true); }
+  }
+
+  return (
+    <div style={{ display: "flex", flexDirection: "column", alignItems: "center", padding: "40px 20px" }}>
+      {/* Idle */}
+      {state === "idle" && (
+        <>
+          <p style={{ fontSize: 15, color: "rgba(255,255,255,0.45)", marginBottom: 40, textAlign: "center", maxWidth: 340 }}>
+            Hold your phone or computer near the speaker and tap Listen — Shazam will identify what's playing
+          </p>
+          <button data-testid="button-listen" onClick={startListening}
+            style={{ width: 140, height: 140, borderRadius: "50%", border: "none", background: "linear-gradient(135deg,#1a6fff,#7b2fff)", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, color: "#fff", boxShadow: "0 0 40px rgba(100,100,255,0.3)", transition: "transform 0.15s, box-shadow 0.15s" }}
+            onMouseOver={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1.05)"; (e.currentTarget as HTMLElement).style.boxShadow = "0 0 60px rgba(100,100,255,0.5)"; }}
+            onMouseOut={e => { (e.currentTarget as HTMLElement).style.transform = "scale(1)"; (e.currentTarget as HTMLElement).style.boxShadow = "0 0 40px rgba(100,100,255,0.3)"; }}
+          >
+            <MicIcon size={36} />
+            <span style={{ fontSize: 13, fontWeight: 700 }}>Listen</span>
+          </button>
+        </>
+      )}
+
+      {/* Requesting mic permission */}
+      {state === "requesting" && (
+        <div style={{ textAlign: "center" }}>
+          <div style={{ width: 120, height: 120, borderRadius: "50%", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 24px" }}>
+            <MicIcon size={36} />
+          </div>
+          <p style={{ color: "rgba(255,255,255,0.5)", fontSize: 15 }}>Requesting microphone access…</p>
+        </div>
+      )}
+
+      {/* Recording */}
+      {state === "recording" && (
+        <div style={{ textAlign: "center" }}>
+          <div style={{ position: "relative", width: 140, height: 140, margin: "0 auto 28px" }}>
+            <div style={{ position: "absolute", inset: 0, borderRadius: "50%", background: "linear-gradient(135deg,#1a6fff,#7b2fff)", animation: "mic-pulse 1s ease-in-out infinite" }} />
+            <div style={{ position: "absolute", inset: -12, borderRadius: "50%", border: "2px solid rgba(100,100,255,0.4)", animation: "ring-out 1s ease-out infinite" }} />
+            <div style={{ position: "absolute", inset: -24, borderRadius: "50%", border: "2px solid rgba(100,100,255,0.2)", animation: "ring-out 1s ease-out infinite 0.3s" }} />
+            <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", color: "#fff" }}>
+              <MicIcon size={32} />
+              <span style={{ fontSize: 28, fontWeight: 800, marginTop: 4 }}>{countdown}</span>
+            </div>
+          </div>
+          <p style={{ color: "#fff", fontWeight: 600, fontSize: 16, marginBottom: 8 }}>Listening…</p>
+          <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 13 }}>Hold near the speaker</p>
+          <button onClick={reset} style={{ marginTop: 24, background: "none", border: "1px solid rgba(255,255,255,0.2)", borderRadius: 20, color: "rgba(255,255,255,0.5)", padding: "8px 20px", cursor: "pointer", fontSize: 13, fontFamily: "Inter, sans-serif" }}>Cancel</button>
+        </div>
+      )}
+
+      {/* Identifying */}
+      {state === "identifying" && (
+        <div style={{ textAlign: "center" }}>
+          <div style={{ width: 120, height: 120, borderRadius: "50%", background: "rgba(255,255,255,0.06)", border: "2px solid rgba(255,255,255,0.15)", display: "flex", alignItems: "center", justifyContent: "center", margin: "0 auto 24px", animation: "spin 1s linear infinite" }}>
+            <span style={{ fontSize: 36 }}>🎵</span>
+          </div>
+          <p style={{ color: "#fff", fontWeight: 600, fontSize: 16, marginBottom: 8 }}>Identifying…</p>
+          <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 13 }}>Checking the Shazam database</p>
+        </div>
+      )}
+
+      {/* No match */}
+      {state === "no-match" && (
+        <div style={{ textAlign: "center" }}>
+          <div style={{ fontSize: 56, marginBottom: 20 }}>🤷</div>
+          <p style={{ color: "#fff", fontWeight: 700, fontSize: 18, marginBottom: 8 }}>No match found</p>
+          <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 14, marginBottom: 28, maxWidth: 300 }}>
+            Make sure the music is clearly audible and try again
+          </p>
+          <button onClick={reset} style={{ background: "rgba(255,255,255,0.1)", border: "none", borderRadius: 24, color: "#fff", padding: "12px 28px", cursor: "pointer", fontSize: 14, fontWeight: 600, fontFamily: "Inter, sans-serif" }}>Try Again</button>
+        </div>
+      )}
+
+      {/* Error */}
+      {state === "error" && (
+        <div style={{ textAlign: "center" }}>
+          <div style={{ fontSize: 48, marginBottom: 20 }}>⚠️</div>
+          <p style={{ color: "#fff", fontWeight: 700, fontSize: 16, marginBottom: 8 }}>Something went wrong</p>
+          <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 14, marginBottom: 28, maxWidth: 320 }}>{errMsg}</p>
+          <button onClick={reset} style={{ background: "rgba(255,255,255,0.1)", border: "none", borderRadius: 24, color: "#fff", padding: "12px 28px", cursor: "pointer", fontSize: 14, fontWeight: 600, fontFamily: "Inter, sans-serif" }}>Try Again</button>
+        </div>
+      )}
+
+      {/* Result */}
+      {state === "result" && result && (
+        <div style={{ width: "100%", maxWidth: 480, textAlign: "center" }}>
+          <div style={{ fontSize: 13, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", marginBottom: 24 }}>
+            ✅ Match Found
+          </div>
+          {result.artworkUrl && (
+            <img src={result.artworkUrl} alt={result.title} style={{ width: 160, height: 160, borderRadius: 20, objectFit: "cover", marginBottom: 20, boxShadow: "0 20px 60px rgba(0,0,0,0.5)" }} />
+          )}
+          <h2 style={{ fontSize: 26, fontWeight: 800, margin: "0 0 6px", color: "#fff" }}>{result.title}</h2>
+          <p style={{ fontSize: 16, color: "rgba(255,255,255,0.6)", margin: "0 0 4px" }}>{result.artist}</p>
+          {result.album && <p style={{ fontSize: 13, color: "rgba(255,255,255,0.35)", margin: "0 0 4px" }}>{result.album}</p>}
+          {result.genre && <p style={{ fontSize: 11, fontWeight: 700, textTransform: "uppercase", letterSpacing: "1px", color: "rgba(255,255,255,0.3)", margin: "0 0 28px" }}>{result.genre}</p>}
+
+          <div style={{ display: "flex", gap: 12, justifyContent: "center", flexWrap: "wrap" }}>
+            <button onClick={handleBookmark}
+              style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 24px", borderRadius: 24, border: "none", background: saved ? "rgba(255,255,255,0.2)" : "#fff", color: saved ? "#fff" : "#000", cursor: saved ? "default" : "pointer", fontWeight: 700, fontSize: 14, fontFamily: "Inter, sans-serif", transition: "all 0.2s" }}>
+              <BookmarkIcon filled={saved} />
+              {saved ? "Saved!" : "Save to Bookmarks"}
+            </button>
+            {result.musicUrl && (
+              <a href={result.musicUrl} target="_blank" rel="noopener noreferrer"
+                style={{ display: "flex", alignItems: "center", gap: 8, padding: "12px 24px", borderRadius: 24, border: "1px solid rgba(255,255,255,0.2)", color: "#fff", textDecoration: "none", fontWeight: 600, fontSize: 14 }}>
+                Apple Music ↗
+              </a>
+            )}
+          </div>
+          <button onClick={reset} style={{ marginTop: 20, background: "none", border: "none", color: "rgba(255,255,255,0.4)", fontSize: 13, cursor: "pointer", fontFamily: "Inter, sans-serif" }}>
+            Listen Again
+          </button>
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* ── Main Page ── */
 export default function ShazamPage() {
+  const [tab, setTab]                       = useState<Tab>("identify");
   const [query, setQuery]                   = useState("");
   const [searchResults, setSearchResults]   = useState<Song[]>([]);
   const [discover, setDiscover]             = useState<Song[]>([]);
+  const [bookmarks, setBookmarks]           = useState<Bookmark[]>([]);
   const [genre, setGenre]                   = useState(GENRES[0].query);
   const [searching, setSearching]           = useState(false);
-  const [loadingDiscover, setLoadingDiscover] = useState(true);
+  const [loadingDiscover, setLoadingDiscover] = useState(false);
+  const [loadingBookmarks, setLoadingBookmarks] = useState(false);
   const [searchError, setSearchError]       = useState("");
   const [discoverError, setDiscoverError]   = useState("");
   const [hasSearched, setHasSearched]       = useState(false);
+  const [player, setPlayer]                 = useState<{ songId: string; playing: boolean; progress: number; duration: number } | null>(null);
+  const [nowPlaying, setNowPlaying]         = useState<Song | null>(null);
+  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const rafRef   = useRef<number>();
 
-  // Player state
-  const [player, setPlayer]     = useState<PlayerState | null>(null);
-  const [nowPlaying, setNowPlaying] = useState<Song | null>(null);
-  const audioRef  = useRef<HTMLAudioElement | null>(null);
-  const timerRef  = useRef<ReturnType<typeof setTimeout>>();
-  const rafRef    = useRef<number>();
+  useEffect(() => {
+    if (tab === "discover" && discover.length === 0) fetchDiscover(genre);
+    if (tab === "saved") fetchBookmarks();
+  }, [tab]);
 
-  useEffect(() => { fetchDiscover(genre); }, [genre]);
+  useEffect(() => {
+    if (tab === "discover") fetchDiscover(genre);
+  }, [genre]);
 
-  // Cleanup on unmount
   useEffect(() => () => {
     audioRef.current?.pause();
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
   }, []);
+
+  async function fetchBookmarks() {
+    setLoadingBookmarks(true);
+    const res = await fetch("/api/shazam/bookmarks");
+    const data = await res.json();
+    setBookmarks(data);
+    setLoadingBookmarks(false);
+  }
+
+  async function saveBookmark(song: Song) {
+    await fetch("/api/shazam/bookmarks", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: song.title, artist: song.artist, album: song.album, artworkUrl: song.artworkUrl, musicUrl: song.musicUrl, previewUrl: song.previewUrl, genre: song.genre, shazamId: song.id }),
+    });
+    fetchBookmarks();
+  }
+
+  async function deleteBookmark(id: number) {
+    await fetch(`/api/shazam/bookmarks/${id}`, { method: "DELETE" });
+    setBookmarks(b => b.filter(x => x.id !== id));
+  }
 
   function tickProgress() {
     const audio = audioRef.current;
@@ -313,31 +517,15 @@ export default function ShazamPage() {
 
   const playTrack = useCallback((song: Song) => {
     if (!song.previewUrl) return;
-
-    // Stop existing
-    if (audioRef.current) {
-      audioRef.current.pause();
-      audioRef.current.src = "";
-    }
+    if (audioRef.current) { audioRef.current.pause(); audioRef.current.src = ""; }
     if (rafRef.current) cancelAnimationFrame(rafRef.current);
-
     const audio = new Audio(song.previewUrl);
     audioRef.current = audio;
-
     setNowPlaying(song);
     setPlayer({ songId: song.id, playing: true, progress: 0, duration: 0 });
-
-    audio.addEventListener("loadedmetadata", () => {
-      setPlayer(p => p ? { ...p, duration: audio.duration } : p);
-    });
-    audio.addEventListener("ended", () => {
-      setPlayer(p => p ? { ...p, playing: false, progress: 0 } : p);
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    });
-
-    audio.play().then(() => {
-      rafRef.current = requestAnimationFrame(tickProgress);
-    }).catch(() => {});
+    audio.addEventListener("loadedmetadata", () => setPlayer(p => p ? { ...p, duration: audio.duration } : p));
+    audio.addEventListener("ended", () => { setPlayer(p => p ? { ...p, playing: false, progress: 0 } : p); if (rafRef.current) cancelAnimationFrame(rafRef.current); });
+    audio.play().then(() => { rafRef.current = requestAnimationFrame(tickProgress); }).catch(() => {});
   }, []);
 
   const pauseTrack = useCallback(() => {
@@ -347,24 +535,16 @@ export default function ShazamPage() {
   }, []);
 
   const resumeTrack = useCallback(() => {
-    audioRef.current?.play().then(() => {
-      setPlayer(p => p ? { ...p, playing: true } : p);
-      rafRef.current = requestAnimationFrame(tickProgress);
-    }).catch(() => {});
+    audioRef.current?.play().then(() => { setPlayer(p => p ? { ...p, playing: true } : p); rafRef.current = requestAnimationFrame(tickProgress); }).catch(() => {});
   }, []);
 
   async function fetchDiscover(g: string) {
-    setLoadingDiscover(true);
-    setDiscoverError("");
+    setLoadingDiscover(true); setDiscoverError("");
     try {
       const res = await fetch(`/api/shazam/discover?genre=${encodeURIComponent(g)}`);
-      const data = await res.json();
-      setDiscover(parseSongs(data));
-    } catch {
-      setDiscoverError("Could not load discover results.");
-    } finally {
-      setLoadingDiscover(false);
-    }
+      setDiscover(parseSongs(await res.json()));
+    } catch { setDiscoverError("Could not load discover results."); }
+    finally { setLoadingDiscover(false); }
   }
 
   function handleQueryChange(val: string) {
@@ -375,18 +555,12 @@ export default function ShazamPage() {
   }
 
   async function doSearch(term: string) {
-    setSearching(true);
-    setSearchError("");
-    setHasSearched(true);
+    setSearching(true); setSearchError(""); setHasSearched(true);
     try {
       const res = await fetch(`/api/shazam/search?term=${encodeURIComponent(term)}`);
-      const data = await res.json();
-      setSearchResults(parseSongs(data));
-    } catch {
-      setSearchError("Search failed. Please try again.");
-    } finally {
-      setSearching(false);
-    }
+      setSearchResults(parseSongs(await res.json()));
+    } catch { setSearchError("Search failed. Please try again."); }
+    finally { setSearching(false); }
   }
 
   function handleSubmit(e: React.FormEvent) {
@@ -395,152 +569,161 @@ export default function ShazamPage() {
     if (query.trim()) doSearch(query);
   }
 
-  const showSearch = query.trim().length > 0;
-  const hasPlayer  = !!nowPlaying && !!player;
+  const bookmarkedIds = new Set(bookmarks.map(b => b.shazamId).filter(Boolean));
+  const hasPlayer = !!nowPlaying && !!player;
+
+  const TAB_STYLE = (active: boolean) => ({
+    flex: 1, padding: "11px 0", background: "none", border: "none",
+    borderBottom: `2px solid ${active ? "#fff" : "transparent"}`,
+    color: active ? "#fff" : "rgba(255,255,255,0.4)",
+    fontWeight: active ? 700 : 500, fontSize: 14, cursor: "pointer",
+    fontFamily: "Inter, sans-serif", transition: "color 0.15s",
+  });
 
   return (
     <div style={{ minHeight: "100vh", background: "#0f0f0f", fontFamily: "Inter, sans-serif", color: "#fff" }}>
       {/* Header */}
       <div style={{ padding: "18px 24px", borderBottom: "1px solid rgba(255,255,255,0.07)", display: "flex", alignItems: "center", gap: 14 }}>
         <Link href="/" style={{ color: "rgba(255,255,255,0.4)", textDecoration: "none", fontSize: 13, display: "flex", alignItems: "center", gap: 6 }}>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-            <path d="M19 12H5M12 19l-7-7 7-7"/>
-          </svg>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
           Home
         </Link>
         <span style={{ color: "rgba(255,255,255,0.15)" }}>·</span>
         <span style={{ fontSize: 15, fontWeight: 700 }}>🎵 Shazam Explorer</span>
       </div>
 
-      <div style={{ maxWidth: 820, margin: "0 auto", padding: `44px 20px ${hasPlayer ? "120px" : "80px"}` }}>
-        {/* Hero */}
-        <div style={{ textAlign: "center", marginBottom: 44 }}>
-          <div style={{ fontSize: 44, marginBottom: 14 }}>🎵</div>
-          <h1 style={{ fontSize: "clamp(26px, 5vw, 40px)", fontWeight: 800, margin: "0 0 10px", letterSpacing: "-0.5px" }}>
-            Shazam Explorer
-          </h1>
-          <p style={{ fontSize: 15, color: "rgba(255,255,255,0.42)", margin: 0 }}>
-            Search any song, artist or TV show — then hit ▶ to preview right here
-          </p>
+      <div style={{ maxWidth: 820, margin: "0 auto", padding: `0 20px ${hasPlayer ? "120px" : "60px"}` }}>
+        {/* Tabs */}
+        <div style={{ display: "flex", borderBottom: "1px solid rgba(255,255,255,0.08)", marginBottom: 0 }}>
+          <button style={TAB_STYLE(tab === "identify")} onClick={() => setTab("identify")} data-testid="tab-identify">🎤 Identify</button>
+          <button style={TAB_STYLE(tab === "discover")} onClick={() => setTab("discover")} data-testid="tab-discover">🔍 Discover</button>
+          <button style={TAB_STYLE(tab === "saved")} onClick={() => setTab("saved")} data-testid="tab-saved">🔖 Saved {bookmarks.length > 0 ? `(${bookmarks.length})` : ""}</button>
         </div>
 
-        {/* Search bar */}
-        <form onSubmit={handleSubmit} style={{ marginBottom: 44 }}>
-          <div style={{ position: "relative" }}>
-            <div style={{ position: "absolute", left: 18, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
-              {searching ? (
-                <div style={{ width: 16, height: 16, border: "2px solid rgba(255,255,255,0.15)", borderTopColor: "#fff", borderRadius: "50%", animation: "spin 0.7s linear infinite" }} />
-              ) : (
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.38)" strokeWidth="2.5">
-                  <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
-                </svg>
-              )}
-            </div>
-            <input
-              data-testid="input-shazam-search"
-              value={query}
-              onChange={e => handleQueryChange(e.target.value)}
-              placeholder="Search songs, artists, albums, TV show soundtracks…"
-              style={{
-                width: "100%", boxSizing: "border-box",
-                padding: "17px 17px 17px 50px", fontSize: 15,
-                fontFamily: "Inter, sans-serif",
-                background: "rgba(255,255,255,0.06)",
-                border: "1px solid rgba(255,255,255,0.11)",
-                borderRadius: 16, color: "#fff", outline: "none",
-                transition: "border-color 0.15s",
-              }}
-              onFocus={e => (e.target.style.borderColor = "rgba(255,255,255,0.32)")}
-              onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.11)")}
-            />
-            {query && (
-              <button type="button"
-                onClick={() => { setQuery(""); setSearchResults([]); setHasSearched(false); }}
-                style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "rgba(255,255,255,0.4)", cursor: "pointer", fontSize: 20, lineHeight: 1, padding: 4 }}
-              >×</button>
-            )}
-          </div>
-        </form>
+        {/* ── Identify Tab ── */}
+        {tab === "identify" && <IdentifyTab onBookmark={saveBookmark} />}
 
-        {/* Search Results */}
-        {showSearch && (
-          <div style={{ marginBottom: 52 }}>
-            <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", marginBottom: 16 }}>
-              {searching ? "Searching…" : searchError ? "Error" : `Results for "${query}"`}
-            </p>
-            {searchError && <p style={{ color: "#f87171", fontSize: 14 }}>{searchError}</p>}
-            {!searching && !searchError && hasSearched && searchResults.length === 0 && (
-              <p style={{ color: "rgba(255,255,255,0.3)", fontSize: 14 }}>No results — try a different search.</p>
-            )}
-            {searching && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {Array.from({ length: 6 }).map((_, i) => <SkeletonRow key={i} />)}
+        {/* ── Discover Tab ── */}
+        {tab === "discover" && (
+          <div style={{ paddingTop: 28 }}>
+            {/* Search bar */}
+            <form onSubmit={handleSubmit} style={{ marginBottom: 28 }}>
+              <div style={{ position: "relative" }}>
+                <div style={{ position: "absolute", left: 18, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
+                  {searching ? (
+                    <div style={{ width: 16, height: 16, border: "2px solid rgba(255,255,255,0.15)", borderTopColor: "#fff", borderRadius: "50%", animation: "spin 0.7s linear infinite" }} />
+                  ) : (
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.38)" strokeWidth="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                  )}
+                </div>
+                <input data-testid="input-shazam-search" value={query} onChange={e => handleQueryChange(e.target.value)}
+                  placeholder="Search songs, artists, albums, TV show soundtracks…"
+                  style={{ width: "100%", boxSizing: "border-box", padding: "15px 15px 15px 50px", fontSize: 15, fontFamily: "Inter, sans-serif", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.11)", borderRadius: 16, color: "#fff", outline: "none" }}
+                  onFocus={e => (e.target.style.borderColor = "rgba(255,255,255,0.32)")}
+                  onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.11)")}
+                />
+                {query && <button type="button" onClick={() => { setQuery(""); setSearchResults([]); setHasSearched(false); }} style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "rgba(255,255,255,0.4)", cursor: "pointer", fontSize: 20, lineHeight: 1, padding: 4 }}>×</button>}
+              </div>
+            </form>
+
+            {/* Search results */}
+            {query.trim() && (
+              <div style={{ marginBottom: 36 }}>
+                <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", marginBottom: 14 }}>
+                  {searching ? "Searching…" : `Results for "${query}"`}
+                </p>
+                {searchError && <p style={{ color: "#f87171", fontSize: 14 }}>{searchError}</p>}
+                {!searching && hasSearched && searchResults.length === 0 && !searchError && <p style={{ color: "rgba(255,255,255,0.3)", fontSize: 14 }}>No results — try a different search.</p>}
+                {searching ? Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />) : (
+                  <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                    {searchResults.map((song, i) => (
+                      <SongCard key={song.id + i} song={song} rank={i + 1} player={player} onPlay={playTrack} onPause={pauseTrack}
+                        bookmarked={bookmarkedIds.has(song.id)} onBookmark={saveBookmark} />
+                    ))}
+                  </div>
+                )}
               </div>
             )}
-            {!searching && (
-              <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                {searchResults.map((song, i) => (
-                  <SongCard key={song.id + i} song={song} rank={i + 1}
-                    player={player} onPlay={playTrack} onPause={pauseTrack} />
-                ))}
-              </div>
+
+            {/* Genre pills */}
+            {!query.trim() && (
+              <>
+                <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", marginBottom: 14 }}>Discover by Genre</p>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
+                  {GENRES.map(g => (
+                    <button key={g.query} onClick={() => setGenre(g.query)}
+                      style={{ padding: "7px 14px", borderRadius: 20, fontSize: 12, fontWeight: 600, border: "1px solid", borderColor: genre === g.query ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.1)", background: genre === g.query ? "rgba(255,255,255,0.11)" : "transparent", color: genre === g.query ? "#fff" : "rgba(255,255,255,0.42)", cursor: "pointer", transition: "all 0.15s", fontFamily: "Inter, sans-serif" }}>
+                      {g.label}
+                    </button>
+                  ))}
+                </div>
+                {discoverError && <p style={{ color: "#f87171", fontSize: 14 }}>{discoverError}</p>}
+                <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+                  {loadingDiscover ? Array.from({ length: 10 }).map((_, i) => <SkeletonRow key={i} />) :
+                    discover.map((song, i) => (
+                      <SongCard key={song.id + i} song={song} rank={i + 1} player={player} onPlay={playTrack} onPause={pauseTrack}
+                        bookmarked={bookmarkedIds.has(song.id)} onBookmark={saveBookmark} />
+                    ))
+                  }
+                </div>
+              </>
             )}
           </div>
         )}
 
-        {/* Discover */}
-        <div>
-          <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", marginBottom: 16 }}>
-            Discover
-          </p>
-          <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 22 }}>
-            {GENRES.map(g => (
-              <button key={g.query} data-testid={`button-genre-${g.query}`}
-                onClick={() => setGenre(g.query)}
-                style={{
-                  padding: "7px 14px", borderRadius: 20, fontSize: 12, fontWeight: 600,
-                  border: "1px solid",
-                  borderColor: genre === g.query ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.1)",
-                  background: genre === g.query ? "rgba(255,255,255,0.11)" : "transparent",
-                  color: genre === g.query ? "#fff" : "rgba(255,255,255,0.42)",
-                  cursor: "pointer", transition: "all 0.15s", fontFamily: "Inter, sans-serif",
-                }}
-              >{g.label}</button>
-            ))}
-          </div>
-
-          {discoverError && <p style={{ color: "#f87171", fontSize: 14 }}>{discoverError}</p>}
-
-          {loadingDiscover ? (
+        {/* ── Saved Tab ── */}
+        {tab === "saved" && (
+          <div style={{ paddingTop: 28 }}>
+            <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", marginBottom: 18 }}>
+              Saved Songs
+            </p>
+            {loadingBookmarks && Array.from({ length: 4 }).map((_, i) => <SkeletonRow key={i} />)}
+            {!loadingBookmarks && bookmarks.length === 0 && (
+              <div style={{ textAlign: "center", padding: "48px 20px" }}>
+                <div style={{ fontSize: 48, marginBottom: 16 }}>🔖</div>
+                <p style={{ color: "rgba(255,255,255,0.4)", fontSize: 15 }}>No saved songs yet</p>
+                <p style={{ color: "rgba(255,255,255,0.25)", fontSize: 13 }}>Use Identify to recognise songs, then save them here</p>
+              </div>
+            )}
             <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {Array.from({ length: 10 }).map((_, i) => <SkeletonRow key={i} />)}
-            </div>
-          ) : (
-            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-              {discover.length === 0 && !discoverError && (
-                <p style={{ color: "rgba(255,255,255,0.3)", fontSize: 14 }}>No results for this genre.</p>
-              )}
-              {discover.map((song, i) => (
-                <SongCard key={song.id + i} song={song} rank={i + 1}
-                  player={player} onPlay={playTrack} onPause={pauseTrack} />
+              {bookmarks.map((b, i) => (
+                <div key={b.id} data-testid={`bookmark-${b.id}`} style={{ display: "flex", alignItems: "center", gap: 14, padding: "12px 16px", borderRadius: 14, background: "rgba(255,255,255,0.04)", border: "1px solid rgba(255,255,255,0.08)" }}>
+                  <span style={{ fontSize: 13, fontWeight: 700, color: "rgba(255,255,255,0.28)", minWidth: 22, textAlign: "right", flexShrink: 0 }}>{i + 1}</span>
+                  {b.artworkUrl ? (
+                    <img src={b.artworkUrl} alt={b.title} style={{ width: 50, height: 50, borderRadius: 10, objectFit: "cover", flexShrink: 0 }} />
+                  ) : (
+                    <div style={{ width: 50, height: 50, borderRadius: 10, background: "rgba(255,255,255,0.1)", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", fontSize: 22 }}>🎵</div>
+                  )}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 14, fontWeight: 600, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.title}</div>
+                    <div style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{b.artist}{b.album ? ` · ${b.album}` : ""}</div>
+                    <span style={{ fontSize: 10, color: "rgba(255,255,255,0.25)" }}>
+                      {new Date(b.identifiedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}
+                    </span>
+                  </div>
+                  <div style={{ display: "flex", gap: 8, flexShrink: 0 }}>
+                    {b.musicUrl && <a href={b.musicUrl} target="_blank" rel="noopener noreferrer" style={{ color: "rgba(255,255,255,0.35)", display: "flex", transition: "color 0.15s" }} onMouseOver={e => ((e.currentTarget as HTMLElement).style.color = "#fff")} onMouseOut={e => ((e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.35)")}>
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/></svg>
+                    </a>}
+                    <button onClick={() => deleteBookmark(b.id)} title="Remove" style={{ background: "none", border: "none", cursor: "pointer", color: "rgba(255,255,255,0.25)", padding: 4, fontSize: 16, lineHeight: 1, transition: "color 0.15s" }} onMouseOver={e => ((e.currentTarget as HTMLElement).style.color = "#f87171")} onMouseOut={e => ((e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.25)")}>×</button>
+                  </div>
+                </div>
               ))}
             </div>
-          )}
-        </div>
+          </div>
+        )}
       </div>
 
       {/* Now Playing bar */}
       {hasPlayer && nowPlaying && (
-        <NowPlayingBar song={nowPlaying} player={player!}
-          onPause={pauseTrack} onResume={resumeTrack} />
+        <NowPlayingBar song={nowPlaying} player={player!} onPause={pauseTrack} onResume={resumeTrack} />
       )}
 
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }
-        @keyframes pulse-ring {
-          0%   { opacity: 0.8; transform: scale(1); }
-          100% { opacity: 0;   transform: scale(1.3); }
-        }
+        @keyframes pulse-ring { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.3); } }
+        @keyframes mic-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+        @keyframes ring-out { 0% { opacity: 0.6; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
         ::placeholder { color: rgba(255,255,255,0.28); }
       `}</style>
     </div>

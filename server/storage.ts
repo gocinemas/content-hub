@@ -9,8 +9,10 @@ import {
   type AiPerson, type InsertAiPerson,
   type InsertVisitorLocation, type VisitorLocation,
   type WatchItem, type InsertWatchItem,
+  type ShazamBookmark, type InsertShazamBookmark,
   users, leads, articles, caseStudies, knowledgeItems, newsletterSubscribers,
   conversations, messages, unansweredQueries, ideas, visitorLocations, aiPeople, watchItems,
+  shazamBookmarks,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, or, ilike, desc } from "drizzle-orm";
@@ -52,6 +54,9 @@ export interface IStorage {
   createWatchItem(item: InsertWatchItem): Promise<WatchItem>;
   updateWatchItem(id: number, data: Partial<InsertWatchItem>): Promise<WatchItem>;
   deleteWatchItem(id: number): Promise<void>;
+  getShazamBookmarks(): Promise<ShazamBookmark[]>;
+  createShazamBookmark(item: InsertShazamBookmark): Promise<ShazamBookmark>;
+  deleteShazamBookmark(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -228,6 +233,19 @@ export class DatabaseStorage implements IStorage {
 
   async deleteWatchItem(id: number): Promise<void> {
     await db.delete(watchItems).where(eq(watchItems.id, id));
+  }
+
+  async getShazamBookmarks(): Promise<ShazamBookmark[]> {
+    return db.select().from(shazamBookmarks).orderBy(desc(shazamBookmarks.identifiedAt));
+  }
+
+  async createShazamBookmark(item: InsertShazamBookmark): Promise<ShazamBookmark> {
+    const [created] = await db.insert(shazamBookmarks).values(item).returning();
+    return created;
+  }
+
+  async deleteShazamBookmark(id: number): Promise<void> {
+    await db.delete(shazamBookmarks).where(eq(shazamBookmarks.id, id));
   }
 }
 

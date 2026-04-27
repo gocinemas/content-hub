@@ -7,6 +7,7 @@ import {
   insertIdeaSchema,
   insertAiPersonSchema,
   insertWatchItemSchema,
+  insertShazamBookmarkSchema,
 } from "@shared/schema";
 import OpenAI from "openai";
 
@@ -486,6 +487,39 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
       const r = await fetch(url, { headers: SHAZAM_HEADERS });
       if (!r.ok) return res.status(r.status).json({ message: "Shazam API error" });
       res.json(await r.json());
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
+  app.post("/api/shazam/detect", async (req, res) => {
+    try {
+      const { audio } = req.body as { audio: string };
+      if (!audio) return res.status(400).json({ message: "audio (base64) required" });
+      const r = await fetch("https://shazam.p.rapidapi.com/songs/detect", {
+        method: "POST",
+        headers: { ...SHAZAM_HEADERS, "Content-Type": "text/plain" },
+        body: audio,
+      });
+      if (!r.ok) return res.status(r.status).json({ message: "Shazam detect error" });
+      res.json(await r.json());
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
+  app.get("/api/shazam/bookmarks", async (_req, res) => {
+    try { res.json(await storage.getShazamBookmarks()); }
+    catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
+  app.post("/api/shazam/bookmarks", async (req, res) => {
+    try {
+      const parsed = insertShazamBookmarkSchema.parse(req.body);
+      res.status(201).json(await storage.createShazamBookmark(parsed));
+    } catch (e: any) { res.status(400).json({ message: e.message }); }
+  });
+
+  app.delete("/api/shazam/bookmarks/:id", async (req, res) => {
+    try {
+      await storage.deleteShazamBookmark(parseInt(req.params.id));
+      res.json({ ok: true });
     } catch (e: any) { res.status(500).json({ message: e.message }); }
   });
 

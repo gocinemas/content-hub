@@ -173,3 +173,20 @@ export const visitorLocations = pgTable("visitor_locations", {
 export const insertVisitorLocationSchema = createInsertSchema(visitorLocations).omit({ id: true, visitedAt: true });
 export type InsertVisitorLocation = z.infer<typeof insertVisitorLocationSchema>;
 export type VisitorLocation = typeof visitorLocations.$inferSelect;
+
+export const shazamBookmarks = pgTable("shazam_bookmarks", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  artist: text("artist").notNull(),
+  album: text("album"),
+  artworkUrl: text("artwork_url"),
+  musicUrl: text("music_url"),
+  previewUrl: text("preview_url"),
+  genre: text("genre"),
+  shazamId: text("shazam_id"),
+  identifiedAt: timestamp("identified_at").defaultNow(),
+});
+
+export const insertShazamBookmarkSchema = createInsertSchema(shazamBookmarks).omit({ id: true, identifiedAt: true });
+export type InsertShazamBookmark = z.infer<typeof insertShazamBookmarkSchema>;
+export type ShazamBookmark = typeof shazamBookmarks.$inferSelect;

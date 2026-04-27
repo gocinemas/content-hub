@@ -1,0 +1,285 @@
+import { useState, useEffect } from "react";
+
+type WatchItem = {
+  id: number;
+  title: string;
+  desc: string | null;
+  url: string;
+  videoId: string | null;
+  tag: string | null;
+  note: string | null;
+  sortOrder: number | null;
+  createdAt: string;
+};
+
+const TAG_OPTIONS = ["YouTube", "Talk", "Podcast", "Article", "Tool"];
+
+function extractVideoId(url: string): string | null {
+  try {
+    const u = new URL(url);
+    if (u.hostname.includes("youtube.com")) return u.searchParams.get("v");
+    if (u.hostname === "youtu.be") return u.pathname.slice(1).split("?")[0];
+  } catch {}
+  return null;
+}
+
+const BLANK = {
+  title: "",
+  desc: "",
+  url: "",
+  videoId: "",
+  tag: "YouTube",
+  note: "",
+  sortOrder: 0,
+};
+
+export default function AdminWatchPage() {
+  const [items, setItems] = useState<WatchItem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editId, setEditId] = useState<number | "new" | null>(null);
+  const [draft, setDraft] = useState(BLANK);
+  const [saving, setSaving] = useState(false);
+  const [deleting, setDeleting] = useState<number | null>(null);
+  const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+
+  function flash(text: string, ok = true) {
+    setMsg({ text, ok });
+    setTimeout(() => setMsg(null), 3200);
+  }
+
+  async function load() {
+    setLoading(true);
+    const r = await fetch("/api/watch-items");
+    const data = await r.json();
+    setItems(data);
+    setLoading(false);
+  }
+
+  useEffect(() => { load(); }, []);
+
+  function startNew() {
+    setEditId("new");
+    setDraft({ ...BLANK });
+  }
+
+  function startEdit(item: WatchItem) {
+    setEditId(item.id);
+    setDraft({
+      title: item.title,
+      desc: item.desc || "",
+      url: item.url,
+      videoId: item.videoId || "",
+      tag: item.tag || "YouTube",
+      note: item.note || "",
+      sortOrder: item.sortOrder ?? 0,
+    });
+  }
+
+  function handleUrlChange(url: string) {
+    const vid = extractVideoId(url);
+    setDraft(d => ({
+      ...d,
+      url,
+      videoId: vid || d.videoId,
+      tag: vid ? "YouTube" : d.tag,
+    }));
+  }
+
+  async function save() {
+    if (!draft.title.trim()) { flash("Title is required", false); return; }
+    if (!draft.url.trim()) { flash("URL is required", false); return; }
+    setSaving(true);
+    try {
+      const body = {
+        ...draft,
+        title: draft.title.trim(),
+        desc: draft.desc || null,
+        videoId: draft.videoId || null,
+        note: draft.note || null,
+        sortOrder: Number(draft.sortOrder) || 0,
+      };
+      const url = editId === "new" ? "/api/watch-items" : `/api/watch-items/${editId}`;
+      const method = editId === "new" ? "POST" : "PUT";
+      const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+      if (!r.ok) throw new Error((await r.json()).message || "Failed");
+      flash(editId === "new" ? "Video added!" : "Saved");
+      setEditId(null);
+      load();
+    } catch (e: any) {
+      flash(e.message, false);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  async function del(id: number) {
+    if (!confirm("Delete this video?")) return;
+    setDeleting(id);
+    await fetch(`/api/watch-items/${id}`, { method: "DELETE" });
+    flash("Deleted");
+    setDeleting(null);
+    load();
+  }
+
+  const inp: React.CSSProperties = {
+    width: "100%", fontFamily: "Inter,sans-serif", fontSize: 13,
+    padding: "8px 11px", borderRadius: 8, border: "1px solid #d1d5db",
+    outline: "none", color: "#111", background: "#fff", boxSizing: "border-box",
+  };
+
+  const label: React.CSSProperties = { fontSize: 12, fontWeight: 600, color: "#555", display: "block", marginBottom: 4 };
+
+  return (
+    <div style={{ fontFamily: "Inter,sans-serif", minHeight: "100vh", background: "#f9f9f9", color: "#111" }}>
+      <header style={{ background: "#fff", borderBottom: "1px solid #ebebeb", padding: "0 32px", height: 54, display: "flex", alignItems: "center", gap: 16 }}>
+        <a href="/" style={{ fontSize: 14, fontWeight: 900, letterSpacing: "-0.5px", color: "#111", textDecoration: "none" }}>
+          Human<span style={{ color: "#dc2626" }}>Agency</span>
+        </a>
+        <span style={{ color: "#ddd" }}>›</span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: "#444" }}>Watch Admin</span>
+        <div style={{ marginLeft: "auto", display: "flex", gap: 10, alignItems: "center" }}>
+          <a href="/#watch" style={{ fontSize: 12, color: "#666", textDecoration: "none" }}>← View on site</a>
+          <button onClick={startNew} data-testid="button-add-video"
+            style={{ fontSize: 13, fontWeight: 700, padding: "7px 16px", borderRadius: 8, border: "none", background: "#111", color: "#fff", cursor: "pointer" }}>
+            + Add Video
+          </button>
+        </div>
+      </header>
+
+      <div style={{ maxWidth: 860, margin: "0 auto", padding: "32px 24px" }}>
+        {msg && (
+          <div style={{ marginBottom: 20, padding: "10px 16px", borderRadius: 10, background: msg.ok ? "#d1fae5" : "#fee2e2", color: msg.ok ? "#065f46" : "#991b1b", fontSize: 13, fontWeight: 600 }}>
+            {msg.text}
+          </div>
+        )}
+
+        {/* ── Form ── */}
+        {editId !== null && (
+          <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #e5e7eb", padding: 24, marginBottom: 28 }}>
+            <h2 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 20px" }}>{editId === "new" ? "Add New Video" : "Edit Video"}</h2>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
+              <div style={{ gridColumn: "1 / -1" }}>
+                <label style={label}>YouTube / Video URL *</label>
+                <input style={inp} placeholder="https://www.youtube.com/watch?v=..." value={draft.url}
+                  onChange={e => handleUrlChange(e.target.value)} data-testid="input-url" />
+                <p style={{ fontSize: 11, color: "#888", marginTop: 4 }}>Paste a YouTube URL and the video ID is auto-detected.</p>
+              </div>
+
+              <div>
+                <label style={label}>Title *</label>
+                <input style={inp} placeholder="Video title" value={draft.title}
+                  onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} data-testid="input-title" />
+              </div>
+
+              <div>
+                <label style={label}>Tag</label>
+                <select style={inp} value={draft.tag} onChange={e => setDraft(d => ({ ...d, tag: e.target.value }))} data-testid="select-tag">
+                  {TAG_OPTIONS.map(t => <option key={t}>{t}</option>)}
+                </select>
+              </div>
+
+              <div style={{ gridColumn: "1 / -1" }}>
+                <label style={label}>Short description (shown under the player)</label>
+                <input style={inp} placeholder="One-line description…" value={draft.desc}
+                  onChange={e => setDraft(d => ({ ...d, desc: e.target.value }))} data-testid="input-desc" />
+              </div>
+
+              <div style={{ gridColumn: "1 / -1" }}>
+                <label style={label}>Your note / commentary (personal thoughts shown to visitors)</label>
+                <textarea style={{ ...inp, minHeight: 80, resize: "vertical" }} placeholder="Write something about this video — why it's worth watching, what you took from it…"
+                  value={draft.note} onChange={e => setDraft(d => ({ ...d, note: e.target.value }))} data-testid="input-note" />
+              </div>
+
+              <div>
+                <label style={label}>Video ID (auto-filled from URL)</label>
+                <input style={{ ...inp, background: "#f9f9f9", color: "#888" }} placeholder="e.g. dQw4w9WgXcQ"
+                  value={draft.videoId} onChange={e => setDraft(d => ({ ...d, videoId: e.target.value }))} data-testid="input-video-id" />
+              </div>
+
+              <div>
+                <label style={label}>Sort order (lower = first)</label>
+                <input type="number" style={inp} value={draft.sortOrder}
+                  onChange={e => setDraft(d => ({ ...d, sortOrder: parseInt(e.target.value) || 0 }))} data-testid="input-sort" />
+              </div>
+            </div>
+
+            {/* Preview thumbnail */}
+            {draft.videoId && (
+              <div style={{ marginBottom: 16 }}>
+                <label style={label}>Preview</label>
+                <img src={`https://img.youtube.com/vi/${draft.videoId}/hqdefault.jpg`} alt="thumb"
+                  style={{ width: 200, borderRadius: 8, display: "block", border: "1px solid #e5e7eb" }} />
+              </div>
+            )}
+
+            <div style={{ display: "flex", gap: 10 }}>
+              <button onClick={save} disabled={saving} data-testid="button-save"
+                style={{ fontSize: 13, fontWeight: 700, padding: "9px 20px", borderRadius: 9, border: "none", background: "#111", color: "#fff", cursor: "pointer" }}>
+                {saving ? "Saving…" : editId === "new" ? "Add Video" : "Save Changes"}
+              </button>
+              <button onClick={() => setEditId(null)} data-testid="button-cancel"
+                style={{ fontSize: 13, fontWeight: 600, padding: "9px 16px", borderRadius: 9, border: "1px solid #d1d5db", background: "#fff", color: "#555", cursor: "pointer" }}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
+
+        {/* ── List ── */}
+        <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #e5e7eb", overflow: "hidden" }}>
+          <div style={{ padding: "16px 20px", borderBottom: "1px solid #f3f4f6", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0 }}>Watch List ({items.length})</h2>
+          </div>
+
+          {loading ? (
+            <p style={{ padding: 24, fontSize: 13, color: "#888" }}>Loading…</p>
+          ) : items.length === 0 ? (
+            <div style={{ padding: "40px 24px", textAlign: "center" }}>
+              <p style={{ fontSize: 32, margin: "0 0 8px" }}>▶️</p>
+              <p style={{ fontSize: 15, fontWeight: 700, margin: "0 0 6px" }}>No videos yet</p>
+              <p style={{ fontSize: 13, color: "#888", margin: "0 0 16px" }}>Add your first video using the button above.</p>
+            </div>
+          ) : (
+            <div>
+              {items.map((item, i) => {
+                const thumb = item.videoId ? `https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg` : null;
+                return (
+                  <div key={item.id} data-testid={`watch-item-${item.id}`}
+                    style={{ display: "flex", gap: 16, padding: "16px 20px", borderBottom: i < items.length - 1 ? "1px solid #f3f4f6" : "none", alignItems: "flex-start" }}>
+                    {thumb && (
+                      <img src={thumb} alt={item.title}
+                        style={{ width: 120, flexShrink: 0, borderRadius: 8, objectFit: "cover", aspectRatio: "16/9", border: "1px solid #e5e7eb" }} />
+                    )}
+                    <div style={{ flex: 1, minWidth: 0 }}>
+                      <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
+                        <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".5px", textTransform: "uppercase", padding: "2px 7px", borderRadius: 10, background: "#fee2e2", color: "#dc2626" }}>{item.tag}</span>
+                        <span style={{ fontSize: 11, color: "#aaa" }}>Order: {item.sortOrder ?? 0}</span>
+                      </div>
+                      <p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 3px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.title}</p>
+                      {item.desc && <p style={{ fontSize: 12, color: "#777", margin: "0 0 4px" }}>{item.desc}</p>}
+                      {item.note && (
+                        <p style={{ fontSize: 12, color: "#555", fontStyle: "italic", margin: "0 0 4px", background: "#f9f9f9", padding: "6px 10px", borderRadius: 7, borderLeft: "3px solid #d1d5db" }}>
+                          "{item.note}"
+                        </p>
+                      )}
+                      <a href={item.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: "#888", textDecoration: "none" }}>{item.url.slice(0, 60)}{item.url.length > 60 ? "…" : ""}</a>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
+                      <button onClick={() => startEdit(item)} data-testid={`button-edit-${item.id}`}
+                        style={{ fontSize: 12, fontWeight: 600, padding: "5px 12px", borderRadius: 7, border: "1px solid #d1d5db", background: "#fff", cursor: "pointer" }}>Edit</button>
+                      <button onClick={() => del(item.id)} disabled={deleting === item.id} data-testid={`button-delete-${item.id}`}
+                        style={{ fontSize: 12, fontWeight: 600, padding: "5px 12px", borderRadius: 7, border: "1px solid #fca5a5", background: "#fff", color: "#dc2626", cursor: "pointer" }}>
+                        {deleting === item.id ? "…" : "Delete"}
+                      </button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}

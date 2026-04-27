@@ -8,8 +8,9 @@ import {
   type Idea, type InsertIdea,
   type AiPerson, type InsertAiPerson,
   type InsertVisitorLocation, type VisitorLocation,
+  type WatchItem, type InsertWatchItem,
   users, leads, articles, caseStudies, knowledgeItems, newsletterSubscribers,
-  conversations, messages, unansweredQueries, ideas, visitorLocations, aiPeople,
+  conversations, messages, unansweredQueries, ideas, visitorLocations, aiPeople, watchItems,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, or, ilike, desc } from "drizzle-orm";
@@ -47,6 +48,10 @@ export interface IStorage {
   logVisitor(data: InsertVisitorLocation): Promise<VisitorLocation>;
   getVisitorLocations(): Promise<VisitorLocation[]>;
   hasVisitorToday(ip: string): Promise<boolean>;
+  getWatchItems(): Promise<WatchItem[]>;
+  createWatchItem(item: InsertWatchItem): Promise<WatchItem>;
+  updateWatchItem(id: number, data: Partial<InsertWatchItem>): Promise<WatchItem>;
+  deleteWatchItem(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -205,6 +210,24 @@ export class DatabaseStorage implements IStorage {
     const rows = await db.select().from(visitorLocations)
       .where(eq(visitorLocations.ip, ip));
     return rows.some(r => r.visitedAt && new Date(r.visitedAt) >= today);
+  }
+
+  async getWatchItems(): Promise<WatchItem[]> {
+    return db.select().from(watchItems).orderBy(watchItems.sortOrder, watchItems.createdAt);
+  }
+
+  async createWatchItem(item: InsertWatchItem): Promise<WatchItem> {
+    const [created] = await db.insert(watchItems).values(item).returning();
+    return created;
+  }
+
+  async updateWatchItem(id: number, data: Partial<InsertWatchItem>): Promise<WatchItem> {
+    const [updated] = await db.update(watchItems).set(data).where(eq(watchItems.id, id)).returning();
+    return updated;
+  }
+
+  async deleteWatchItem(id: number): Promise<void> {
+    await db.delete(watchItems).where(eq(watchItems.id, id));
   }
 }
 

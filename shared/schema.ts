@@ -109,6 +109,22 @@ export const insertAiPersonSchema = createInsertSchema(aiPeople).omit({ id: true
 export type InsertAiPerson = z.infer<typeof insertAiPersonSchema>;
 export type AiPerson = typeof aiPeople.$inferSelect;
 
+export const watchItems = pgTable("watch_items", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  desc: text("desc"),
+  url: text("url").notNull(),
+  videoId: text("video_id"),
+  tag: text("tag").default("YouTube"),
+  note: text("note"),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertWatchItemSchema = createInsertSchema(watchItems).omit({ id: true, createdAt: true });
+export type InsertWatchItem = z.infer<typeof insertWatchItemSchema>;
+export type WatchItem = typeof watchItems.$inferSelect;
+
 export const newsletterSubscribers = pgTable("newsletter_subscribers", {
   id: serial("id").primaryKey(),
   email: text("email").notNull().unique(),

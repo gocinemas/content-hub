@@ -6,6 +6,7 @@ import {
   insertNewsletterSubscriberSchema,
   insertIdeaSchema,
   insertAiPersonSchema,
+  insertWatchItemSchema,
 } from "@shared/schema";
 import OpenAI from "openai";
 
@@ -409,6 +410,45 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
       } else {
         res.status(500).json({ message: error.message });
       }
+    }
+  });
+
+  /* ── Watch Items ── */
+  app.get("/api/watch-items", async (_req, res) => {
+    try {
+      const items = await storage.getWatchItems();
+      res.json(items);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.post("/api/watch-items", async (req, res) => {
+    try {
+      const parsed = insertWatchItemSchema.parse(req.body);
+      const item = await storage.createWatchItem(parsed);
+      res.status(201).json(item);
+    } catch (error: any) {
+      res.status(400).json({ message: error.message });
+    }
+  });
+
+  app.put("/api/watch-items/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const updated = await storage.updateWatchItem(id, req.body);
+      res.json(updated);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  app.delete("/api/watch-items/:id", async (req, res) => {
+    try {
+      await storage.deleteWatchItem(parseInt(req.params.id));
+      res.json({ ok: true });
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
     }
   });
 

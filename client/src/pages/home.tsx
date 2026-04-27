@@ -456,8 +456,8 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
                   </div>
                   {active.desc && <p style={{ fontSize: 13, color: C.muted, margin: "0 0 8px", lineHeight: 1.6 }}>{active.desc}</p>}
                   {active.note && (
-                    <p style={{ fontSize: 12, fontStyle: "italic", color: C.muted, margin: 0, padding: "8px 12px", background: C.section, borderRadius: 10, borderLeft: `3px solid ${C.border}` }}>
-                      "{active.note}"
+                    <p style={{ fontSize: 12, fontStyle: "italic", color: C.muted, margin: 0, padding: "8px 12px", background: C.section, borderRadius: 10, borderLeft: `3px solid ${C.border}`, whiteSpace: "pre-wrap" as const, lineHeight: 1.65 }}>
+                      {active.note}
                     </p>
                   )}
                 </div>

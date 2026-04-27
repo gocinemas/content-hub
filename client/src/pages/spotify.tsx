@@ -259,7 +259,6 @@ export default function SpotifyPage() {
   const [showCountryPicker, setShowCountryPicker] = useState(false);
   const [countrySearch, setCountrySearch] = useState("");
   const [charts, setCharts] = useState<Track[]>([]);
-  const [chartsSource, setChartsSource] = useState<"spotify" | "shazam" | null>(null);
   const [chartsLoading, setChartsLoading] = useState(false);
   const [chartsError, setChartsError] = useState("");
   const [searchQ, setSearchQ] = useState("");
@@ -341,7 +340,6 @@ export default function SpotifyPage() {
       if (data.error) { setChartsError(data.error); }
       else {
         setCharts(data.tracks || []);
-        setChartsSource(data.source || "spotify");
       }
     } catch {
       setChartsError("Failed to load charts. Please try again.");
@@ -519,12 +517,6 @@ export default function SpotifyPage() {
             {/* Tracks */}
             {!chartsLoading && !chartsError && charts.length > 0 && (
               <div>
-                {chartsSource === "shazam" && (
-                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10, padding: "6px 12px", borderRadius: 8, background: "rgba(255,190,11,0.07)", border: "1px solid rgba(255,190,11,0.15)", width: "fit-content" }}>
-                    <span style={{ fontSize: 11 }}>🎵</span>
-                    <span style={{ fontSize: 11, color: "rgba(255,190,11,0.8)", fontWeight: 600 }}>Shazam charts · Spotify busy</span>
-                  </div>
-                )}
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 {charts.map(track => (
                   <TrackCard key={track.id} track={track} player={player} onPlay={playTrack} onPause={pauseTrack}

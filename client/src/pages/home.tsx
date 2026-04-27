@@ -989,13 +989,12 @@ export function TopNav() { return null; }
 ──────────────────────────────────────────── */
 type MusicTrack = { id: string; rank: number; title: string; artist: string; artworkUrl: string; spotifyUrl: string; previewUrl: string };
 
-const musicCache: Record<string, { tracks: MusicTrack[]; source: string }> = {};
+const musicCache: Record<string, MusicTrack[]> = {};
 
 function MusicSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CSSProperties; SH: (p: { title: string; sub?: string }) => React.ReactElement; M: boolean }) {
   const [open, setOpen]             = useState(false);
   const [country, setCountry]       = useState("global");
   const [tracks, setTracks]         = useState<MusicTrack[]>([]);
-  const [source, setSource]         = useState<string | null>(null);
   const [loading, setLoading]       = useState(false);
   const [bookmarkIds, setBookmarkIds] = useState<Set<string>>(new Set());
   const [playerId, setPlayerId]     = useState<string | null>(null);
@@ -1022,11 +1021,11 @@ function MusicSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
   useEffect(() => { if (open) loadBookmarks(); }, [open]);
 
   function loadCharts(c: string) {
-    if (musicCache[c]) { setTracks(musicCache[c].tracks); setSource(musicCache[c].source); return; }
+    if (musicCache[c]) { setTracks(musicCache[c]); return; }
     setLoading(true); setTracks([]);
     fetch(`/api/spotify/charts?country=${c}`)
       .then(r => r.json())
-      .then(d => { const t = d.tracks || []; const s = d.source || "spotify"; setTracks(t); setSource(s); musicCache[c] = { tracks: t, source: s }; })
+      .then(d => { const t = d.tracks || []; setTracks(t); musicCache[c] = t; })
       .catch(() => {})
       .finally(() => setLoading(false));
   }
@@ -1149,10 +1148,7 @@ function MusicSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
             })}
 
             {!loading && tracks.length > 0 && (
-              <div style={{ padding: "11px 16px", borderTop: "1px solid rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-                {source === "shazam"
-                  ? <span style={{ fontSize: 11, color: "rgba(255,190,11,0.65)", fontWeight: 600 }}>🎵 via Shazam</span>
-                  : <span style={{ fontSize: 11, color: "rgba(30,215,96,0.5)", fontWeight: 600 }}>✓ Spotify</span>}
+              <div style={{ padding: "11px 16px", borderTop: "1px solid rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "flex-end" }}>
                 <a href="/spotify" style={{ fontSize: 13, fontWeight: 700, color: "#1ed760", textDecoration: "none" }}>
                   All 20 + Search →
                 </a>

@@ -40,6 +40,7 @@ export default function AdminWatchPage() {
   const [draft, setDraft] = useState(BLANK);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<number | null>(null);
+  const [reordering, setReordering] = useState(false);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
 
   function flash(text: string, ok = true) {
@@ -119,6 +120,32 @@ export default function AdminWatchPage() {
     flash("Deleted");
     setDeleting(null);
     load();
+  }
+
+  async function move(i: number, dir: -1 | 1) {
+    const j = i + dir;
+    if (j < 0 || j >= items.length) return;
+    setReordering(true);
+    const a = items[i];
+    const b = items[j];
+    const newOrder = items.map((item, idx) => {
+      if (idx === i) return { ...item, sortOrder: b.sortOrder ?? j };
+      if (idx === j) return { ...item, sortOrder: a.sortOrder ?? i };
+      return item;
+    });
+    setItems(newOrder);
+    try {
+      await Promise.all([
+        fetch(`/api/watch-items/${a.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...a, sortOrder: b.sortOrder ?? j }) }),
+        fetch(`/api/watch-items/${b.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...b, sortOrder: a.sortOrder ?? i }) }),
+      ]);
+      await load();
+    } catch {
+      flash("Failed to reorder", false);
+      load();
+    } finally {
+      setReordering(false);
+    }
   }
 
   const inp: React.CSSProperties = {
@@ -266,6 +293,15 @@ export default function AdminWatchPage() {
                       <a href={item.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: "#888", textDecoration: "none" }}>{item.url.slice(0, 60)}{item.url.length > 60 ? "…" : ""}</a>
                     </div>
                     <div style={{ display: "flex", flexDirection: "column", gap: 6, flexShrink: 0 }}>
+                      {/* Reorder arrows */}
+                      <div style={{ display: "flex", gap: 4 }}>
+                        <button onClick={() => move(i, -1)} disabled={i === 0 || reordering} data-testid={`button-up-${item.id}`}
+                          title="Move up"
+                          style={{ fontSize: 14, padding: "4px 9px", borderRadius: 7, border: "1px solid #d1d5db", background: i === 0 ? "#f9f9f9" : "#fff", color: i === 0 ? "#ccc" : "#555", cursor: i === 0 ? "default" : "pointer", lineHeight: 1 }}>↑</button>
+                        <button onClick={() => move(i, 1)} disabled={i === items.length - 1 || reordering} data-testid={`button-down-${item.id}`}
+                          title="Move down"
+                          style={{ fontSize: 14, padding: "4px 9px", borderRadius: 7, border: "1px solid #d1d5db", background: i === items.length - 1 ? "#f9f9f9" : "#fff", color: i === items.length - 1 ? "#ccc" : "#555", cursor: i === items.length - 1 ? "default" : "pointer", lineHeight: 1 }}>↓</button>
+                      </div>
                       <button onClick={() => startEdit(item)} data-testid={`button-edit-${item.id}`}
                         style={{ fontSize: 12, fontWeight: 600, padding: "5px 12px", borderRadius: 7, border: "1px solid #d1d5db", background: "#fff", cursor: "pointer" }}>Edit</button>
                       <button onClick={() => del(item.id)} disabled={deleting === item.id} data-testid={`button-delete-${item.id}`}

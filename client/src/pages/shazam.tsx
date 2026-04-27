@@ -692,9 +692,21 @@ export default function ShazamPage() {
             {/* Search results */}
             {query.trim() && (
               <div style={{ marginBottom: 36 }}>
-                <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", marginBottom: 14 }}>
-                  {searching ? "Searching…" : `Results for "${query}"`}
-                </p>
+                <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+                  <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", margin: 0 }}>
+                    {searching ? "Searching…" : `Results for "${query}"`}
+                  </p>
+                  {!searching && (
+                    <button
+                      data-testid="button-clear-discover"
+                      onClick={() => { setQuery(""); setSearchResults([]); setHasSearched(false); }}
+                      style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.13)", borderRadius: 20, padding: "4px 13px", fontSize: 11, fontWeight: 600, color: "rgba(255,255,255,0.45)", cursor: "pointer", fontFamily: "Inter, sans-serif", transition: "all 0.15s" }}
+                      onMouseOver={e => { e.currentTarget.style.background = "rgba(255,255,255,0.13)"; e.currentTarget.style.color = "#fff"; }}
+                      onMouseOut={e => { e.currentTarget.style.background = "rgba(255,255,255,0.07)"; e.currentTarget.style.color = "rgba(255,255,255,0.45)"; }}>
+                      ✕ Clear
+                    </button>
+                  )}
+                </div>
                 {searchError && <p style={{ color: "#f87171", fontSize: 14 }}>{searchError}</p>}
                 {!searching && hasSearched && searchResults.length === 0 && !searchError && <p style={{ color: "rgba(255,255,255,0.3)", fontSize: 14 }}>No results — try a different search.</p>}
                 {searching ? Array.from({ length: 5 }).map((_, i) => <SkeletonRow key={i} />) : (

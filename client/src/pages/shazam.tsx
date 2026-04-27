@@ -289,6 +289,15 @@ function IdentifyTab({ onBookmark }: { onBookmark: (song: Song) => void }) {
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ audio: base64 }),
           });
+          if (!res.ok) {
+            if (res.status === 413) {
+              setErrMsg("Audio file too large for the server. Please try again.");
+            } else {
+              setErrMsg(`Server error (${res.status}). Please try again.`);
+            }
+            setState("error");
+            return;
+          }
           const data = await res.json();
           if (data.track) {
             const t = data.track;
@@ -308,8 +317,8 @@ function IdentifyTab({ onBookmark }: { onBookmark: (song: Song) => void }) {
           } else {
             setState("no-match");
           }
-        } catch {
-          setErrMsg("Identification failed. Please try again.");
+        } catch (e: any) {
+          setErrMsg(e?.message || "Identification failed. Please try again.");
           setState("error");
         }
       };

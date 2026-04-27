@@ -551,6 +551,52 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
     } catch (e: any) { res.status(500).json({ message: e.message }); }
   });
 
+  app.get("/api/shazam/charts", async (req, res) => {
+    try {
+      const country = (req.query.country as string || "GLOBAL").toUpperCase();
+      const listId = country === "GB" ? "ip-country-chart-GBR"
+                   : country === "US" ? "ip-country-chart-USA"
+                   : "chart-worldwide";
+      const url = `https://shazam.p.rapidapi.com/charts/track?locale=en-US&pageSize=20&startFrom=0&listId=${listId}`;
+      const r = await fetch(url, { headers: SHAZAM_HEADERS });
+      if (!r.ok) return res.status(r.status).json({ message: "Shazam charts error" });
+      res.json(await r.json());
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
+  app.get("/api/shazam/related", async (req, res) => {
+    try {
+      const id = (req.query.id as string || "").trim();
+      if (!id) return res.status(400).json({ message: "id required" });
+      const url = `https://shazam.p.rapidapi.com/songs/list-recommendations?key=${encodeURIComponent(id)}&locale=en-US`;
+      const r = await fetch(url, { headers: SHAZAM_HEADERS });
+      if (!r.ok) return res.status(r.status).json({ message: "Shazam related error" });
+      res.json(await r.json());
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
+  app.get("/api/shazam/artist", async (req, res) => {
+    try {
+      const id = (req.query.id as string || "").trim();
+      if (!id) return res.status(400).json({ message: "id required" });
+      const url = `https://shazam.p.rapidapi.com/artists/get-top-songs?id=${encodeURIComponent(id)}&l=en-US`;
+      const r = await fetch(url, { headers: SHAZAM_HEADERS });
+      if (!r.ok) return res.status(r.status).json({ message: "Shazam artist error" });
+      res.json(await r.json());
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
+  app.get("/api/shazam/autocomplete", async (req, res) => {
+    try {
+      const term = (req.query.term as string || "").trim();
+      if (!term) return res.json({ hints: [] });
+      const url = `https://shazam.p.rapidapi.com/v2/auto-complete?term=${encodeURIComponent(term)}&locale=en-US`;
+      const r = await fetch(url, { headers: SHAZAM_HEADERS });
+      if (!r.ok) return res.json({ hints: [] });
+      res.json(await r.json());
+    } catch { res.json({ hints: [] }); }
+  });
+
   /* ── Algolia Indexing ── */
   async function reindexAlgolia() {
     const APP_ID    = "47MUK51V9Q";

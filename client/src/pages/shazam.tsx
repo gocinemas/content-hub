@@ -84,6 +84,57 @@ function parseSongs(data: any): Song[] {
   return results;
 }
 
+function parseChartSongs(data: any): Song[] {
+  const hits: any[] = data?.tracks?.hits || [];
+  return hits.map((h: any) => {
+    const t = h.track || {};
+    return {
+      id: t.key || String(Math.random()),
+      type: "song" as const,
+      title: t.title || "Unknown",
+      artist: t.subtitle || "",
+      album: "",
+      artworkUrl: t.images?.coverarthq || t.images?.coverart || "",
+      musicUrl: t.share?.href || "#",
+      previewUrl: t.hub?.actions?.find((a: any) => a.type === "uri")?.uri || "",
+      genre: t.genres?.primary || "",
+    };
+  });
+}
+
+function parseRelatedSongs(data: any): Song[] {
+  const tracks: any[] = data?.tracks || [];
+  return tracks.slice(0, 6).map((t: any) => ({
+    id: t.key || String(Math.random()),
+    type: "song" as const,
+    title: t.title || "Unknown",
+    artist: t.subtitle || "",
+    album: "",
+    artworkUrl: t.images?.coverarthq || t.images?.coverart || "",
+    musicUrl: t.share?.href || "#",
+    previewUrl: t.hub?.actions?.find((a: any) => a.type === "uri")?.uri || "",
+    genre: t.genres?.primary || "",
+  }));
+}
+
+function parseArtistSongs(data: any): Song[] {
+  const songs: any[] = data?.data || [];
+  return songs.slice(0, 10).map((s: any) => {
+    const a = s.attributes || {};
+    return {
+      id: s.id || String(Math.random()),
+      type: "song" as const,
+      title: a.name || "Unknown",
+      artist: a.artistName || "",
+      album: a.albumName || "",
+      artworkUrl: makeArtworkUrl(a.artwork?.url || ""),
+      musicUrl: a.url || "#",
+      previewUrl: a.previews?.[0]?.url || "",
+      genre: a.genreNames?.[0] || "",
+    };
+  });
+}
+
 function writeString(view: DataView, offset: number, str: string) {
   for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
 }
@@ -162,11 +213,12 @@ function BookmarkIcon({ filled = false }) {
 }
 
 /* ── Song Card ── */
-function SongCard({ song, rank, player, onPlay, onPause, bookmarked, onBookmark }: {
+function SongCard({ song, rank, player, onPlay, onPause, bookmarked, onBookmark, onArtistClick }: {
   song: Song; rank?: number;
   player: { songId: string; playing: boolean; progress: number; duration: number } | null;
   onPlay: (s: Song) => void; onPause: () => void;
   bookmarked?: boolean; onBookmark?: (s: Song) => void;
+  onArtistClick?: (artistId: string, artistName: string) => void;
 }) {
   const isActive = player?.songId === song.id;
   const isPlaying = isActive && player?.playing;
@@ -199,7 +251,15 @@ function SongCard({ song, rank, player, onPlay, onPause, bookmarked, onBookmark 
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ fontSize: 14, fontWeight: 600, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{song.title}</div>
           <div style={{ fontSize: 12, color: "rgba(255,255,255,0.5)", marginTop: 2, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-            {song.artist}{song.album && song.type === "song" ? ` · ${song.album}` : ""}
+            {onArtistClick && song.artist ? (
+              <button onClick={() => onArtistClick(song.id, song.artist)}
+                style={{ background: "none", border: "none", padding: 0, color: "rgba(255,255,255,0.5)", cursor: "pointer", fontSize: 12, fontFamily: "Inter, sans-serif", textDecoration: "underline", textDecorationColor: "rgba(255,255,255,0.2)", transition: "color 0.15s" }}
+                onMouseOver={e => (e.currentTarget.style.color = "rgba(255,255,255,0.9)")}
+                onMouseOut={e => (e.currentTarget.style.color = "rgba(255,255,255,0.5)")}>
+                {song.artist}
+              </button>
+            ) : song.artist}
+            {song.album && song.type === "song" ? ` · ${song.album}` : ""}
           </div>
           {song.genre && <span style={{ fontSize: 10, fontWeight: 700, textTransform: "uppercase", letterSpacing: "0.5px", color: "rgba(255,255,255,0.3)" }}>{song.genre}</span>}
         </div>
@@ -283,7 +343,16 @@ function NowPlayingBar({ song, player, onPause, onResume }: {
 /* ── Identify Tab ── */
 type ListenState = "idle" | "requesting" | "recording" | "identifying" | "result" | "no-match" | "error";
 
-function IdentifyTab({ onBookmark }: { onBookmark: (song: Song) => void }) {
+function IdentifyTab({ onBookmark, onRelated, onArtistClick, player, onPlay, onPause, relatedSongs, loadingRelated }: {
+  onBookmark: (song: Song) => void;
+  onRelated?: (songId: string) => void;
+  onArtistClick?: (songId: string, artistName: string) => void;
+  player: { songId: string; playing: boolean; progress: number; duration: number } | null;
+  onPlay: (s: Song) => void;
+  onPause: () => void;
+  relatedSongs: Song[];
+  loadingRelated: boolean;
+}) {
   const [state, setState]       = useState<ListenState>("idle");
   const [countdown, setCountdown] = useState(5);
   const [result, setResult]     = useState<Song | null>(null);
@@ -354,6 +423,7 @@ function IdentifyTab({ onBookmark }: { onBookmark: (song: Song) => void }) {
             };
             setResult(song);
             setState("result");
+            if (song.id) onRelated?.(song.id);
           } else {
             setState("no-match");
           }
@@ -511,38 +581,77 @@ function IdentifyTab({ onBookmark }: { onBookmark: (song: Song) => void }) {
           </button>
         </div>
       )}
+
+      {/* ── Related Songs (shown after identify match) ── */}
+      {state === "result" && result && (loadingRelated || relatedSongs.length > 0) && (
+        <div style={{ width: "100%", maxWidth: 560, marginTop: 36, borderTop: "1px solid rgba(255,255,255,0.08)", paddingTop: 28 }}>
+          <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "rgba(255,255,255,0.3)", marginBottom: 14 }}>
+            More like this
+          </p>
+          {loadingRelated ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {Array.from({ length: 4 }).map((_, i) => <SkeletonRow key={i} />)}
+            </div>
+          ) : (
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {relatedSongs.map((song, i) => (
+                <SongCard key={song.id + i} song={song} player={player} onPlay={onPlay} onPause={onPause}
+                  onArtistClick={onArtistClick} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
     </div>
   );
 }
+
+/* ── Chart country options ── */
+const CHART_COUNTRIES = [
+  { id: "GLOBAL", label: "🌍 Global" },
+  { id: "GB",     label: "🇬🇧 UK" },
+  { id: "US",     label: "🇺🇸 US" },
+];
 
 /* ── Main Page ── */
 export default function ShazamPage() {
   const [tab, setTab]                       = useState<Tab>("identify");
   const [query, setQuery]                   = useState("");
   const [searchResults, setSearchResults]   = useState<Song[]>([]);
-  const [discover, setDiscover]             = useState<Song[]>([]);
   const [bookmarks, setBookmarks]           = useState<Bookmark[]>([]);
-  const [genre, setGenre]                   = useState(GENRES[0].query);
   const [searching, setSearching]           = useState(false);
-  const [loadingDiscover, setLoadingDiscover] = useState(false);
   const [loadingBookmarks, setLoadingBookmarks] = useState(false);
   const [searchError, setSearchError]       = useState("");
-  const [discoverError, setDiscoverError]   = useState("");
   const [hasSearched, setHasSearched]       = useState(false);
+  const [suggestions, setSuggestions]       = useState<string[]>([]);
+  const [showSuggestions, setShowSuggestions] = useState(false);
+  // Charts
+  const [chartCountry, setChartCountry]     = useState("GLOBAL");
+  const [chartSongs, setChartSongs]         = useState<Song[]>([]);
+  const [loadingChart, setLoadingChart]     = useState(false);
+  const [chartError, setChartError]         = useState("");
+  // Related songs (after identify)
+  const [relatedSongs, setRelatedSongs]     = useState<Song[]>([]);
+  const [loadingRelated, setLoadingRelated] = useState(false);
+  // Artist panel
+  const [artistPanel, setArtistPanel]       = useState<{ name: string; songs: Song[] } | null>(null);
+  const [loadingArtist, setLoadingArtist]   = useState(false);
+
   const [player, setPlayer]                 = useState<{ songId: string; playing: boolean; progress: number; duration: number } | null>(null);
   const [nowPlaying, setNowPlaying]         = useState<Song | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const timerRef = useRef<ReturnType<typeof setTimeout>>();
+  const acTimer  = useRef<ReturnType<typeof setTimeout>>();
   const rafRef   = useRef<number>();
 
   useEffect(() => {
-    if (tab === "discover" && discover.length === 0) fetchDiscover(genre);
+    if (tab === "discover" && chartSongs.length === 0) fetchCharts(chartCountry);
     if (tab === "saved") fetchBookmarks();
   }, [tab]);
 
   useEffect(() => {
-    if (tab === "discover") fetchDiscover(genre);
-  }, [genre]);
+    if (tab === "discover") fetchCharts(chartCountry);
+  }, [chartCountry]);
 
   useEffect(() => () => {
     audioRef.current?.pause();
@@ -601,24 +710,63 @@ export default function ShazamPage() {
     audioRef.current?.play().then(() => { setPlayer(p => p ? { ...p, playing: true } : p); rafRef.current = requestAnimationFrame(tickProgress); }).catch(() => {});
   }, []);
 
-  async function fetchDiscover(g: string) {
-    setLoadingDiscover(true); setDiscoverError("");
+  async function fetchCharts(country: string) {
+    setLoadingChart(true); setChartError("");
     try {
-      const res = await fetch(`/api/shazam/discover?genre=${encodeURIComponent(g)}`);
-      setDiscover(parseSongs(await res.json()));
-    } catch { setDiscoverError("Could not load discover results."); }
-    finally { setLoadingDiscover(false); }
+      const res = await fetch(`/api/shazam/charts?country=${country}`);
+      const data = await res.json();
+      const songs = parseChartSongs(data);
+      setChartSongs(songs.length > 0 ? songs : parseSongs(data));
+    } catch { setChartError("Could not load charts."); }
+    finally { setLoadingChart(false); }
+  }
+
+  async function fetchRelated(songId: string) {
+    setRelatedSongs([]); setLoadingRelated(true);
+    try {
+      const res = await fetch(`/api/shazam/related?id=${encodeURIComponent(songId)}`);
+      const data = await res.json();
+      const songs = parseRelatedSongs(data);
+      setRelatedSongs(songs.length > 0 ? songs : parseSongs(data).slice(0, 6));
+    } catch { /* silent — related is a nice-to-have */ }
+    finally { setLoadingRelated(false); }
+  }
+
+  async function openArtistPanel(songId: string, artistName: string) {
+    setArtistPanel({ name: artistName, songs: [] });
+    setLoadingArtist(true);
+    try {
+      const res = await fetch(`/api/shazam/artist?id=${encodeURIComponent(songId)}`);
+      const data = await res.json();
+      const songs = parseArtistSongs(data);
+      setArtistPanel({ name: artistName, songs: songs.length > 0 ? songs : parseSongs(data).slice(0, 10) });
+    } catch { setArtistPanel({ name: artistName, songs: [] }); }
+    finally { setLoadingArtist(false); }
+  }
+
+  async function fetchAutocomplete(term: string) {
+    if (!term.trim()) { setSuggestions([]); return; }
+    try {
+      const res = await fetch(`/api/shazam/autocomplete?term=${encodeURIComponent(term)}`);
+      const data = await res.json();
+      const hints: string[] = (data?.hints || []).map((h: any) => h.term || h).filter(Boolean).slice(0, 6);
+      setSuggestions(hints);
+    } catch { setSuggestions([]); }
   }
 
   function handleQueryChange(val: string) {
     setQuery(val);
+    setShowSuggestions(true);
     clearTimeout(timerRef.current);
-    if (!val.trim()) { setSearchResults([]); setHasSearched(false); return; }
-    timerRef.current = setTimeout(() => doSearch(val), 350);
+    clearTimeout(acTimer.current);
+    if (!val.trim()) { setSearchResults([]); setHasSearched(false); setSuggestions([]); return; }
+    acTimer.current = setTimeout(() => fetchAutocomplete(val), 200);
+    timerRef.current = setTimeout(() => doSearch(val), 400);
   }
 
   async function doSearch(term: string) {
     setSearching(true); setSearchError(""); setHasSearched(true);
+    setSuggestions([]); setShowSuggestions(false);
     try {
       const res = await fetch(`/api/shazam/search?term=${encodeURIComponent(term)}`);
       setSearchResults(parseSongs(await res.json()));
@@ -629,7 +777,13 @@ export default function ShazamPage() {
   function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     clearTimeout(timerRef.current);
+    setSuggestions([]); setShowSuggestions(false);
     if (query.trim()) doSearch(query);
+  }
+
+  function pickSuggestion(s: string) {
+    setQuery(s); setSuggestions([]); setShowSuggestions(false);
+    doSearch(s);
   }
 
   const bookmarkedIds = new Set(bookmarks.map(b => b.shazamId).filter(Boolean));
@@ -664,12 +818,24 @@ export default function ShazamPage() {
         </div>
 
         {/* ── Identify Tab ── */}
-        {tab === "identify" && <IdentifyTab onBookmark={saveBookmark} />}
+        {tab === "identify" && (
+          <IdentifyTab
+            onBookmark={saveBookmark}
+            onRelated={fetchRelated}
+            onArtistClick={openArtistPanel}
+            player={player}
+            onPlay={playTrack}
+            onPause={pauseTrack}
+            relatedSongs={relatedSongs}
+            loadingRelated={loadingRelated}
+          />
+        )}
 
         {/* ── Discover Tab ── */}
         {tab === "discover" && (
           <div style={{ paddingTop: 28 }}>
-            {/* Search bar */}
+
+            {/* Search bar with autocomplete */}
             <form onSubmit={handleSubmit} style={{ marginBottom: 28 }}>
               <div style={{ position: "relative" }}>
                 <div style={{ position: "absolute", left: 18, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}>
@@ -680,12 +846,27 @@ export default function ShazamPage() {
                   )}
                 </div>
                 <input data-testid="input-shazam-search" value={query} onChange={e => handleQueryChange(e.target.value)}
-                  placeholder="Search songs, artists, albums, TV show soundtracks…"
-                  style={{ width: "100%", boxSizing: "border-box", padding: "15px 15px 15px 50px", fontSize: 15, fontFamily: "Inter, sans-serif", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.11)", borderRadius: 16, color: "#fff", outline: "none" }}
-                  onFocus={e => (e.target.style.borderColor = "rgba(255,255,255,0.32)")}
-                  onBlur={e => (e.target.style.borderColor = "rgba(255,255,255,0.11)")}
+                  placeholder="Search songs, artists, albums…"
+                  style={{ width: "100%", boxSizing: "border-box", padding: "15px 15px 15px 50px", fontSize: 15, fontFamily: "Inter, sans-serif", background: "rgba(255,255,255,0.06)", border: "1px solid rgba(255,255,255,0.11)", borderRadius: query.trim() && showSuggestions && suggestions.length > 0 ? "16px 16px 0 0" : 16, color: "#fff", outline: "none" }}
+                  onFocus={() => setShowSuggestions(true)}
+                  onBlur={() => setTimeout(() => setShowSuggestions(false), 150)}
                 />
-                {query && <button type="button" onClick={() => { setQuery(""); setSearchResults([]); setHasSearched(false); }} style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "rgba(255,255,255,0.4)", cursor: "pointer", fontSize: 20, lineHeight: 1, padding: 4 }}>×</button>}
+                {query && <button type="button" onClick={() => { setQuery(""); setSearchResults([]); setHasSearched(false); setSuggestions([]); }} style={{ position: "absolute", right: 16, top: "50%", transform: "translateY(-50%)", background: "none", border: "none", color: "rgba(255,255,255,0.4)", cursor: "pointer", fontSize: 20, lineHeight: 1, padding: 4 }}>×</button>}
+
+                {/* Autocomplete dropdown */}
+                {showSuggestions && suggestions.length > 0 && (
+                  <div style={{ position: "absolute", top: "100%", left: 0, right: 0, background: "#1a1a1a", border: "1px solid rgba(255,255,255,0.15)", borderTop: "none", borderRadius: "0 0 16px 16px", overflow: "hidden", zIndex: 100 }}>
+                    {suggestions.map((s, i) => (
+                      <button key={i} onMouseDown={() => pickSuggestion(s)}
+                        style={{ display: "block", width: "100%", textAlign: "left", padding: "10px 18px", background: "none", border: "none", color: "rgba(255,255,255,0.75)", fontSize: 14, fontFamily: "Inter, sans-serif", cursor: "pointer", transition: "background 0.1s" }}
+                        onMouseOver={e => (e.currentTarget.style.background = "rgba(255,255,255,0.08)")}
+                        onMouseOut={e => (e.currentTarget.style.background = "none")}>
+                        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.3)" strokeWidth="2" style={{ marginRight: 10 }}><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
             </form>
 
@@ -697,12 +878,9 @@ export default function ShazamPage() {
                     {searching ? "Searching…" : `Results for "${query}"`}
                   </p>
                   {!searching && (
-                    <button
-                      data-testid="button-clear-discover"
+                    <button data-testid="button-clear-discover"
                       onClick={() => { setQuery(""); setSearchResults([]); setHasSearched(false); }}
-                      style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.13)", borderRadius: 20, padding: "4px 13px", fontSize: 11, fontWeight: 600, color: "rgba(255,255,255,0.45)", cursor: "pointer", fontFamily: "Inter, sans-serif", transition: "all 0.15s" }}
-                      onMouseOver={e => { e.currentTarget.style.background = "rgba(255,255,255,0.13)"; e.currentTarget.style.color = "#fff"; }}
-                      onMouseOut={e => { e.currentTarget.style.background = "rgba(255,255,255,0.07)"; e.currentTarget.style.color = "rgba(255,255,255,0.45)"; }}>
+                      style={{ background: "rgba(255,255,255,0.07)", border: "1px solid rgba(255,255,255,0.13)", borderRadius: 20, padding: "4px 13px", fontSize: 11, fontWeight: 600, color: "rgba(255,255,255,0.45)", cursor: "pointer", fontFamily: "Inter, sans-serif" }}>
                       ✕ Clear
                     </button>
                   )}
@@ -713,31 +891,39 @@ export default function ShazamPage() {
                   <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
                     {searchResults.map((song, i) => (
                       <SongCard key={song.id + i} song={song} rank={i + 1} player={player} onPlay={playTrack} onPause={pauseTrack}
-                        bookmarked={bookmarkedIds.has(song.id)} onBookmark={saveBookmark} />
+                        bookmarked={bookmarkedIds.has(song.id)} onBookmark={saveBookmark} onArtistClick={openArtistPanel} />
                     ))}
                   </div>
                 )}
               </div>
             )}
 
-            {/* Genre pills */}
+            {/* Charts (shown when no search query) */}
             {!query.trim() && (
               <>
-                <p style={{ fontSize: 12, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "rgba(255,255,255,0.35)", marginBottom: 14 }}>Discover by Genre</p>
-                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 20 }}>
-                  {GENRES.map(g => (
-                    <button key={g.query} onClick={() => setGenre(g.query)}
-                      style={{ padding: "7px 14px", borderRadius: 20, fontSize: 12, fontWeight: 600, border: "1px solid", borderColor: genre === g.query ? "rgba(255,255,255,0.55)" : "rgba(255,255,255,0.1)", background: genre === g.query ? "rgba(255,255,255,0.11)" : "transparent", color: genre === g.query ? "#fff" : "rgba(255,255,255,0.42)", cursor: "pointer", transition: "all 0.15s", fontFamily: "Inter, sans-serif" }}>
-                      {g.label}
+                {/* Country tabs */}
+                <div style={{ display: "flex", gap: 8, marginBottom: 20 }}>
+                  {CHART_COUNTRIES.map(c => (
+                    <button key={c.id} onClick={() => setChartCountry(c.id)} data-testid={`chart-${c.id.toLowerCase()}`}
+                      style={{ padding: "7px 16px", borderRadius: 20, fontSize: 13, fontWeight: 600, border: "1.5px solid", cursor: "pointer", transition: "all 0.15s", fontFamily: "Inter, sans-serif",
+                        borderColor: chartCountry === c.id ? "#fff" : "rgba(255,255,255,0.12)",
+                        background: chartCountry === c.id ? "rgba(255,255,255,0.12)" : "transparent",
+                        color: chartCountry === c.id ? "#fff" : "rgba(255,255,255,0.45)",
+                      }}>
+                      {c.label}
                     </button>
                   ))}
                 </div>
-                {discoverError && <p style={{ color: "#f87171", fontSize: 14 }}>{discoverError}</p>}
+
+                <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "rgba(255,255,255,0.3)", marginBottom: 14 }}>
+                  Top 20 · {CHART_COUNTRIES.find(c => c.id === chartCountry)?.label}
+                </p>
+                {chartError && <p style={{ color: "#f87171", fontSize: 14 }}>{chartError}</p>}
                 <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
-                  {loadingDiscover ? Array.from({ length: 10 }).map((_, i) => <SkeletonRow key={i} />) :
-                    discover.map((song, i) => (
+                  {loadingChart ? Array.from({ length: 10 }).map((_, i) => <SkeletonRow key={i} />) :
+                    chartSongs.map((song, i) => (
                       <SongCard key={song.id + i} song={song} rank={i + 1} player={player} onPlay={playTrack} onPause={pauseTrack}
-                        bookmarked={bookmarkedIds.has(song.id)} onBookmark={saveBookmark} />
+                        bookmarked={bookmarkedIds.has(song.id)} onBookmark={saveBookmark} onArtistClick={openArtistPanel} />
                     ))
                   }
                 </div>
@@ -835,11 +1021,43 @@ export default function ShazamPage() {
         <NowPlayingBar song={nowPlaying} player={player!} onPause={pauseTrack} onResume={resumeTrack} />
       )}
 
+      {/* ── Artist Panel overlay ── */}
+      {artistPanel && (
+        <div style={{ position: "fixed", inset: 0, zIndex: 300, display: "flex", justifyContent: "flex-end" }}
+          onClick={e => { if (e.target === e.currentTarget) setArtistPanel(null); }}>
+          <div style={{ width: "100%", maxWidth: 420, background: "#111", borderLeft: "1px solid rgba(255,255,255,0.1)", display: "flex", flexDirection: "column", overflowY: "auto", animation: "slide-in-right 0.25s ease" }}>
+            {/* Panel header */}
+            <div style={{ padding: "20px 20px 16px", borderBottom: "1px solid rgba(255,255,255,0.08)", display: "flex", alignItems: "center", gap: 14, position: "sticky", top: 0, background: "#111", zIndex: 1 }}>
+              <button onClick={() => setArtistPanel(null)}
+                style={{ background: "none", border: "none", color: "rgba(255,255,255,0.4)", cursor: "pointer", fontSize: 20, lineHeight: 1, padding: 4, flexShrink: 0 }}>←</button>
+              <div>
+                <p style={{ margin: 0, fontSize: 11, fontWeight: 700, letterSpacing: "1px", textTransform: "uppercase", color: "rgba(255,255,255,0.3)" }}>Artist</p>
+                <p style={{ margin: "2px 0 0", fontSize: 17, fontWeight: 700, color: "#fff" }}>{artistPanel.name}</p>
+              </div>
+            </div>
+            {/* Songs */}
+            <div style={{ padding: 16, display: "flex", flexDirection: "column", gap: 8 }}>
+              {loadingArtist ? (
+                Array.from({ length: 6 }).map((_, i) => <SkeletonRow key={i} />)
+              ) : artistPanel.songs.length === 0 ? (
+                <p style={{ color: "rgba(255,255,255,0.35)", fontSize: 14, textAlign: "center", paddingTop: 40 }}>No songs found for this artist.</p>
+              ) : (
+                artistPanel.songs.map((song, i) => (
+                  <SongCard key={song.id + i} song={song} rank={i + 1} player={player} onPlay={playTrack} onPause={pauseTrack}
+                    bookmarked={bookmarkedIds.has(song.id)} onBookmark={saveBookmark} />
+                ))
+              )}
+            </div>
+          </div>
+        </div>
+      )}
+
       <style>{`
         @keyframes spin { to { transform: rotate(360deg); } }
         @keyframes pulse-ring { 0% { opacity: 0.8; transform: scale(1); } 100% { opacity: 0; transform: scale(1.3); } }
         @keyframes mic-pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
         @keyframes ring-out { 0% { opacity: 0.6; transform: scale(1); } 100% { opacity: 0; transform: scale(1.5); } }
+        @keyframes slide-in-right { from { transform: translateX(100%); } to { transform: translateX(0); } }
         ::placeholder { color: rgba(255,255,255,0.28); }
       `}</style>
     </div>

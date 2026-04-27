@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 
 type WatchItem = {
   id: number;
@@ -216,6 +216,7 @@ export default function AdminWatchPage() {
   const [loading, setLoading] = useState(true);
   const [editId, setEditId] = useState<number | "new" | null>(null);
   const [draft, setDraft] = useState(BLANK);
+  const formRef = useRef<HTMLDivElement>(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState<number | null>(null);
   const [reordering, setReordering] = useState(false);
@@ -269,9 +270,14 @@ export default function AdminWatchPage() {
 
   useEffect(() => { load(); }, []);
 
+  function scrollToForm() {
+    setTimeout(() => formRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  }
+
   function startNew() {
     setEditId("new");
     setDraft({ ...BLANK });
+    scrollToForm();
   }
 
   function startEdit(item: WatchItem) {
@@ -286,6 +292,7 @@ export default function AdminWatchPage() {
       note: item.note || "",
       sortOrder: item.sortOrder ?? 0,
     });
+    scrollToForm();
   }
 
   async function handleUrlChange(url: string) {
@@ -440,7 +447,7 @@ export default function AdminWatchPage() {
 
         {/* ── Form ── */}
         {editId !== null && (
-          <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #e5e7eb", padding: 24, marginBottom: 28 }}>
+          <div ref={formRef} style={{ background: "#fff", borderRadius: 14, border: "1px solid #e5e7eb", padding: 24, marginBottom: 28 }}>
             {/* ── Type selector row ── */}
             <div style={{ marginBottom: 20 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>

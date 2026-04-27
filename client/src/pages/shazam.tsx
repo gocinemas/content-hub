@@ -257,19 +257,32 @@ function IdentifyTab({ onBookmark }: { onBookmark: (song: Song) => void }) {
     setResult(null);
     setState("requesting");
     try {
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+      // Disable all browser audio processing — Shazam needs the raw, unmodified sound
+      const stream = await navigator.mediaDevices.getUserMedia({
+        audio: {
+          echoCancellation: false,
+          noiseSuppression: false,
+          autoGainControl: false,
+          sampleRate: 44100,
+        },
+        video: false,
+      });
       streamRef.current = stream;
       setState("recording");
-      setCountdown(5);
+      const RECORD_SECS = 8;
+      setCountdown(RECORD_SECS);
 
-      const recorder = new MediaRecorder(stream);
+      // Pick the best supported MIME type for Shazam compatibility
+      const preferredTypes = ["audio/webm;codecs=opus", "audio/webm", "audio/ogg;codecs=opus", "audio/ogg", "audio/mp4"];
+      const mimeType = preferredTypes.find(t => MediaRecorder.isTypeSupported(t)) || "";
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : {});
       const chunks: BlobPart[] = [];
       recorder.ondataavailable = e => { if (e.data.size > 0) chunks.push(e.data); };
       recorder.onstop = async () => {
         stream.getTracks().forEach(t => t.stop());
         setState("identifying");
         try {
-          const blob = new Blob(chunks, { type: recorder.mimeType });
+          const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
           const base64 = await blobToBase64(blob);
           const res = await fetch("/api/shazam/detect", {
             method: "POST",
@@ -301,9 +314,10 @@ function IdentifyTab({ onBookmark }: { onBookmark: (song: Song) => void }) {
         }
       };
 
-      recorder.start();
+      // Collect audio in 250ms chunks for better reliability
+      recorder.start(250);
 
-      let remaining = 5;
+      let remaining = RECORD_SECS;
       timerRef.current = setInterval(() => {
         remaining -= 1;
         setCountdown(remaining);
@@ -342,7 +356,7 @@ function IdentifyTab({ onBookmark }: { onBookmark: (song: Song) => void }) {
       {state === "idle" && (
         <>
           <p style={{ fontSize: 15, color: "rgba(255,255,255,0.45)", marginBottom: 40, textAlign: "center", maxWidth: 340 }}>
-            Hold your phone or computer near the speaker and tap Listen — Shazam will identify what's playing
+            Hold your phone or computer near the speaker and tap Listen — it records 8 seconds to identify the song
           </p>
           <button data-testid="button-listen" onClick={startListening}
             style={{ width: 140, height: 140, borderRadius: "50%", border: "none", background: "linear-gradient(135deg,#1a6fff,#7b2fff)", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, color: "#fff", boxShadow: "0 0 40px rgba(100,100,255,0.3)", transition: "transform 0.15s, box-shadow 0.15s" }}

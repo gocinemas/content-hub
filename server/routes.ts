@@ -313,6 +313,21 @@ export async function registerRoutes(
     }
   });
 
+  app.post("/api/newsletter/subscribe", async (req, res) => {
+    try {
+      const parsed = insertNewsletterSubscriberSchema.parse(req.body);
+      const sub = await storage.subscribeNewsletter(parsed);
+      res.status(201).json(sub);
+    } catch (error: any) {
+      if (error.code === "23505") {
+        res.status(409).json({ message: "Already subscribed" });
+      } else {
+        res.status(400).json({ message: error.message || "Invalid email" });
+      }
+    }
+  });
+
+  // Keep legacy subscribe endpoint
   app.post("/api/newsletter", async (req, res) => {
     try {
       const parsed = insertNewsletterSubscriberSchema.parse(req.body);
@@ -325,6 +340,73 @@ export async function registerRoutes(
         res.status(400).json({ message: error.message || "Invalid email" });
       }
     }
+  });
+
+  // Newsletter issues CRUD
+  app.get("/api/newsletters", async (req, res) => {
+    try {
+      const publishedOnly = req.query.published === "true";
+      const items = await storage.getNewsletters(publishedOnly);
+      res.json(items);
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
+  app.get("/api/newsletters/slug/:slug", async (req, res) => {
+    try {
+      const item = await storage.getNewsletterBySlug(req.params.slug);
+      if (!item) return res.status(404).json({ message: "Not found" });
+      res.json(item);
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
+  app.post("/api/newsletters", async (req, res) => {
+    try {
+      const data = req.body;
+      // Auto-generate slug from title if not provided
+      if (!data.slug && data.title) {
+        data.slug = data.title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") + "-" + Date.now();
+      }
+      const item = await storage.createNewsletter(data);
+      res.status(201).json(item);
+    } catch (e: any) { res.status(400).json({ message: e.message }); }
+  });
+
+  app.put("/api/newsletters/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      const data = req.body;
+      // When publishing, set publishedAt
+      if (data.status === "published" && !data.publishedAt) {
+        data.publishedAt = new Date();
+      }
+      if (data.status === "draft") {
+        data.publishedAt = null;
+      }
+      const item = await storage.updateNewsletter(id, data);
+      res.json(item);
+    } catch (e: any) { res.status(400).json({ message: e.message }); }
+  });
+
+  app.delete("/api/newsletters/:id", async (req, res) => {
+    try {
+      await storage.deleteNewsletter(parseInt(req.params.id));
+      res.json({ ok: true });
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
+  // Subscribers management
+  app.get("/api/subscribers", async (_req, res) => {
+    try {
+      const subs = await storage.getSubscribers();
+      res.json(subs);
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
+  app.delete("/api/subscribers/:id", async (req, res) => {
+    try {
+      await storage.deleteSubscriber(parseInt(req.params.id));
+      res.json({ ok: true });
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
   });
 
   app.get("/api/search", async (req, res) => {

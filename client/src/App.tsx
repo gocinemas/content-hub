@@ -7,6 +7,8 @@ import { AIChatbot } from "@/components/ai-chatbot";
 import NotFound from "@/pages/not-found";
 import HomePage from "@/pages/home";
 import NewsletterPage from "@/pages/newsletter";
+import NewsletterIssuePage from "@/pages/newsletter-issue";
+import AdminNewsletterPage from "@/pages/admin-newsletter";
 import AIPage from "@/pages/ai";
 import IdeasPage from "@/pages/ideas";
 import CaseStudiesPage from "@/pages/case-studies";
@@ -25,6 +27,8 @@ function Router() {
     <Switch>
       <Route path="/" component={HomePage} />
       <Route path="/newsletter" component={NewsletterPage} />
+      <Route path="/newsletter/:slug" component={NewsletterIssuePage} />
+      <Route path="/admin/newsletter" component={AdminNewsletterPage} />
       <Route path="/ai" component={AIPage} />
       <Route path="/ideas" component={IdeasPage} />
       <Route path="/case-studies" component={CaseStudiesPage} />

@@ -5,12 +5,13 @@ import {
   type CaseStudy, type InsertCaseStudy,
   type KnowledgeItem, type InsertKnowledgeItem,
   type InsertNewsletterSubscriber, type NewsletterSubscriber,
+  type Newsletter, type InsertNewsletter,
   type Idea, type InsertIdea,
   type AiPerson, type InsertAiPerson,
   type InsertVisitorLocation, type VisitorLocation,
   type WatchItem, type InsertWatchItem,
   type ShazamBookmark, type InsertShazamBookmark,
-  users, leads, articles, caseStudies, knowledgeItems, newsletterSubscribers,
+  users, leads, articles, caseStudies, knowledgeItems, newsletterSubscribers, newsletters,
   conversations, messages, unansweredQueries, ideas, visitorLocations, aiPeople, watchItems,
   shazamBookmarks,
 } from "@shared/schema";
@@ -57,6 +58,15 @@ export interface IStorage {
   getShazamBookmarks(): Promise<ShazamBookmark[]>;
   createShazamBookmark(item: InsertShazamBookmark): Promise<ShazamBookmark>;
   deleteShazamBookmark(id: number): Promise<void>;
+  // Newsletters
+  getNewsletters(publishedOnly?: boolean): Promise<Newsletter[]>;
+  getNewsletterById(id: number): Promise<Newsletter | undefined>;
+  getNewsletterBySlug(slug: string): Promise<Newsletter | undefined>;
+  createNewsletter(data: InsertNewsletter): Promise<Newsletter>;
+  updateNewsletter(id: number, data: Partial<InsertNewsletter & { publishedAt: Date | null }>): Promise<Newsletter>;
+  deleteNewsletter(id: number): Promise<void>;
+  getSubscribers(): Promise<NewsletterSubscriber[]>;
+  deleteSubscriber(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -246,6 +256,46 @@ export class DatabaseStorage implements IStorage {
 
   async deleteShazamBookmark(id: number): Promise<void> {
     await db.delete(shazamBookmarks).where(eq(shazamBookmarks.id, id));
+  }
+
+  async getNewsletters(publishedOnly = false): Promise<Newsletter[]> {
+    const q = db.select().from(newsletters).orderBy(desc(newsletters.createdAt));
+    if (publishedOnly) {
+      return (await q).filter(n => n.status === "published");
+    }
+    return q;
+  }
+
+  async getNewsletterById(id: number): Promise<Newsletter | undefined> {
+    const [n] = await db.select().from(newsletters).where(eq(newsletters.id, id));
+    return n;
+  }
+
+  async getNewsletterBySlug(slug: string): Promise<Newsletter | undefined> {
+    const [n] = await db.select().from(newsletters).where(eq(newsletters.slug, slug));
+    return n;
+  }
+
+  async createNewsletter(data: InsertNewsletter): Promise<Newsletter> {
+    const [n] = await db.insert(newsletters).values(data).returning();
+    return n;
+  }
+
+  async updateNewsletter(id: number, data: Partial<InsertNewsletter & { publishedAt: Date | null }>): Promise<Newsletter> {
+    const [n] = await db.update(newsletters).set(data as any).where(eq(newsletters.id, id)).returning();
+    return n;
+  }
+
+  async deleteNewsletter(id: number): Promise<void> {
+    await db.delete(newsletters).where(eq(newsletters.id, id));
+  }
+
+  async getSubscribers(): Promise<NewsletterSubscriber[]> {
+    return db.select().from(newsletterSubscribers).orderBy(desc(newsletterSubscribers.createdAt));
+  }
+
+  async deleteSubscriber(id: number): Promise<void> {
+    await db.delete(newsletterSubscribers).where(eq(newsletterSubscribers.id, id));
   }
 }
 

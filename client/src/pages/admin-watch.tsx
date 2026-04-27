@@ -22,12 +22,14 @@ function actionLabel(tag: string) {
 }
 
 type TypeConfig = {
+  urlRequired: boolean;
   urlPlaceholder: string;
   urlHelp: string;
   titleLabel: string;
   titlePlaceholder: string;
   authorLabel: string;
   authorPlaceholder: string;
+  showDesc: boolean;
   descLabel: string;
   descPlaceholder: string;
   descMultiline: boolean;
@@ -40,12 +42,14 @@ function getTypeConfig(tag: string): TypeConfig {
   switch (tag) {
     case "Podcast":
       return {
+        urlRequired: true,
         urlPlaceholder: "https://… (link to the episode)",
         urlHelp: "Paste the episode URL from the podcast platform.",
         titleLabel: "Episode Title",
         titlePlaceholder: "e.g. Lessons from a year of building with LLMs",
         authorLabel: "Podcast / Show Name",
         authorPlaceholder: "e.g. Lenny's Podcast, Lex Fridman",
+        showDesc: true,
         descLabel: "Episode summary",
         descPlaceholder: "What does this episode cover? Who is the guest?",
         descMultiline: true,
@@ -55,27 +59,31 @@ function getTypeConfig(tag: string): TypeConfig {
       };
     case "Article":
       return {
-        urlPlaceholder: "https://… (link to the article)",
-        urlHelp: "Paste the article URL.",
-        titleLabel: "Article Title",
-        titlePlaceholder: "e.g. The Bitter Lesson",
-        authorLabel: "Author & Publication",
-        authorPlaceholder: "e.g. Rich Sutton · Incomplete Ideas",
-        descLabel: "What it's about",
-        descPlaceholder: "One or two lines on the article's core argument.",
+        urlRequired: false,
+        urlPlaceholder: "https://… (optional source link)",
+        urlHelp: "Optional — add a link if this references an external source.",
+        titleLabel: "Title",
+        titlePlaceholder: "e.g. Key points on AI agents",
+        authorLabel: "Your Twitter / X handle (optional)",
+        authorPlaceholder: "@yourhandle",
+        showDesc: false,
+        descLabel: "",
+        descPlaceholder: "",
         descMultiline: false,
-        noteLabel: "Your takeaways",
-        notePlaceholder: "Why this is worth reading. What you took from it.",
+        noteLabel: "Key points",
+        notePlaceholder: "Write your notes, highlights, or key points here…",
         showVideoId: false,
       };
     case "Blog":
       return {
+        urlRequired: true,
         urlPlaceholder: "https://… (link to the post)",
         urlHelp: "Paste the blog post URL.",
         titleLabel: "Post Title",
         titlePlaceholder: "e.g. Things I Believe About AI",
         authorLabel: "Author & Blog",
         authorPlaceholder: "e.g. Paul Graham · paulgraham.com",
+        showDesc: true,
         descLabel: "What it's about",
         descPlaceholder: "A one-liner on what this post argues or explores.",
         descMultiline: false,
@@ -85,12 +93,14 @@ function getTypeConfig(tag: string): TypeConfig {
       };
     case "Tool":
       return {
+        urlRequired: true,
         urlPlaceholder: "https://… (link to the tool)",
         urlHelp: "Paste the tool's homepage or product URL.",
         titleLabel: "Tool Name",
         titlePlaceholder: "e.g. Perplexity, Granola, Cursor",
         authorLabel: "Made by",
         authorPlaceholder: "e.g. Anthropic, Notion Labs",
+        showDesc: true,
         descLabel: "What it does",
         descPlaceholder: "One sentence — what problem does this tool solve?",
         descMultiline: false,
@@ -100,12 +110,14 @@ function getTypeConfig(tag: string): TypeConfig {
       };
     default: // YouTube, Talk
       return {
+        urlRequired: true,
         urlPlaceholder: "https://www.youtube.com/watch?v=…",
         urlHelp: "Paste a YouTube URL — title, channel and description are auto-filled.",
         titleLabel: "Title",
         titlePlaceholder: "Auto-filled from YouTube",
         authorLabel: "Channel / Author",
         authorPlaceholder: "Auto-filled from YouTube",
+        showDesc: true,
         descLabel: "Short description",
         descPlaceholder: "Auto-filled from YouTube",
         descMultiline: false,
@@ -238,7 +250,8 @@ export default function AdminWatchPage() {
 
   async function save() {
     if (!draft.title.trim()) { flash("Title is required", false); return; }
-    if (!draft.url.trim()) { flash("URL is required", false); return; }
+    const cfg = getTypeConfig(draft.tag);
+    if (cfg.urlRequired && !draft.url.trim()) { flash("URL is required", false); return; }
     setSaving(true);
     try {
       const body = {
@@ -391,9 +404,19 @@ export default function AdminWatchPage() {
               return (
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
 
-                  {/* URL — always full width */}
+                  {/* Title — first for Article (write-first flow) */}
+                  {draft.tag === "Article" && (
+                    <div style={{ gridColumn: "1 / -1" }}>
+                      <label style={label}>{cfg.titleLabel} *</label>
+                      <input style={inp}
+                        placeholder={cfg.titlePlaceholder}
+                        value={draft.title} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} data-testid="input-title" />
+                    </div>
+                  )}
+
+                  {/* URL — full width, optional label for Article */}
                   <div style={{ gridColumn: "1 / -1" }}>
-                    <label style={label}>URL *</label>
+                    <label style={label}>URL {cfg.urlRequired ? "*" : <span style={{ fontWeight: 400, color: "#999" }}>(optional)</span>}</label>
                     <input style={inp} placeholder={cfg.urlPlaceholder}
                       value={draft.url} onChange={e => handleUrlChange(e.target.value)} data-testid="input-url" />
                     <p style={{ fontSize: 11, color: fetchingMeta ? "#6366f1" : "#888", marginTop: 4 }}>
@@ -401,13 +424,15 @@ export default function AdminWatchPage() {
                     </p>
                   </div>
 
-                  {/* Title */}
-                  <div style={{ gridColumn: "1 / -1" }}>
-                    <label style={label}>{cfg.titleLabel} *</label>
-                    <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }}
-                      placeholder={cfg.titlePlaceholder}
-                      value={draft.title} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} data-testid="input-title" />
-                  </div>
+                  {/* Title — for non-Article types */}
+                  {draft.tag !== "Article" && (
+                    <div style={{ gridColumn: "1 / -1" }}>
+                      <label style={label}>{cfg.titleLabel} *</label>
+                      <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }}
+                        placeholder={cfg.titlePlaceholder}
+                        value={draft.title} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} data-testid="input-title" />
+                    </div>
+                  )}
 
                   {/* Author */}
                   <div style={{ gridColumn: "1 / -1" }}>
@@ -417,24 +442,26 @@ export default function AdminWatchPage() {
                       value={draft.author} onChange={e => setDraft(d => ({ ...d, author: e.target.value }))} data-testid="input-author" />
                   </div>
 
-                  {/* Description — single line or textarea based on type */}
-                  <div style={{ gridColumn: "1 / -1" }}>
-                    <label style={label}>{cfg.descLabel}</label>
-                    {cfg.descMultiline ? (
-                      <textarea style={{ ...inp, minHeight: 70, resize: "vertical" as const, background: fetchingMeta ? "#f5f5ff" : undefined }}
-                        placeholder={cfg.descPlaceholder}
-                        value={draft.desc} onChange={e => setDraft(d => ({ ...d, desc: e.target.value }))} data-testid="input-desc" />
-                    ) : (
-                      <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }}
-                        placeholder={cfg.descPlaceholder}
-                        value={draft.desc} onChange={e => setDraft(d => ({ ...d, desc: e.target.value }))} data-testid="input-desc" />
-                    )}
-                  </div>
+                  {/* Description — hidden for Article */}
+                  {cfg.showDesc && (
+                    <div style={{ gridColumn: "1 / -1" }}>
+                      <label style={label}>{cfg.descLabel}</label>
+                      {cfg.descMultiline ? (
+                        <textarea style={{ ...inp, minHeight: 70, resize: "vertical" as const, background: fetchingMeta ? "#f5f5ff" : undefined }}
+                          placeholder={cfg.descPlaceholder}
+                          value={draft.desc} onChange={e => setDraft(d => ({ ...d, desc: e.target.value }))} data-testid="input-desc" />
+                      ) : (
+                        <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }}
+                          placeholder={cfg.descPlaceholder}
+                          value={draft.desc} onChange={e => setDraft(d => ({ ...d, desc: e.target.value }))} data-testid="input-desc" />
+                      )}
+                    </div>
+                  )}
 
                   {/* Note / Commentary */}
                   <div style={{ gridColumn: "1 / -1" }}>
                     <label style={label}>{cfg.noteLabel}</label>
-                    <textarea style={{ ...inp, minHeight: 90, resize: "vertical" as const }}
+                    <textarea style={{ ...inp, minHeight: draft.tag === "Article" ? 160 : 90, resize: "vertical" as const }}
                       placeholder={cfg.notePlaceholder}
                       value={draft.note} onChange={e => setDraft(d => ({ ...d, note: e.target.value }))} data-testid="input-note" />
                   </div>

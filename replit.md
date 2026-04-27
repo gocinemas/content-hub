@@ -20,6 +20,9 @@ A premium AI consultancy website targeting SMBs, differentiating on 25 years of 
 | Case Studies | `/case-studies` | Filterable work portfolio |
 | Client Portal | `/client-portal` | Placeholder login page (not wired to auth) |
 | Onboarding | `/onboarding` | Multi-step lead capture form |
+| Shazam | `/shazam` | Music discovery — search and identify songs |
+| Spotify Charts | `/spotify` | Top 20 charts by country (powered by Shazam API) |
+| Books | `/books` | Upload PDF/EPUB and chat with books using AI |
 
 ## API Endpoints
 | Method | Route | Purpose |

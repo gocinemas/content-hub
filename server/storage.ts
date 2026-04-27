@@ -12,9 +12,11 @@ import {
   type WatchItem, type InsertWatchItem,
   type ShazamBookmark, type InsertShazamBookmark,
   type SpotifyBookmark, type InsertSpotifyBookmark,
+  type Book, type InsertBook,
+  type BookMessage,
   users, leads, articles, caseStudies, knowledgeItems, newsletterSubscribers, newsletters,
   conversations, messages, unansweredQueries, ideas, visitorLocations, aiPeople, watchItems,
-  shazamBookmarks, spotifyBookmarks,
+  shazamBookmarks, spotifyBookmarks, books, bookMessages,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, or, ilike, desc } from "drizzle-orm";
@@ -72,6 +74,14 @@ export interface IStorage {
   getSpotifyBookmarks(): Promise<SpotifyBookmark[]>;
   createSpotifyBookmark(item: InsertSpotifyBookmark): Promise<SpotifyBookmark>;
   deleteSpotifyBookmark(id: number): Promise<void>;
+  // Books
+  getBooks(): Promise<Omit<Book, "textContent">[]>;
+  getBook(id: number): Promise<Book | undefined>;
+  createBook(data: InsertBook): Promise<Book>;
+  deleteBook(id: number): Promise<void>;
+  getBookMessages(bookId: number): Promise<BookMessage[]>;
+  createBookMessage(bookId: number, role: string, content: string): Promise<BookMessage>;
+  clearBookMessages(bookId: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -314,6 +324,44 @@ export class DatabaseStorage implements IStorage {
 
   async deleteSpotifyBookmark(id: number): Promise<void> {
     await db.delete(spotifyBookmarks).where(eq(spotifyBookmarks.id, id));
+  }
+
+  async getBooks(): Promise<Omit<Book, "textContent">[]> {
+    const rows = await db.select({
+      id: books.id, title: books.title, author: books.author,
+      fileName: books.fileName, fileType: books.fileType,
+      fileSize: books.fileSize, wordCount: books.wordCount, uploadedAt: books.uploadedAt,
+    }).from(books).orderBy(desc(books.uploadedAt));
+    return rows;
+  }
+
+  async getBook(id: number): Promise<Book | undefined> {
+    const [b] = await db.select().from(books).where(eq(books.id, id));
+    return b;
+  }
+
+  async createBook(data: InsertBook): Promise<Book> {
+    const [b] = await db.insert(books).values(data).returning();
+    return b;
+  }
+
+  async deleteBook(id: number): Promise<void> {
+    await db.delete(books).where(eq(books.id, id));
+  }
+
+  async getBookMessages(bookId: number): Promise<BookMessage[]> {
+    return db.select().from(bookMessages)
+      .where(eq(bookMessages.bookId, bookId))
+      .orderBy(bookMessages.createdAt);
+  }
+
+  async createBookMessage(bookId: number, role: string, content: string): Promise<BookMessage> {
+    const [m] = await db.insert(bookMessages).values({ bookId, role, content }).returning();
+    return m;
+  }
+
+  async clearBookMessages(bookId: number): Promise<void> {
+    await db.delete(bookMessages).where(eq(bookMessages.bookId, bookId));
   }
 }
 

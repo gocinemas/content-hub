@@ -10,6 +10,116 @@ import {
   insertShazamBookmarkSchema,
 } from "@shared/schema";
 import OpenAI from "openai";
+import multer from "multer";
+import AdmZip from "adm-zip";
+import { convert as htmlToText } from "html-to-text";
+import { createRequire } from "module";
+const _require = createRequire(import.meta.url);
+const pdfParse = _require("pdf-parse");
+
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
+
+async function extractTextFromPdf(buffer: Buffer): Promise<string> {
+  const data = await pdfParse(buffer);
+  return data.text || "";
+}
+
+function extractTextFromEpub(buffer: Buffer): string {
+  const zip = new AdmZip(buffer);
+  const entries = zip.getEntries();
+
+  // Find OPF file via container.xml
+  const containerEntry = entries.find(e => e.entryName.endsWith("container.xml"));
+  let opfPath = "";
+  if (containerEntry) {
+    const containerXml = containerEntry.getData().toString("utf8");
+    const match = containerXml.match(/full-path="([^"]+\.opf)"/i);
+    if (match) opfPath = match[1];
+  }
+
+  // Get content order from OPF
+  let orderedHtmlPaths: string[] = [];
+  if (opfPath) {
+    const opfEntry = entries.find(e => e.entryName === opfPath);
+    if (opfEntry) {
+      const opfDir = opfPath.split("/").slice(0, -1).join("/");
+      const opfXml = opfEntry.getData().toString("utf8");
+      // Build id -> href map from manifest
+      const manifestMap: Record<string, string> = {};
+      const manifestRe = /<item[^>]+id="([^"]+)"[^>]+href="([^"]+)"[^>]*(media-type="application\/xhtml\+xml"|media-type="text\/html")[^>]*\/>/gi;
+      let m;
+      while ((m = manifestRe.exec(opfXml)) !== null) {
+        manifestMap[m[1]] = opfDir ? `${opfDir}/${m[2]}` : m[2];
+      }
+      // Get spine order
+      const spineRe = /<itemref[^>]+idref="([^"]+)"/gi;
+      while ((m = spineRe.exec(opfXml)) !== null) {
+        if (manifestMap[m[1]]) orderedHtmlPaths.push(manifestMap[m[1]]);
+      }
+    }
+  }
+
+  // Fallback: all HTML/XHTML files sorted
+  if (orderedHtmlPaths.length === 0) {
+    orderedHtmlPaths = entries
+      .filter(e => /\.(html|xhtml|htm)$/i.test(e.entryName))
+      .map(e => e.entryName)
+      .sort();
+  }
+
+  const textParts: string[] = [];
+  for (const path of orderedHtmlPaths) {
+    const entry = entries.find(e => e.entryName === path);
+    if (!entry) continue;
+    const html = entry.getData().toString("utf8");
+    const text = htmlToText(html, {
+      wordwrap: false,
+      selectors: [
+        { selector: "img", format: "skip" },
+        { selector: "a", options: { ignoreHref: true } },
+        { selector: "nav", format: "skip" },
+        { selector: "head", format: "skip" },
+      ],
+    });
+    if (text.trim()) textParts.push(text.trim());
+  }
+  return textParts.join("\n\n");
+}
+
+function findRelevantPassages(text: string, question: string, maxChars = 80000): string {
+  if (text.length <= maxChars) return text;
+
+  // Simple keyword-based retrieval
+  const stopWords = new Set(["a","an","the","is","it","in","of","to","and","or","for","with","on","at","by","was","be","are","as","that","this","what","how","why","when","where","who","which","do","does","did","have","has","had","i","you","we","they","he","she","me","my","your","his","her","its","our","their","about","can","will","would","should","could","may","might","tell","explain","describe","give","find","show","list","what's"]);
+  const keywords = question.toLowerCase().replace(/[^a-z0-9 ]/g,"").split(" ").filter(w => w.length > 3 && !stopWords.has(w));
+
+  if (keywords.length === 0) return text.slice(0, maxChars);
+
+  const chunkSize = 1200;
+  const overlap = 200;
+  const chunks: Array<{ text: string; score: number; idx: number }> = [];
+
+  for (let i = 0; i < text.length; i += chunkSize - overlap) {
+    const chunk = text.slice(i, i + chunkSize);
+    const lower = chunk.toLowerCase();
+    const score = keywords.reduce((s, kw) => s + (lower.includes(kw) ? 1 : 0), 0);
+    chunks.push({ text: chunk, score, idx: chunks.length });
+  }
+
+  chunks.sort((a, b) => b.score - a.score || a.idx - b.idx);
+
+  const selected: string[] = [];
+  let total = 0;
+  for (const c of chunks) {
+    if (total + c.text.length > maxChars) break;
+    selected.push(c.text);
+    total += c.text.length;
+  }
+
+  // Re-sort by position for coherent reading
+  selected.sort((a, b) => text.indexOf(a) - text.indexOf(b));
+  return selected.join("\n\n---\n\n");
+}
 
 const openai = new OpenAI({
   apiKey: process.env.AI_INTEGRATIONS_OPENAI_API_KEY,
@@ -1066,6 +1176,131 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
       });
     } catch (error: any) {
       res.status(500).json({ message: "Failed to fetch weather" });
+    }
+  });
+
+  /* ── BOOKS ── */
+  app.get("/api/books", async (_req, res) => {
+    try {
+      const list = await storage.getBooks();
+      res.json(list);
+    } catch (e: any) { res.status(500).json({ error: e.message }); }
+  });
+
+  app.post("/api/books/upload", upload.single("file"), async (req, res) => {
+    try {
+      if (!req.file) return res.status(400).json({ error: "No file uploaded" });
+      const { originalname, mimetype, size, buffer } = req.file;
+      const ext = originalname.split(".").pop()?.toLowerCase() || "";
+
+      if (!["pdf", "epub"].includes(ext)) {
+        return res.status(400).json({ error: "Only PDF and EPUB files are supported" });
+      }
+
+      let textContent = "";
+      try {
+        if (ext === "pdf") {
+          textContent = await extractTextFromPdf(buffer);
+        } else {
+          textContent = extractTextFromEpub(buffer);
+        }
+      } catch (parseErr: any) {
+        return res.status(422).json({ error: `Could not read file: ${parseErr.message}` });
+      }
+
+      if (!textContent.trim()) {
+        return res.status(422).json({ error: "No readable text found in this file. It may be image-based or DRM-protected." });
+      }
+
+      const wordCount = textContent.split(/\s+/).filter(Boolean).length;
+
+      // Extract title/author from filename or use AI
+      let title = originalname.replace(/\.[^.]+$/, "").replace(/[-_]/g, " ").trim();
+      let author: string | null = null;
+
+      // Try to parse "Author - Title" pattern
+      const dashMatch = title.match(/^(.+?)\s*[-–]\s*(.+)$/);
+      if (dashMatch) { author = dashMatch[1].trim(); title = dashMatch[2].trim(); }
+
+      const book = await storage.createBook({
+        title, author, fileName: originalname, fileType: ext,
+        fileSize: size, wordCount, textContent,
+      });
+
+      res.json({ ...book, textContent: undefined });
+    } catch (e: any) { res.status(500).json({ error: e.message }); }
+  });
+
+  app.delete("/api/books/:id", async (req, res) => {
+    try {
+      await storage.deleteBook(Number(req.params.id));
+      res.json({ ok: true });
+    } catch (e: any) { res.status(500).json({ error: e.message }); }
+  });
+
+  app.get("/api/books/:id/messages", async (req, res) => {
+    try {
+      const msgs = await storage.getBookMessages(Number(req.params.id));
+      res.json(msgs);
+    } catch (e: any) { res.status(500).json({ error: e.message }); }
+  });
+
+  app.delete("/api/books/:id/messages", async (req, res) => {
+    try {
+      await storage.clearBookMessages(Number(req.params.id));
+      res.json({ ok: true });
+    } catch (e: any) { res.status(500).json({ error: e.message }); }
+  });
+
+  app.post("/api/books/:id/chat", async (req, res) => {
+    try {
+      const bookId = Number(req.params.id);
+      const { message } = req.body;
+      if (!message?.trim()) return res.status(400).json({ error: "Message is required" });
+
+      const book = await storage.getBook(bookId);
+      if (!book) return res.status(404).json({ error: "Book not found" });
+
+      const context = findRelevantPassages(book.textContent || "", message);
+      const history = await storage.getBookMessages(bookId);
+
+      await storage.createBookMessage(bookId, "user", message);
+
+      const systemPrompt = `You are a thoughtful reading companion for the book "${book.title}"${book.author ? ` by ${book.author}` : ""}. You have access to the book's content below. Answer questions accurately based on the text. If something isn't covered in the provided passages, say so honestly. Be insightful, concise, and engaging.
+
+BOOK CONTENT:
+${context}`;
+
+      const chatHistory = history.slice(-10).map(m => ({ role: m.role as "user" | "assistant", content: m.content }));
+
+      res.setHeader("Content-Type", "text/event-stream");
+      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Connection", "keep-alive");
+
+      const stream = await openai.chat.completions.create({
+        model: "gpt-4o-mini",
+        stream: true,
+        messages: [
+          { role: "system", content: systemPrompt },
+          ...chatHistory,
+          { role: "user", content: message },
+        ],
+      });
+
+      let fullResponse = "";
+      for await (const chunk of stream) {
+        const text = chunk.choices[0]?.delta?.content || "";
+        if (text) {
+          fullResponse += text;
+          res.write(`data: ${JSON.stringify({ text })}\n\n`);
+        }
+      }
+
+      await storage.createBookMessage(bookId, "assistant", fullResponse);
+      res.write("data: [DONE]\n\n");
+      res.end();
+    } catch (e: any) {
+      if (!res.headersSent) res.status(500).json({ error: e.message });
     }
   });
 

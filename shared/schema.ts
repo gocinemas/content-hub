@@ -210,6 +210,34 @@ export const insertSpotifyBookmarkSchema = createInsertSchema(spotifyBookmarks).
 export type InsertSpotifyBookmark = z.infer<typeof insertSpotifyBookmarkSchema>;
 export type SpotifyBookmark = typeof spotifyBookmarks.$inferSelect;
 
+export const books = pgTable("books", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  author: text("author"),
+  fileName: text("file_name").notNull(),
+  fileType: text("file_type").notNull(),
+  fileSize: integer("file_size"),
+  wordCount: integer("word_count"),
+  textContent: text("text_content"),
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+});
+
+export const insertBookSchema = createInsertSchema(books).omit({ id: true, uploadedAt: true });
+export type InsertBook = z.infer<typeof insertBookSchema>;
+export type Book = typeof books.$inferSelect;
+
+export const bookMessages = pgTable("book_messages", {
+  id: serial("id").primaryKey(),
+  bookId: integer("book_id").notNull().references(() => books.id, { onDelete: "cascade" }),
+  role: text("role").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const insertBookMessageSchema = createInsertSchema(bookMessages).omit({ id: true, createdAt: true });
+export type InsertBookMessage = z.infer<typeof insertBookMessageSchema>;
+export type BookMessage = typeof bookMessages.$inferSelect;
+
 export const shazamBookmarks = pgTable("shazam_bookmarks", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),

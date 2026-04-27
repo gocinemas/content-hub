@@ -1235,6 +1235,10 @@ export default function HomePage() {
                   onMouseOver={e => { e.currentTarget.style.background = C.section; e.currentTarget.style.color = C.text; }}
                   onMouseOut={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.muted; }}>{l}</button>
               ))}
+              <a href="/books"
+                style={{ fontSize: 13, fontWeight: 500, color: C.muted, textDecoration: "none", padding: "5px 10px", borderRadius: 8, transition: "background .12s, color .12s" }}
+                onMouseOver={e => { (e.currentTarget as HTMLElement).style.background = C.section; (e.currentTarget as HTMLElement).style.color = C.text; }}
+                onMouseOut={e => { (e.currentTarget as HTMLElement).style.background = "transparent"; (e.currentTarget as HTMLElement).style.color = C.muted; }}>Books</a>
             </nav>
           )}
 
@@ -1268,6 +1272,8 @@ export default function HomePage() {
                   onClick={() => { setMenuOpen(false); setTimeout(() => scrollToSection(id), 80); }}
                   style={{ fontSize: 15, fontWeight: 500, color: C.muted, background: "none", border: "none", cursor: "pointer", padding: "10px 8px", borderRadius: 8, textAlign: "left" as const }}>{l}</button>
               ))}
+              <a href="/books" onClick={() => setMenuOpen(false)}
+                style={{ fontSize: 15, fontWeight: 500, color: C.muted, textDecoration: "none", padding: "10px 8px", borderRadius: 8 }}>Books</a>
             </nav>
             <AlgoliaSearch theme={theme} />
           </div>

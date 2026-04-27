@@ -84,16 +84,56 @@ function parseSongs(data: any): Song[] {
   return results;
 }
 
-function blobToBase64(blob: Blob): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      const result = reader.result as string;
-      resolve(result.split(",")[1]); // strip data: prefix
-    };
-    reader.onerror = reject;
-    reader.readAsDataURL(blob);
-  });
+function writeString(view: DataView, offset: number, str: string) {
+  for (let i = 0; i < str.length; i++) view.setUint8(offset + i, str.charCodeAt(i));
+}
+
+function encodeWAV(samples: Float32Array, sampleRate: number): ArrayBuffer {
+  const buf = new ArrayBuffer(44 + samples.length * 2);
+  const view = new DataView(buf);
+  writeString(view, 0, "RIFF");
+  view.setUint32(4, 36 + samples.length * 2, true);
+  writeString(view, 8, "WAVE");
+  writeString(view, 12, "fmt ");
+  view.setUint32(16, 16, true);
+  view.setUint16(20, 1, true);   // PCM
+  view.setUint16(22, 1, true);   // mono
+  view.setUint32(24, sampleRate, true);
+  view.setUint32(28, sampleRate * 2, true);
+  view.setUint16(32, 2, true);
+  view.setUint16(34, 16, true);  // 16-bit
+  writeString(view, 36, "data");
+  view.setUint32(40, samples.length * 2, true);
+  let offset = 44;
+  for (let i = 0; i < samples.length; i++) {
+    const s = Math.max(-1, Math.min(1, samples[i]));
+    view.setInt16(offset, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    offset += 2;
+  }
+  return buf;
+}
+
+async function blobToWavBase64(blob: Blob): Promise<string> {
+  const arrayBuffer = await blob.arrayBuffer();
+  const ctx = new AudioContext({ sampleRate: 44100 });
+  try {
+    const decoded = await ctx.decodeAudioData(arrayBuffer);
+    // Mix down to mono
+    const length = decoded.length;
+    const mono = new Float32Array(length);
+    for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
+      const channelData = decoded.getChannelData(ch);
+      for (let i = 0; i < length; i++) mono[i] += channelData[i];
+    }
+    for (let i = 0; i < length; i++) mono[i] /= decoded.numberOfChannels;
+    const wavBuffer = encodeWAV(mono, decoded.sampleRate);
+    const bytes = new Uint8Array(wavBuffer);
+    let binary = "";
+    for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
+    return btoa(binary);
+  } finally {
+    ctx.close();
+  }
 }
 
 /* ── Icons ── */
@@ -283,7 +323,7 @@ function IdentifyTab({ onBookmark }: { onBookmark: (song: Song) => void }) {
         setState("identifying");
         try {
           const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
-          const base64 = await blobToBase64(blob);
+          const base64 = await blobToWavBase64(blob);
           const res = await fetch("/api/shazam/detect", {
             method: "POST",
             headers: { "Content-Type": "application/json" },

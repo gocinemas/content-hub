@@ -761,7 +761,7 @@ export default function HomePage() {
           {/* desktop nav */}
           {!M && (
             <nav style={{ display: "flex", gap: 2 }}>
-              {[["miru","Miru"],["news","News"],["tweets","Tweets"],["watch","Watch"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
+              {[["miru","Miru"],["news","News"],["watch","Watch"],["tweets","Tweets"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
                 <button key={id}
                   onClick={() => scrollToSection(id)}
                   style={{ fontSize: 13, fontWeight: 500, color: C.muted, background: "transparent", border: "none", cursor: "pointer", padding: "5px 10px", borderRadius: 8, transition: "background .12s, color .12s" }}
@@ -796,7 +796,7 @@ export default function HomePage() {
         {M && menuOpen && (
           <div style={{ borderTop: `1px solid ${C.border}`, background: C.header, padding: "8px 16px 16px" }}>
             <nav style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 12 }}>
-              {[["miru","Miru"],["news","News"],["tweets","Tweets"],["watch","Watch"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
+              {[["miru","Miru"],["news","News"],["watch","Watch"],["tweets","Tweets"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
                 <button key={id}
                   onClick={() => { setMenuOpen(false); setTimeout(() => scrollToSection(id), 80); }}
                   style={{ fontSize: 15, fontWeight: 500, color: C.muted, background: "none", border: "none", cursor: "pointer", padding: "10px 8px", borderRadius: 8, textAlign: "left" as const }}>{l}</button>
@@ -876,6 +876,10 @@ export default function HomePage() {
       </section>
       <Rule />
 
+      {/* ── WATCH ── */}
+      <WatchSection C={C} W={W} SH={SH} M={M} />
+      <Rule />
+
       {/* ── TWEETS ── */}
       <section id="tweets" style={{ ...W, padding: M ? "32px 16px" : "40px 32px" }} data-testid="section-tweets">
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginBottom: 28 }}>
@@ -884,10 +888,6 @@ export default function HomePage() {
         </div>
         <TwitterFeed theme={theme} />
       </section>
-      <Rule />
-
-      {/* ── WATCH ── */}
-      <WatchSection C={C} W={W} SH={SH} M={M} />
       <Rule />
 
       {/* ── IDEAS ── */}

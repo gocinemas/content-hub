@@ -799,22 +799,15 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
       const playlistId = SPOTIFY_PLAYLISTS[country] || SPOTIFY_PLAYLISTS.global;
       const spotifyUrl = `https://spotify23.p.rapidapi.com/playlist_tracks/?id=${playlistId}&offset=0&limit=20`;
 
-      // Retry up to 3 times with 2s delay on 429
+      // Try Spotify once — fall back to Shazam immediately on any failure
       let tracks: any[] | null = null;
-      for (let attempt = 0; attempt < 3; attempt++) {
-        if (attempt > 0) await new Promise(r => setTimeout(r, 2000));
-        try {
-          const r = await fetch(spotifyUrl, { headers: SPOTIFY_HEADERS });
-          if (r.ok) {
-            const data = await r.json();
-            // spotify23 wraps errors in a 200 response
-            if (data?.error?.status === 429) continue;
-            tracks = parseSpotifyTracks(data);
-            break;
-          }
-          if (r.status !== 429) break; // non-retryable error
-        } catch {}
-      }
+      try {
+        const r = await fetch(spotifyUrl, { headers: SPOTIFY_HEADERS });
+        if (r.ok) {
+          const data = await r.json();
+          if (!data?.error) tracks = parseSpotifyTracks(data);
+        }
+      } catch {}
 
       // Fallback: Shazam charts when Spotify is rate-limited
       if (!tracks || tracks.length === 0) {

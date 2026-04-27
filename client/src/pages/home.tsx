@@ -985,6 +985,193 @@ function IdeasSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
 export function TopNav() { return null; }
 
 /* ────────────────────────────────────────────
+   MUSIC CHARTS SECTION
+──────────────────────────────────────────── */
+type MusicTrack = { id: string; rank: number; title: string; artist: string; artworkUrl: string; spotifyUrl: string; previewUrl: string };
+
+const musicCache: Record<string, { tracks: MusicTrack[]; source: string }> = {};
+
+function MusicSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CSSProperties; SH: (p: { title: string; sub?: string }) => React.ReactElement; M: boolean }) {
+  const [open, setOpen]             = useState(false);
+  const [country, setCountry]       = useState("global");
+  const [tracks, setTracks]         = useState<MusicTrack[]>([]);
+  const [source, setSource]         = useState<string | null>(null);
+  const [loading, setLoading]       = useState(false);
+  const [bookmarkIds, setBookmarkIds] = useState<Set<string>>(new Set());
+  const [playerId, setPlayerId]     = useState<string | null>(null);
+  const [playing, setPlaying]       = useState(false);
+  const audioRef                    = useRef<HTMLAudioElement | null>(null);
+
+  function getAudio() {
+    if (!audioRef.current) {
+      const a = new Audio();
+      a.addEventListener("ended", () => setPlaying(false));
+      audioRef.current = a;
+    }
+    return audioRef.current;
+  }
+
+  useEffect(() => () => { audioRef.current?.pause(); }, []);
+
+  function loadBookmarks() {
+    fetch("/api/spotify/bookmarks").then(r => r.json()).then(d => {
+      if (Array.isArray(d)) setBookmarkIds(new Set(d.map((b: any) => b.spotifyId || "").filter(Boolean)));
+    }).catch(() => {});
+  }
+
+  useEffect(() => { if (open) loadBookmarks(); }, [open]);
+
+  function loadCharts(c: string) {
+    if (musicCache[c]) { setTracks(musicCache[c].tracks); setSource(musicCache[c].source); return; }
+    setLoading(true); setTracks([]);
+    fetch(`/api/spotify/charts?country=${c}`)
+      .then(r => r.json())
+      .then(d => { const t = d.tracks || []; const s = d.source || "spotify"; setTracks(t); setSource(s); musicCache[c] = { tracks: t, source: s }; })
+      .catch(() => {})
+      .finally(() => setLoading(false));
+  }
+
+  useEffect(() => { if (open) loadCharts(country); }, [open, country]);
+
+  function playTrack(t: MusicTrack) {
+    if (!t.previewUrl) return;
+    const a = getAudio();
+    if (playerId === t.id) {
+      if (playing) { a.pause(); setPlaying(false); } else { a.play().catch(() => {}); setPlaying(true); }
+      return;
+    }
+    a.src = t.previewUrl;
+    a.play().catch(() => {});
+    setPlayerId(t.id); setPlaying(true);
+  }
+
+  async function toggleBookmark(t: MusicTrack) {
+    if (bookmarkIds.has(t.id)) {
+      const all = await fetch("/api/spotify/bookmarks").then(r => r.json()).catch(() => []);
+      const bm = all.find((b: any) => b.spotifyId === t.id);
+      if (bm) await fetch(`/api/spotify/bookmarks/${bm.id}`, { method: "DELETE" });
+    } else {
+      await fetch("/api/spotify/bookmarks", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ title: t.title, artist: t.artist, artworkUrl: t.artworkUrl || null, spotifyUrl: t.spotifyUrl || null, previewUrl: t.previewUrl || null, spotifyId: t.id, country }) });
+    }
+    loadBookmarks();
+  }
+
+  const COUNTRIES = [
+    { code: "global", flag: "🌍", label: "Global" },
+    { code: "gb",     flag: "🇬🇧", label: "UK" },
+    { code: "us",     flag: "🇺🇸", label: "US" },
+    { code: "in",     flag: "🇮🇳", label: "India" },
+  ];
+
+  return (
+    <section id="music" style={{ ...W, padding: M ? "32px 16px" : "40px 32px" }} data-testid="section-music">
+      {/* Header row */}
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: open ? 20 : 0 }}>
+        <SH title="Music Charts" sub="Top 20 right now" />
+        <button onClick={() => setOpen(o => !o)} data-testid="button-music-toggle"
+          style={{ display: "flex", alignItems: "center", gap: 6, padding: "7px 16px", borderRadius: 20, border: `1.5px solid ${C.border}`, background: open ? C.btnBg : "transparent", color: open ? C.btnText : C.muted, cursor: "pointer", fontSize: 13, fontWeight: 700, fontFamily: "Inter,sans-serif", transition: "all .15s" }}>
+          🎵 {open ? "Close" : "Open"}
+          <span style={{ display: "inline-block", transform: open ? "rotate(180deg)" : "none", transition: "transform .2s" }}>▾</span>
+        </button>
+      </div>
+
+      {open && (
+        <div>
+          {/* Country pills + full page link */}
+          <div style={{ display: "flex", gap: 6, marginBottom: 16, flexWrap: "wrap" as const, alignItems: "center" }}>
+            {COUNTRIES.map(c => (
+              <button key={c.code} onClick={() => setCountry(c.code)} data-testid={`music-country-${c.code}`}
+                style={{ padding: "6px 14px", borderRadius: 20, border: "1.5px solid", cursor: "pointer", fontSize: 13, fontWeight: 600, fontFamily: "Inter,sans-serif", transition: "all .15s",
+                  borderColor: country === c.code ? "#1ed760" : C.border,
+                  background:  country === c.code ? "rgba(30,215,96,0.1)" : "transparent",
+                  color:       country === c.code ? "#1ed760" : C.muted }}>
+                {c.flag} {c.label}
+              </button>
+            ))}
+            <a href="/spotify" style={{ marginLeft: "auto", fontSize: 12, fontWeight: 700, color: C.muted, textDecoration: "none", display: "flex", alignItems: "center", gap: 4 }}
+              onMouseOver={e => (e.currentTarget as HTMLElement).style.color = "#1ed760"}
+              onMouseOut={e => (e.currentTarget as HTMLElement).style.color = C.muted}>
+              More countries + Search →
+            </a>
+          </div>
+
+          {/* Track list — dark card regardless of page theme */}
+          <div style={{ background: "#0c1a0c", borderRadius: 16, overflow: "hidden", border: "1px solid rgba(30,215,96,0.1)" }}>
+            {loading && Array.from({ length: 6 }).map((_, i) => (
+              <div key={i} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 16px", borderBottom: "1px solid rgba(255,255,255,0.04)" }}>
+                <div style={{ width: 18, height: 10, borderRadius: 3, background: "rgba(255,255,255,0.06)", flexShrink: 0 }} />
+                <div style={{ width: 40, height: 40, borderRadius: 6, background: "rgba(255,255,255,0.06)", flexShrink: 0 }} />
+                <div style={{ flex: 1 }}>
+                  <div style={{ height: 11, borderRadius: 4, background: "rgba(255,255,255,0.06)", marginBottom: 6, width: "48%" }} />
+                  <div style={{ height: 9,  borderRadius: 4, background: "rgba(255,255,255,0.04)", width: "32%" }} />
+                </div>
+              </div>
+            ))}
+
+            {!loading && tracks.slice(0, 10).map((t, i) => {
+              const isActive  = playerId === t.id;
+              const isPlaying = isActive && playing;
+              const saved     = bookmarkIds.has(t.id);
+              return (
+                <div key={t.id} style={{ display: "flex", alignItems: "center", gap: 12, padding: "10px 16px", borderBottom: i < 9 ? "1px solid rgba(255,255,255,0.04)" : "none", background: isActive ? "rgba(30,215,96,0.06)" : "transparent", transition: "background .15s" }}
+                  data-testid={`music-track-${t.id}`}>
+                  <span style={{ fontSize: 11, fontWeight: 700, color: "rgba(255,255,255,0.22)", minWidth: 18, textAlign: "right", flexShrink: 0 }}>{t.rank}</span>
+                  {t.artworkUrl
+                    ? <img src={t.artworkUrl} alt={t.title} style={{ width: 40, height: 40, borderRadius: 6, objectFit: "cover", flexShrink: 0 }} />
+                    : <div style={{ width: 40, height: 40, borderRadius: 6, background: "rgba(30,215,96,0.12)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0, fontSize: 16 }}>🎵</div>}
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: 13, fontWeight: 600, color: "#fff", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.title}</div>
+                    <div style={{ fontSize: 11, color: "rgba(255,255,255,0.4)", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{t.artist}</div>
+                  </div>
+                  <div style={{ display: "flex", alignItems: "center", gap: 4, flexShrink: 0 }}>
+                    <button onClick={() => toggleBookmark(t)} data-testid={`music-bookmark-${t.id}`}
+                      style={{ background: "none", border: "none", cursor: "pointer", color: saved ? "#1ed760" : "rgba(255,255,255,0.25)", padding: 5, display: "flex", transition: "color .15s", fontSize: 14 }}>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill={saved ? "currentColor" : "none"} stroke="currentColor" strokeWidth="2"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>
+                    </button>
+                    {t.previewUrl ? (
+                      <button onClick={() => playTrack(t)} data-testid={`music-play-${t.id}`}
+                        style={{ width: 28, height: 28, borderRadius: "50%", border: "none", background: isPlaying ? "#1ed760" : "rgba(255,255,255,0.1)", color: isPlaying ? "#000" : "#fff", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", transition: "all .15s" }}>
+                        {isPlaying
+                          ? <svg width="8" height="10" viewBox="0 0 10 13" fill="currentColor"><rect x="0" y="0" width="3.5" height="13"/><rect x="6.5" y="0" width="3.5" height="13"/></svg>
+                          : <svg width="8" height="10" viewBox="0 0 10 13" fill="currentColor"><path d="M0 0L10 6.5L0 13V0Z"/></svg>}
+                      </button>
+                    ) : <div style={{ width: 28 }} />}
+                    <a href={t.spotifyUrl || "#"} target="_blank" rel="noopener noreferrer" title="Open in Spotify"
+                      style={{ color: "rgba(255,255,255,0.2)", display: "flex", transition: "color .15s" }}
+                      onMouseOver={e => (e.currentTarget as HTMLElement).style.color = "#1ed760"}
+                      onMouseOut={e => (e.currentTarget as HTMLElement).style.color = "rgba(255,255,255,0.2)"}>
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.4 0 0 5.4 0 12s5.4 12 12 12 12-5.4 12-12S18.66 0 12 0zm5.521 17.34c-.24.359-.66.48-1.021.24-2.82-1.74-6.36-2.101-10.561-1.141-.418.122-.779-.179-.899-.539-.12-.421.18-.78.54-.9 4.56-1.021 8.52-.6 11.64 1.32.42.18.479.659.301 1.02zm1.44-3.3c-.301.42-.841.6-1.262.3-3.239-1.98-8.159-2.58-11.939-1.38-.479.12-1.02-.12-1.14-.6-.12-.48.12-1.021.6-1.141C9.6 9.9 15 10.561 18.72 12.84c.361.181.54.78.241 1.2zm.12-3.36C15.24 8.4 8.82 8.16 5.16 9.301c-.6.179-1.2-.181-1.38-.721-.18-.601.18-1.2.72-1.381 4.26-1.26 11.28-1.02 15.721 1.621.539.3.719 1.02.419 1.56-.299.421-1.02.599-1.559.3z"/></svg>
+                    </a>
+                  </div>
+                </div>
+              );
+            })}
+
+            {!loading && tracks.length > 0 && (
+              <div style={{ padding: "11px 16px", borderTop: "1px solid rgba(255,255,255,0.05)", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+                {source === "shazam"
+                  ? <span style={{ fontSize: 11, color: "rgba(255,190,11,0.65)", fontWeight: 600 }}>🎵 via Shazam</span>
+                  : <span style={{ fontSize: 11, color: "rgba(30,215,96,0.5)", fontWeight: 600 }}>✓ Spotify</span>}
+                <a href="/spotify" style={{ fontSize: 13, fontWeight: 700, color: "#1ed760", textDecoration: "none" }}>
+                  All 20 + Search →
+                </a>
+              </div>
+            )}
+
+            {!loading && tracks.length === 0 && (
+              <div style={{ padding: "32px 20px", textAlign: "center" }}>
+                <p style={{ fontSize: 14, color: "rgba(255,255,255,0.35)" }}>No chart data available. Try again shortly.</p>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}
+
+/* ────────────────────────────────────────────
    PAGE
 ──────────────────────────────────────────── */
 function scrollToSection(id: string) {
@@ -1045,7 +1232,7 @@ export default function HomePage() {
           {/* desktop nav */}
           {!M && (
             <nav style={{ display: "flex", gap: 2 }}>
-              {[["miru","Miru"],["news","News"],["watch","Briefing"],["tweets","Tweets"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
+              {[["miru","Miru"],["news","News"],["watch","Briefing"],["tweets","Tweets"],["music","Music"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
                 <button key={id}
                   onClick={() => scrollToSection(id)}
                   style={{ fontSize: 13, fontWeight: 500, color: C.muted, background: "transparent", border: "none", cursor: "pointer", padding: "5px 10px", borderRadius: 8, transition: "background .12s, color .12s" }}
@@ -1080,7 +1267,7 @@ export default function HomePage() {
         {M && menuOpen && (
           <div style={{ borderTop: `1px solid ${C.border}`, background: C.header, padding: "8px 16px 16px" }}>
             <nav style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 12 }}>
-              {[["miru","Miru"],["news","News"],["watch","Briefing"],["tweets","Tweets"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
+              {[["miru","Miru"],["news","News"],["watch","Briefing"],["tweets","Tweets"],["music","Music"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
                 <button key={id}
                   onClick={() => { setMenuOpen(false); setTimeout(() => scrollToSection(id), 80); }}
                   style={{ fontSize: 15, fontWeight: 500, color: C.muted, background: "none", border: "none", cursor: "pointer", padding: "10px 8px", borderRadius: 8, textAlign: "left" as const }}>{l}</button>
@@ -1172,6 +1359,10 @@ export default function HomePage() {
         </div>
         <TwitterFeed theme={theme} />
       </section>
+      <Rule />
+
+      {/* ── MUSIC CHARTS ── */}
+      <MusicSection C={C} W={W} SH={SH} M={M} />
       <Rule />
 
       {/* ── IDEAS ── */}

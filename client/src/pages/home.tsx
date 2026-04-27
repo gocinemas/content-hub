@@ -337,11 +337,10 @@ const TAG_COLORS: Record<string, string> = {
   Podcast: "#f59e0b",
 };
 
-function WatchSection({ C, M }: { C: typeof palette["sunny"]; W: React.CSSProperties; SH: (p: { title: string; sub?: string }) => React.ReactElement; M: boolean }) {
+function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CSSProperties; SH: (p: { title: string; sub?: string }) => React.ReactElement; M: boolean }) {
   const [items, setItems] = useState<WatchItemDB[]>([]);
   const [loading, setLoading] = useState(true);
   const [activeIdx, setActiveIdx] = useState(0);
-  const [hoverIdx, setHoverIdx] = useState<number | null>(null);
 
   useEffect(() => {
     fetch("/api/watch-items")
@@ -352,151 +351,92 @@ function WatchSection({ C, M }: { C: typeof palette["sunny"]; W: React.CSSProper
 
   const active = items[activeIdx];
   const embedId = active?.videoId;
-  const activeBg = active?.videoId
-    ? `https://img.youtube.com/vi/${active.videoId}/maxresdefault.jpg`
-    : null;
 
   return (
-    <section id="watch" data-testid="section-watch" style={{ position: "relative", overflow: "hidden" }}>
-      {/* ── Ambient blurred backdrop from active thumbnail ── */}
-      {activeBg && (
-        <div style={{
-          position: "absolute", inset: 0, zIndex: 0,
-          backgroundImage: `url(${activeBg})`,
-          backgroundSize: "cover", backgroundPosition: "center",
-          filter: "blur(60px) saturate(1.2)",
-          opacity: 0.18,
-          transform: "scale(1.1)",
-          transition: "background-image 0.6s ease",
-        }} />
-      )}
-      {/* Dark overlay for readability */}
-      <div style={{ position: "absolute", inset: 0, zIndex: 0, background: "linear-gradient(180deg, rgba(0,0,0,0.04) 0%, rgba(0,0,0,0.08) 100%)" }} />
+    <section id="watch" style={{ ...W, padding: M ? "32px 16px" : "40px 32px" }} data-testid="section-watch">
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 24 }}>
+        <SH title="Watch" sub="Interesting things worth your time" />
+        <a href="/admin/watch" style={{ fontSize: 12, color: C.faint, textDecoration: "none", marginTop: 2, whiteSpace: "nowrap" as const, flexShrink: 0, marginLeft: 16 }}
+          onMouseOver={e => (e.currentTarget.style.color = C.text)}
+          onMouseOut={e => (e.currentTarget.style.color = C.faint)}>Manage →</a>
+      </div>
 
-      <div style={{ position: "relative", zIndex: 1, maxWidth: 1080, margin: "0 auto", padding: M ? "40px 16px 48px" : "52px 32px 60px" }}>
-
-        {/* ── Header ── */}
-        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: M ? 28 : 36 }}>
-          <div>
-            <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: "1.4px", textTransform: "uppercase" as const, color: "#dc2626", margin: "0 0 6px", opacity: 0.85 }}>Watch</p>
-            <h2 style={{ fontSize: M ? 22 : 28, fontWeight: 800, letterSpacing: "-0.5px", color: C.text, margin: 0, lineHeight: 1.15 }}>Worth your time</h2>
-          </div>
-          <a href="/admin/watch" style={{ fontSize: 12, color: C.faint, textDecoration: "none", flexShrink: 0 }}
-            onMouseOver={e => (e.currentTarget.style.color = C.text)}
-            onMouseOut={e => (e.currentTarget.style.color = C.faint)}>Manage →</a>
-        </div>
-
-        {loading ? (
-          <p style={{ fontSize: 13, color: C.faint }}>Loading…</p>
-        ) : items.length === 0 ? (
-          <p style={{ fontSize: 13, color: C.faint }}>No videos yet — <a href="/admin/watch" style={{ color: "#dc2626" }}>add one</a>.</p>
-        ) : (
-          <div style={{ display: "flex", gap: M ? 0 : 28, flexDirection: M ? "column" : "row", alignItems: "flex-start" }}>
-
-            {/* ── LEFT: Main player ── */}
-            <div style={{ flex: "1 1 0", minWidth: 0 }}>
-              {active && embedId && (
-                <>
-                  {/* Player */}
-                  <div style={{ borderRadius: 20, overflow: "hidden", boxShadow: "0 12px 60px rgba(0,0,0,0.22)", background: "#000", transition: "box-shadow 0.3s" }}>
-                    <div style={{ aspectRatio: "16/9" }}>
-                      <iframe
-                        key={embedId}
-                        src={`https://www.youtube.com/embed/${embedId}?rel=0`}
-                        title={active.title}
-                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                        allowFullScreen
-                        style={{ width: "100%", height: "100%", border: "none", display: "block" }}
-                        data-testid="watch-player"
-                      />
+      {loading ? (
+        <p style={{ fontSize: 13, color: C.faint }}>Loading…</p>
+      ) : items.length === 0 ? (
+        <p style={{ fontSize: 13, color: C.faint }}>No videos yet — <a href="/admin/watch" style={{ color: C.accent }}>add one</a>.</p>
+      ) : (
+        <>
+          {/* ── Featured player ── */}
+          {active && embedId && (
+            <div style={{ marginBottom: items.length > 1 ? 20 : 0 }}>
+              <div style={{ position: "relative", width: "100%", maxWidth: 720, borderRadius: 16, overflow: "hidden", background: "#000", boxShadow: "0 4px 32px rgba(0,0,0,.12)" }}>
+                <div style={{ aspectRatio: "16/9" }}>
+                  <iframe
+                    key={embedId}
+                    src={`https://www.youtube.com/embed/${embedId}?autoplay=1&rel=0`}
+                    title={active.title}
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowFullScreen
+                    style={{ width: "100%", height: "100%", border: "none", display: "block" }}
+                    data-testid="watch-player"
+                  />
+                </div>
+                <div style={{ padding: "14px 18px 16px", background: C.section, borderTop: `1px solid ${C.border}` }}>
+                  <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, flexWrap: "wrap" as const }}>
+                    <div style={{ flex: 1 }}>
+                      <p style={{ fontSize: 15, fontWeight: 700, color: C.text, margin: "0 0 3px", lineHeight: 1.4 }}>{active.title}</p>
+                      {active.desc && <p style={{ fontSize: 12, color: C.muted, margin: "0 0 6px" }}>{active.desc}</p>}
+                      {active.note && (
+                        <p style={{ fontSize: 12, fontStyle: "italic", color: C.muted, margin: 0, padding: "6px 10px", background: C.card, borderRadius: 8, borderLeft: `3px solid ${C.border}` }}>
+                          "{active.note}"
+                        </p>
+                      )}
                     </div>
+                    <a href={active.url} target="_blank" rel="noopener noreferrer"
+                      style={{ fontSize: 12, fontWeight: 600, color: C.muted, textDecoration: "none", flexShrink: 0, whiteSpace: "nowrap" as const }}>
+                      Open on YouTube ↗
+                    </a>
                   </div>
+                </div>
+              </div>
+            </div>
+          )}
 
-                  {/* Info below player */}
-                  <div style={{ marginTop: 18, paddingBottom: 4 }}>
-                    <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 8 }}>
-                      <h3 style={{ fontSize: M ? 16 : 19, fontWeight: 800, color: C.text, margin: 0, lineHeight: 1.3, letterSpacing: "-0.3px" }}>{active.title}</h3>
-                      <a href={active.url} target="_blank" rel="noopener noreferrer"
-                        style={{ fontSize: 11, fontWeight: 600, color: C.faint, textDecoration: "none", flexShrink: 0, marginTop: 3, whiteSpace: "nowrap" as const, transition: "color 0.15s" }}
-                        onMouseOver={e => (e.currentTarget.style.color = C.text)}
-                        onMouseOut={e => (e.currentTarget.style.color = C.faint)}>
-                        YouTube ↗
-                      </a>
-                    </div>
-                    {active.desc && <p style={{ fontSize: 14, color: C.muted, margin: "0 0 10px", lineHeight: 1.6 }}>{active.desc}</p>}
-                    {active.note && (
-                      <div style={{ display: "flex", gap: 10, alignItems: "flex-start", padding: "12px 16px", background: C.section, borderRadius: 12, border: `1px solid ${C.border}` }}>
-                        <span style={{ fontSize: 16, flexShrink: 0, marginTop: 1 }}>💬</span>
-                        <p style={{ fontSize: 13, fontStyle: "italic", color: C.muted, margin: 0, lineHeight: 1.65 }}>"{active.note}"</p>
+          {/* ── Thumbnail strip ── */}
+          {items.length > 1 && (
+            <div style={{ display: "grid", gridTemplateColumns: M ? "1fr 1fr" : "repeat(auto-fill, minmax(200px, 1fr))", gap: 10, maxWidth: 720 }}>
+              {items.map((item, i) => {
+                const thumb = item.videoId ? `https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg` : "";
+                const isActive = i === activeIdx;
+                return (
+                  <button key={item.id}
+                    onClick={() => setActiveIdx(i)}
+                    data-testid={`watch-thumb-${i}`}
+                    style={{ all: "unset", cursor: "pointer", display: "flex", flexDirection: "column" as const, borderRadius: 10, overflow: "hidden", border: `2px solid ${isActive ? C.accent : C.border}`, background: C.section, transition: "border-color .15s", textAlign: "left" as const }}>
+                    {thumb && (
+                      <div style={{ position: "relative", aspectRatio: "16/9", overflow: "hidden" }}>
+                        <img src={thumb} alt={item.title} style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }} />
+                        {!isActive && (
+                          <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,.25)" }}>
+                            <div style={{ width: 32, height: 32, borderRadius: "50%", background: "rgba(0,0,0,.6)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
+                            </div>
+                          </div>
+                        )}
+                        <span style={{ position: "absolute", top: 6, left: 6, fontSize: 9, fontWeight: 700, letterSpacing: ".6px", textTransform: "uppercase" as const, background: TAG_COLORS[item.tag || "YouTube"] || "#888", color: "#fff", padding: "2px 6px", borderRadius: 20 }}>{item.tag}</span>
                       </div>
                     )}
-                  </div>
-                </>
-              )}
+                    <div style={{ padding: "8px 10px 10px" }}>
+                      <p style={{ fontSize: 12, fontWeight: 700, color: isActive ? C.accent : C.text, margin: 0, lineHeight: 1.4, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" as const }}>{item.title}</p>
+                    </div>
+                  </button>
+                );
+              })}
             </div>
-
-            {/* ── RIGHT: Playlist ── */}
-            {items.length > 1 && (
-              <div style={{ width: M ? "100%" : 280, flexShrink: 0, display: "flex", flexDirection: "column" as const, gap: 10 }}>
-                {items.map((item, i) => {
-                  const thumb = item.videoId ? `https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg` : "";
-                  const isActive = i === activeIdx;
-                  const isHover = hoverIdx === i;
-                  return (
-                    <button key={item.id}
-                      onClick={() => setActiveIdx(i)}
-                      onMouseEnter={() => setHoverIdx(i)}
-                      onMouseLeave={() => setHoverIdx(null)}
-                      data-testid={`watch-thumb-${i}`}
-                      style={{
-                        all: "unset", cursor: "pointer",
-                        display: "flex", gap: 12, alignItems: "center",
-                        padding: "10px 12px", borderRadius: 14,
-                        background: isActive ? (C.section) : isHover ? C.section : "transparent",
-                        border: `1.5px solid ${isActive ? C.border : "transparent"}`,
-                        transition: "all 0.18s ease",
-                        boxShadow: isActive ? "0 2px 16px rgba(0,0,0,0.07)" : "none",
-                        textAlign: "left" as const,
-                        position: "relative" as const,
-                      }}>
-                      {/* Active left bar */}
-                      {isActive && (
-                        <div style={{ position: "absolute", left: 0, top: "20%", bottom: "20%", width: 3, borderRadius: 4, background: "#dc2626" }} />
-                      )}
-                      {/* Thumbnail */}
-                      {thumb && (
-                        <div style={{ position: "relative", width: M ? 90 : 100, flexShrink: 0, borderRadius: 8, overflow: "hidden", aspectRatio: "16/9" }}>
-                          <img src={thumb} alt={item.title}
-                            style={{ width: "100%", height: "100%", objectFit: "cover", display: "block", transition: "transform 0.25s ease", transform: isHover && !isActive ? "scale(1.06)" : "scale(1)" }} />
-                          {!isActive && (
-                            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(0,0,0,0.3)", opacity: isHover ? 1 : 0.6, transition: "opacity 0.18s" }}>
-                              <div style={{ width: 26, height: 26, borderRadius: "50%", background: "rgba(255,255,255,0.9)", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                                <svg width="9" height="9" viewBox="0 0 24 24" fill="#111"><path d="M8 5v14l11-7z"/></svg>
-                              </div>
-                            </div>
-                          )}
-                          {isActive && (
-                            <div style={{ position: "absolute", inset: 0, display: "flex", alignItems: "center", justifyContent: "center", background: "rgba(220,38,38,0.15)" }}>
-                              <div style={{ width: 26, height: 26, borderRadius: "50%", background: "#dc2626", display: "flex", alignItems: "center", justifyContent: "center" }}>
-                                <svg width="9" height="9" viewBox="0 0 24 24" fill="white"><path d="M8 5v14l11-7z"/></svg>
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      )}
-                      {/* Text */}
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <p style={{ fontSize: 12, fontWeight: isActive ? 700 : 600, color: isActive ? C.text : C.muted, margin: 0, lineHeight: 1.45, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" as const }}>{item.title}</p>
-                        {item.tag && <span style={{ fontSize: 10, fontWeight: 700, color: isActive ? "#dc2626" : C.faint, letterSpacing: ".4px", textTransform: "uppercase" as const }}>{item.tag}</span>}
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+          )}
+        </>
+      )}
     </section>
   );
 }

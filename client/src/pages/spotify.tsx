@@ -259,6 +259,7 @@ export default function SpotifyPage() {
   const [showCountryPicker, setShowCountryPicker] = useState(false);
   const [countrySearch, setCountrySearch] = useState("");
   const [charts, setCharts] = useState<Track[]>([]);
+  const [chartsSource, setChartsSource] = useState<"spotify" | "shazam" | null>(null);
   const [chartsLoading, setChartsLoading] = useState(false);
   const [chartsError, setChartsError] = useState("");
   const [searchQ, setSearchQ] = useState("");
@@ -333,12 +334,16 @@ export default function SpotifyPage() {
     setChartsLoading(true);
     setChartsError("");
     setCharts([]);
+    setChartsSource(null);
     try {
       const r = await fetch(`/api/spotify/charts?country=${c}`);
       const data = await r.json();
       if (data.error) { setChartsError(data.error); }
-      else { setCharts(data.tracks || []); }
-    } catch (e: any) {
+      else {
+        setCharts(data.tracks || []);
+        setChartsSource(data.source || "spotify");
+      }
+    } catch {
       setChartsError("Failed to load charts. Please try again.");
     } finally {
       setChartsLoading(false);
@@ -498,10 +503,13 @@ export default function SpotifyPage() {
 
             {/* Error */}
             {chartsError && (
-              <div style={{ padding: "20px 24px", borderRadius: 14, background: "rgba(220,38,38,0.1)", border: "1px solid rgba(220,38,38,0.25)", marginBottom: 20 }}>
-                <p style={{ fontSize: 14, fontWeight: 700, color: "#f87171", margin: "0 0 4px" }}>Couldn't load charts</p>
-                <p style={{ fontSize: 12, color: "rgba(248,113,113,0.7)", margin: 0 }}>{chartsError}</p>
-                <p style={{ fontSize: 11, color: "rgba(255,255,255,0.35)", margin: "8px 0 0" }}>Make sure your RapidAPI key is subscribed to the Spotify API.</p>
+              <div style={{ padding: "20px 24px", borderRadius: 14, background: "rgba(220,38,38,0.08)", border: "1px solid rgba(220,38,38,0.2)", marginBottom: 20 }}>
+                <p style={{ fontSize: 14, fontWeight: 700, color: "#f87171", margin: "0 0 6px" }}>Charts temporarily unavailable</p>
+                <p style={{ fontSize: 12, color: "rgba(248,113,113,0.7)", margin: "0 0 10px" }}>{chartsError}</p>
+                <button onClick={() => loadCharts(country)}
+                  style={{ padding: "7px 16px", borderRadius: 8, border: "1.5px solid rgba(248,113,113,0.4)", background: "transparent", color: "#f87171", fontSize: 12, fontWeight: 700, cursor: "pointer", fontFamily: "Inter,sans-serif" }}>
+                  Retry
+                </button>
               </div>
             )}
 
@@ -510,11 +518,19 @@ export default function SpotifyPage() {
 
             {/* Tracks */}
             {!chartsLoading && !chartsError && charts.length > 0 && (
+              <div>
+                {chartsSource === "shazam" && (
+                  <div style={{ display: "flex", alignItems: "center", gap: 6, marginBottom: 10, padding: "6px 12px", borderRadius: 8, background: "rgba(255,190,11,0.07)", border: "1px solid rgba(255,190,11,0.15)", width: "fit-content" }}>
+                    <span style={{ fontSize: 11 }}>🎵</span>
+                    <span style={{ fontSize: 11, color: "rgba(255,190,11,0.8)", fontWeight: 600 }}>Shazam charts · Spotify busy</span>
+                  </div>
+                )}
               <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
                 {charts.map(track => (
                   <TrackCard key={track.id} track={track} player={player} onPlay={playTrack} onPause={pauseTrack}
                     bookmarked={bookmarkIds.has(track.id)} onBookmark={toggleBookmark} />
                 ))}
+              </div>
               </div>
             )}
 

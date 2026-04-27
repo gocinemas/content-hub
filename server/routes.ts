@@ -794,20 +794,117 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
       const country = ((req.query.country as string) || "global").toLowerCase();
       const cacheKey = country;
       const cached = spotifyChartCache.get(cacheKey);
-      if (cached && Date.now() - cached.ts < SPOTIFY_TTL) return res.json({ tracks: cached.tracks });
+      if (cached && Date.now() - cached.ts < SPOTIFY_TTL) return res.json({ tracks: cached.tracks, source: cached.source });
 
       const playlistId = SPOTIFY_PLAYLISTS[country] || SPOTIFY_PLAYLISTS.global;
-      const url = `https://spotify23.p.rapidapi.com/playlist_tracks/?id=${playlistId}&offset=0&limit=20`;
-      const r = await fetch(url, { headers: SPOTIFY_HEADERS });
-      if (!r.ok) {
-        const err = await r.text();
-        console.error("Spotify charts error:", r.status, err);
-        return res.status(r.status).json({ error: `Spotify API error: ${r.status}` });
+      const spotifyUrl = `https://spotify23.p.rapidapi.com/playlist_tracks/?id=${playlistId}&offset=0&limit=20`;
+
+      // Retry up to 3 times with 2s delay on 429
+      let tracks: any[] | null = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        if (attempt > 0) await new Promise(r => setTimeout(r, 2000));
+        try {
+          const r = await fetch(spotifyUrl, { headers: SPOTIFY_HEADERS });
+          if (r.ok) {
+            const data = await r.json();
+            // spotify23 wraps errors in a 200 response
+            if (data?.error?.status === 429) continue;
+            tracks = parseSpotifyTracks(data);
+            break;
+          }
+          if (r.status !== 429) break; // non-retryable error
+        } catch {}
       }
-      const data = await r.json();
-      const tracks = parseSpotifyTracks(data);
-      spotifyChartCache.set(cacheKey, { tracks, ts: Date.now() });
-      res.json({ tracks });
+
+      // Fallback: Shazam charts when Spotify is rate-limited
+      if (!tracks || tracks.length === 0) {
+        console.log(`Spotify rate-limited for ${country}, falling back to Shazam charts`);
+
+        function shazamHitToTrack(h: any, idx: number) {
+          const t = h?.track || h;
+          const title = t.title || t.name || "";
+          if (!title) return null;
+          const artists = t.subtitle || t.artist?.name || "";
+          const album = t.sections?.[0]?.metadata?.find((m: any) => m.title === "Album")?.text || t.album?.name || "";
+          const artwork = t.images?.coverart || t.share?.image || "";
+          const previewUrl = t.hub?.actions?.find((a: any) => a.type === "uri")?.uri || "";
+          const spotifyProvider = t.hub?.providers?.find((p: any) => p.type === "SPOTIFY");
+          const spotifyLink = spotifyProvider?.actions?.find((a: any) => a.uri?.includes("spotify"))?.uri || "";
+          return { id: t.key || t.id || String(idx), rank: idx + 1, title, artist: artists, album, artworkUrl: artwork, spotifyUrl: spotifyLink, previewUrl, duration: 0, popularity: 0 };
+        }
+
+        // Try Shazam list-ID candidates
+        const cUpper = country.toUpperCase();
+        const listCandidates = cUpper === "GB" ? ["ip-country-chart-GBR","country-chart-GBR","chart-GBR"]
+          : cUpper === "US" ? ["country-chart-USA","ip-country-chart-USA","chart-USA"]
+          : cUpper === "IN" ? ["ip-country-chart-IND","country-chart-IND"]
+          : cUpper === "AU" ? ["ip-country-chart-AUS","country-chart-AUS"]
+          : cUpper === "CA" ? ["ip-country-chart-CAN","country-chart-CAN"]
+          : cUpper === "DE" ? ["ip-country-chart-DEU","country-chart-DEU"]
+          : cUpper === "FR" ? ["ip-country-chart-FRA","country-chart-FRA"]
+          : cUpper === "BR" ? ["ip-country-chart-BRA","country-chart-BRA"]
+          : cUpper === "JP" ? ["ip-country-chart-JPN","country-chart-JPN"]
+          : cUpper === "KR" ? ["ip-country-chart-KOR","country-chart-KOR"]
+          : ["chart-worldwide","ip-country-chart-GBR","country-chart-USA"];
+
+        for (const listId of listCandidates) {
+          try {
+            const sr = await fetch(`https://shazam.p.rapidapi.com/charts/track?locale=en-US&pageSize=20&startFrom=0&listId=${listId}`, { headers: SHAZAM_HEADERS });
+            if (!sr.ok) continue;
+            const rawText = await sr.text();
+            if (!rawText || !rawText.trim().startsWith("{")) continue;
+            const sd = JSON.parse(rawText);
+            const hits = sd?.tracks?.hits || sd?.data || [];
+            if (hits.length > 0) {
+              tracks = hits.slice(0, 20).map(shazamHitToTrack).filter(Boolean) as any[];
+              break;
+            }
+          } catch { continue; }
+        }
+
+        // Second fallback: search-based chart via Shazam v2/search
+        if (!tracks || tracks.length === 0) {
+          const countryTerms: Record<string, string[]> = {
+            GB: ["UK top songs","UK chart hits"], US: ["US top songs","US chart hits"],
+            IN: ["India top songs","Bollywood hits"], AU: ["Australia top songs"], CA: ["Canada top songs"],
+            DE: ["Germany top songs"], FR: ["France top songs"], BR: ["Brazil top songs"],
+            JP: ["Japan top songs","Japanese pop"], KR: ["Korea top songs","K-pop hits"],
+          };
+          const terms = countryTerms[cUpper] || ["global chart hits","world top songs"];
+          const fetched: any[] = [];
+          for (const term of terms) {
+            try {
+              const sr = await fetch(`https://shazam.p.rapidapi.com/v2/search?term=${encodeURIComponent(term)}&locale=en-US&offset=0&limit=20`, { headers: SHAZAM_HEADERS });
+              if (!sr.ok) continue;
+              const txt = await sr.text();
+              if (!txt || !txt.trim().startsWith("{")) continue;
+              const sd = JSON.parse(txt);
+              fetched.push(...(sd?.results?.songs?.data || []));
+            } catch {}
+          }
+          if (fetched.length > 0) {
+            const seen = new Set<string>();
+            const songs = fetched.filter(s => { if (seen.has(s.id)) return false; seen.add(s.id); return true; });
+            tracks = songs.slice(0, 20).map((s: any, idx: number) => {
+              const attrs = s.attributes || s;
+              const artwork = attrs.artwork?.url?.replace("{w}","300").replace("{h}","300") || "";
+              const previewUrl = attrs.previews?.[0]?.url || "";
+              const spotifyLink = `https://open.spotify.com/search/${encodeURIComponent((attrs.name || "") + " " + (attrs.artistName || ""))}`;
+              return { id: s.id || String(idx), rank: idx + 1, title: attrs.name || "Unknown", artist: attrs.artistName || "", album: attrs.albumName || "", artworkUrl: artwork, spotifyUrl: spotifyLink, previewUrl, duration: 0, popularity: 0 };
+            }).filter((t: any) => t.title !== "Unknown");
+          }
+        }
+
+        if (!tracks || tracks.length === 0) {
+          return res.status(503).json({ error: "Charts temporarily unavailable. Please try again in a minute." });
+        }
+
+        spotifyChartCache.set(cacheKey, { tracks, ts: Date.now(), source: "shazam" } as any);
+        return res.json({ tracks, source: "shazam" });
+      }
+
+      spotifyChartCache.set(cacheKey, { tracks, ts: Date.now(), source: "spotify" } as any);
+      res.json({ tracks, source: "spotify" });
     } catch (e: any) { res.status(500).json({ error: e.message }); }
   });
 

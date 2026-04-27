@@ -554,13 +554,68 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
   app.get("/api/shazam/charts", async (req, res) => {
     try {
       const country = (req.query.country as string || "GLOBAL").toUpperCase();
-      const listId = country === "GB" ? "ip-country-chart-GBR"
-                   : country === "US" ? "ip-country-chart-USA"
-                   : "chart-worldwide";
-      const url = `https://shazam.p.rapidapi.com/charts/track?locale=en-US&pageSize=20&startFrom=0&listId=${listId}`;
-      const r = await fetch(url, { headers: SHAZAM_HEADERS });
-      if (!r.ok) return res.status(r.status).json({ message: "Shazam charts error" });
-      res.json(await r.json());
+
+      // Try multiple listId formats — Shazam's IP-based IDs only work from matching-country IPs
+      const listIdCandidates: string[] = country === "GB"
+        ? ["ip-country-chart-GBR", "country-chart-GBR", "chart-GBR"]
+        : country === "US"
+        ? ["country-chart-USA", "ip-country-chart-USA", "chart-USA"]
+        : ["chart-worldwide"];
+
+      // Helper: try one listId, return parsed JSON or null
+      async function tryListId(id: string): Promise<any> {
+        try {
+          const url = `https://shazam.p.rapidapi.com/charts/track?locale=en-US&pageSize=20&startFrom=0&listId=${id}`;
+          const r = await fetch(url, { headers: SHAZAM_HEADERS });
+          if (!r.ok) return null;
+          const text = await r.text();
+          if (!text || !text.trim().startsWith("{")) return null;
+          const data = JSON.parse(text);
+          // Shazam returns { tracks: { hits: [...] } } — check it has actual tracks
+          const hits = data?.tracks?.hits || data?.data || [];
+          return hits.length > 0 ? data : null;
+        } catch { return null; }
+      }
+
+      let result: any = null;
+      for (const id of listIdCandidates) {
+        result = await tryListId(id);
+        if (result) break;
+      }
+
+      // Fallback: use v2/search with a country-specific term (two offsets → ~10 songs)
+      if (!result) {
+        const terms = country === "GB"
+          ? ["UK chart hits", "top UK pop songs"]
+          : country === "US"
+          ? ["US chart hits", "top American songs"]
+          : ["global chart hits", "world top songs"];
+        const fetched: any[] = [];
+        for (const term of terms) {
+          try {
+            const url = `https://shazam.p.rapidapi.com/v2/search?term=${encodeURIComponent(term)}&locale=en-US&offset=0&limit=20`;
+            const r = await fetch(url, { headers: SHAZAM_HEADERS });
+            if (!r.ok) continue;
+            const text = await r.text();
+            if (!text || !text.trim().startsWith("{")) continue;
+            const data = JSON.parse(text);
+            const songs: any[] = data?.results?.songs?.data || [];
+            fetched.push(...songs);
+          } catch { /* skip */ }
+        }
+        if (fetched.length > 0) {
+          // Deduplicate by id
+          const seen = new Set<string>();
+          const deduped = fetched.filter(s => {
+            if (seen.has(s.id)) return false;
+            seen.add(s.id); return true;
+          });
+          result = { results: { songs: { data: deduped } } };
+        }
+      }
+
+      if (!result) return res.status(502).json({ message: "Charts unavailable" });
+      res.json(result);
     } catch (e: any) { res.status(500).json({ message: e.message }); }
   });
 

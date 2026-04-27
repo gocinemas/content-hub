@@ -679,6 +679,13 @@ export function TopNav() { return null; }
 /* ────────────────────────────────────────────
    PAGE
 ──────────────────────────────────────────── */
+function scrollToSection(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const y = el.getBoundingClientRect().top + window.scrollY - 68;
+  window.scrollTo({ top: Math.max(0, y), behavior: "smooth" });
+}
+
 export default function HomePage() {
   const [theme, setTheme] = useState<Theme>(() =>
     (localStorage.getItem("ha-theme") as Theme) || "sunny"
@@ -732,7 +739,7 @@ export default function HomePage() {
             <nav style={{ display: "flex", gap: 2 }}>
               {[["miru","Miru"],["news","News"],["tweets","Tweets"],["watch","Watch"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
                 <button key={id}
-                  onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" })}
+                  onClick={() => scrollToSection(id)}
                   style={{ fontSize: 13, fontWeight: 500, color: C.muted, background: "transparent", border: "none", cursor: "pointer", padding: "5px 10px", borderRadius: 8, transition: "background .12s, color .12s" }}
                   onMouseOver={e => { e.currentTarget.style.background = C.section; e.currentTarget.style.color = C.text; }}
                   onMouseOut={e => { e.currentTarget.style.background = "transparent"; e.currentTarget.style.color = C.muted; }}>{l}</button>
@@ -767,7 +774,7 @@ export default function HomePage() {
             <nav style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 12 }}>
               {[["miru","Miru"],["news","News"],["tweets","Tweets"],["watch","Watch"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
                 <button key={id}
-                  onClick={() => { setMenuOpen(false); setTimeout(() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }), 80); }}
+                  onClick={() => { setMenuOpen(false); setTimeout(() => scrollToSection(id), 80); }}
                   style={{ fontSize: 15, fontWeight: 500, color: C.muted, background: "none", border: "none", cursor: "pointer", padding: "10px 8px", borderRadius: 8, textAlign: "left" as const }}>{l}</button>
               ))}
             </nav>

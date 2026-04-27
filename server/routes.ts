@@ -422,6 +422,19 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
   });
 
   /* ── Watch Items ── */
+  app.get("/api/watch-items/oembed", async (req, res) => {
+    try {
+      const videoId = req.query.videoId as string;
+      if (!videoId) return res.status(400).json({ message: "videoId required" });
+      const r = await fetch(
+        `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}&format=json`
+      );
+      if (!r.ok) return res.status(r.status).json({ message: "oEmbed fetch failed" });
+      const data = await r.json() as any;
+      res.json({ title: data.title || "", author: data.author_name || "" });
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
   app.get("/api/watch-items", async (_req, res) => {
     try {
       const items = await storage.getWatchItems();

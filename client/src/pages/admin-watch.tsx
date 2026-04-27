@@ -46,10 +46,41 @@ export default function AdminWatchPage() {
   const [dragIdx, setDragIdx] = useState<number | null>(null);
   const [dragOverIdx, setDragOverIdx] = useState<number | null>(null);
   const [msg, setMsg] = useState<{ text: string; ok: boolean } | null>(null);
+  const [fetchingMeta, setFetchingMeta] = useState(false);
+  const [backfilling, setBackfilling] = useState(false);
 
   function flash(text: string, ok = true) {
     setMsg({ text, ok });
     setTimeout(() => setMsg(null), 3200);
+  }
+
+  async function fetchOembed(videoId: string): Promise<{ title: string; author: string } | null> {
+    try {
+      const r = await fetch(`/api/watch-items/oembed?videoId=${encodeURIComponent(videoId)}`);
+      if (!r.ok) return null;
+      return await r.json();
+    } catch { return null; }
+  }
+
+  async function backfillAuthors() {
+    const missing = items.filter(i => i.videoId && !i.author);
+    if (!missing.length) { flash("All videos already have an author"); return; }
+    setBackfilling(true);
+    let updated = 0;
+    for (const item of missing) {
+      const meta = await fetchOembed(item.videoId!);
+      if (meta?.author) {
+        await fetch(`/api/watch-items/${item.id}`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ author: meta.author }),
+        });
+        updated++;
+      }
+    }
+    setBackfilling(false);
+    flash(`Updated ${updated} of ${missing.length} video${missing.length > 1 ? "s" : ""}`);
+    load();
   }
 
   async function load() {
@@ -81,7 +112,7 @@ export default function AdminWatchPage() {
     });
   }
 
-  function handleUrlChange(url: string) {
+  async function handleUrlChange(url: string) {
     const vid = extractVideoId(url);
     setDraft(d => ({
       ...d,
@@ -89,6 +120,18 @@ export default function AdminWatchPage() {
       videoId: vid || d.videoId,
       tag: vid ? "YouTube" : d.tag,
     }));
+    if (vid) {
+      setFetchingMeta(true);
+      const meta = await fetchOembed(vid);
+      if (meta) {
+        setDraft(d => ({
+          ...d,
+          title: d.title || meta.title,
+          author: d.author || meta.author,
+        }));
+      }
+      setFetchingMeta(false);
+    }
   }
 
   async function save() {
@@ -226,18 +269,20 @@ export default function AdminWatchPage() {
                 <label style={label}>YouTube / Video URL *</label>
                 <input style={inp} placeholder="https://www.youtube.com/watch?v=..." value={draft.url}
                   onChange={e => handleUrlChange(e.target.value)} data-testid="input-url" />
-                <p style={{ fontSize: 11, color: "#888", marginTop: 4 }}>Paste a YouTube URL and the video ID is auto-detected.</p>
+                <p style={{ fontSize: 11, color: fetchingMeta ? "#6366f1" : "#888", marginTop: 4 }}>
+                  {fetchingMeta ? "⏳ Fetching title and channel name…" : "Paste a YouTube URL — title and channel name are auto-filled."}
+                </p>
               </div>
 
               <div>
                 <label style={label}>Title *</label>
-                <input style={inp} placeholder="Video title" value={draft.title}
+                <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }} placeholder="Auto-filled from YouTube" value={draft.title}
                   onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} data-testid="input-title" />
               </div>
 
               <div>
                 <label style={label}>Channel / Author</label>
-                <input style={inp} placeholder="e.g. Lex Fridman, 3Blue1Brown…" value={draft.author}
+                <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }} placeholder="Auto-filled from YouTube" value={draft.author}
                   onChange={e => setDraft(d => ({ ...d, author: e.target.value }))} data-testid="input-author" />
               </div>
 
@@ -299,6 +344,12 @@ export default function AdminWatchPage() {
         <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #e5e7eb", overflow: "hidden" }}>
           <div style={{ padding: "16px 20px", borderBottom: "1px solid #f3f4f6", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
             <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0 }}>Watch List ({items.length})</h2>
+            {items.some(i => i.videoId && !i.author) && (
+              <button onClick={backfillAuthors} disabled={backfilling} data-testid="button-fetch-authors"
+                style={{ fontSize: 12, fontWeight: 600, padding: "6px 14px", borderRadius: 7, border: "1px solid #d1d5db", background: backfilling ? "#f3f4f6" : "#fff", color: "#555", cursor: backfilling ? "default" : "pointer", display: "flex", alignItems: "center", gap: 6 }}>
+                {backfilling ? "Fetching…" : `✨ Fetch missing authors (${items.filter(i => i.videoId && !i.author).length})`}
+              </button>
+            )}
           </div>
 
           {loading ? (

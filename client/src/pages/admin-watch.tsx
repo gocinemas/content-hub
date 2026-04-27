@@ -85,7 +85,7 @@ export default function AdminWatchPage() {
 
   async function load() {
     setLoading(true);
-    const r = await fetch("/api/watch-items");
+    const r = await fetch(`/api/watch-items?t=${Date.now()}`, { cache: "no-store" });
     const data = await r.json();
     setItems(data);
     setLoading(false);
@@ -142,9 +142,10 @@ export default function AdminWatchPage() {
       const body = {
         ...draft,
         title: draft.title.trim(),
-        desc: draft.desc || null,
+        author: draft.author?.trim() || null,
+        desc: draft.desc?.trim() || null,
         videoId: draft.videoId || null,
-        note: draft.note || null,
+        note: draft.note?.trim() || null,
         sortOrder: Number(draft.sortOrder) || 0,
       };
       const url = editId === "new" ? "/api/watch-items" : `/api/watch-items/${editId}`;

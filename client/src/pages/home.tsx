@@ -346,7 +346,7 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
   const [cinema, setCinema] = useState(false);
 
   useEffect(() => {
-    fetch("/api/watch-items")
+    fetch(`/api/watch-items?t=${Date.now()}`, { cache: "no-store" })
       .then(r => r.json())
       .then(d => { setItems(d); setLoading(false); })
       .catch(() => setLoading(false));

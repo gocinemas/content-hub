@@ -437,6 +437,7 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
 
   app.get("/api/watch-items", async (_req, res) => {
     try {
+      res.setHeader("Cache-Control", "no-store");
       const items = await storage.getWatchItems();
       res.json(items);
     } catch (error: any) {

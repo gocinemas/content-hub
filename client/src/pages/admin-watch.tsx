@@ -128,21 +128,24 @@ export default function AdminWatchPage() {
     setReordering(true);
     const a = items[i];
     const b = items[j];
-    const newOrder = items.map((item, idx) => {
-      if (idx === i) return { ...item, sortOrder: b.sortOrder ?? j };
-      if (idx === j) return { ...item, sortOrder: a.sortOrder ?? i };
+    const sortA = a.sortOrder ?? i;
+    const sortB = b.sortOrder ?? j;
+    // Optimistic update
+    setItems(prev => prev.map((item, idx) => {
+      if (idx === i) return { ...item, sortOrder: sortB };
+      if (idx === j) return { ...item, sortOrder: sortA };
       return item;
-    });
-    setItems(newOrder);
+    }));
     try {
-      await Promise.all([
-        fetch(`/api/watch-items/${a.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...a, sortOrder: b.sortOrder ?? j }) }),
-        fetch(`/api/watch-items/${b.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...b, sortOrder: a.sortOrder ?? i }) }),
+      const [r1, r2] = await Promise.all([
+        fetch(`/api/watch-items/${a.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sortOrder: sortB }) }),
+        fetch(`/api/watch-items/${b.id}`, { method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ sortOrder: sortA }) }),
       ]);
+      if (!r1.ok || !r2.ok) throw new Error("Save failed");
       await load();
     } catch {
       flash("Failed to reorder", false);
-      load();
+      await load();
     } finally {
       setReordering(false);
     }

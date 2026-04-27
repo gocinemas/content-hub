@@ -15,16 +15,105 @@ type WatchItem = {
 
 const TAG_OPTIONS = ["YouTube", "Talk", "Podcast", "Article", "Blog", "Tool"];
 const isYouTube = (tag: string) => tag === "YouTube" || tag === "Talk";
-function itemLabel(tag: string) {
-  if (tag === "Podcast") return "episode";
-  if (tag === "Article" || tag === "Blog") return "article";
-  if (tag === "Tool") return "tool";
-  return "video";
-}
 function actionLabel(tag: string) {
   if (tag === "Podcast") return "Listen";
   if (tag === "Article" || tag === "Blog") return "Read";
   return "Watch";
+}
+
+type TypeConfig = {
+  urlPlaceholder: string;
+  urlHelp: string;
+  titleLabel: string;
+  titlePlaceholder: string;
+  authorLabel: string;
+  authorPlaceholder: string;
+  descLabel: string;
+  descPlaceholder: string;
+  descMultiline: boolean;
+  noteLabel: string;
+  notePlaceholder: string;
+  showVideoId: boolean;
+};
+
+function getTypeConfig(tag: string): TypeConfig {
+  switch (tag) {
+    case "Podcast":
+      return {
+        urlPlaceholder: "https://… (link to the episode)",
+        urlHelp: "Paste the episode URL from the podcast platform.",
+        titleLabel: "Episode Title",
+        titlePlaceholder: "e.g. Lessons from a year of building with LLMs",
+        authorLabel: "Podcast / Show Name",
+        authorPlaceholder: "e.g. Lenny's Podcast, Lex Fridman",
+        descLabel: "Episode summary",
+        descPlaceholder: "What does this episode cover? Who is the guest?",
+        descMultiline: true,
+        noteLabel: "Your key takeaways",
+        notePlaceholder: "What did you learn? What stood out?",
+        showVideoId: false,
+      };
+    case "Article":
+      return {
+        urlPlaceholder: "https://… (link to the article)",
+        urlHelp: "Paste the article URL.",
+        titleLabel: "Article Title",
+        titlePlaceholder: "e.g. The Bitter Lesson",
+        authorLabel: "Author & Publication",
+        authorPlaceholder: "e.g. Rich Sutton · Incomplete Ideas",
+        descLabel: "What it's about",
+        descPlaceholder: "One or two lines on the article's core argument.",
+        descMultiline: false,
+        noteLabel: "Your takeaways",
+        notePlaceholder: "Why this is worth reading. What you took from it.",
+        showVideoId: false,
+      };
+    case "Blog":
+      return {
+        urlPlaceholder: "https://… (link to the post)",
+        urlHelp: "Paste the blog post URL.",
+        titleLabel: "Post Title",
+        titlePlaceholder: "e.g. Things I Believe About AI",
+        authorLabel: "Author & Blog",
+        authorPlaceholder: "e.g. Paul Graham · paulgraham.com",
+        descLabel: "What it's about",
+        descPlaceholder: "A one-liner on what this post argues or explores.",
+        descMultiline: false,
+        noteLabel: "Your takeaways",
+        notePlaceholder: "What resonated? What do you want others to notice?",
+        showVideoId: false,
+      };
+    case "Tool":
+      return {
+        urlPlaceholder: "https://… (link to the tool)",
+        urlHelp: "Paste the tool's homepage or product URL.",
+        titleLabel: "Tool Name",
+        titlePlaceholder: "e.g. Perplexity, Granola, Cursor",
+        authorLabel: "Made by",
+        authorPlaceholder: "e.g. Anthropic, Notion Labs",
+        descLabel: "What it does",
+        descPlaceholder: "One sentence — what problem does this tool solve?",
+        descMultiline: false,
+        noteLabel: "Why you recommend it",
+        notePlaceholder: "How do you use it? What makes it stand out?",
+        showVideoId: false,
+      };
+    default: // YouTube, Talk
+      return {
+        urlPlaceholder: "https://www.youtube.com/watch?v=…",
+        urlHelp: "Paste a YouTube URL — title, channel and description are auto-filled.",
+        titleLabel: "Title",
+        titlePlaceholder: "Auto-filled from YouTube",
+        authorLabel: "Channel / Author",
+        authorPlaceholder: "Auto-filled from YouTube",
+        descLabel: "Short description",
+        descPlaceholder: "Auto-filled from YouTube",
+        descMultiline: false,
+        noteLabel: "Your commentary",
+        notePlaceholder: "Why is this worth watching? What did you take from it?",
+        showVideoId: true,
+      };
+  }
 }
 
 function extractVideoId(url: string): string | null {
@@ -276,85 +365,107 @@ export default function AdminWatchPage() {
         {/* ── Form ── */}
         {editId !== null && (
           <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #e5e7eb", padding: 24, marginBottom: 28 }}>
-            <h2 style={{ fontSize: 16, fontWeight: 800, margin: "0 0 20px" }}>
-              {editId === "new" ? `Add New ${draft.tag || "Item"}` : `Edit ${draft.tag || "Item"}`}
-            </h2>
-
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
-              <div style={{ gridColumn: "1 / -1" }}>
-                <label style={label}>URL *</label>
-                <input style={inp}
-                  placeholder={isYouTube(draft.tag) ? "https://www.youtube.com/watch?v=..." : "https://…"}
-                  value={draft.url} onChange={e => handleUrlChange(e.target.value)} data-testid="input-url" />
-                <p style={{ fontSize: 11, color: fetchingMeta ? "#6366f1" : "#888", marginTop: 4 }}>
-                  {fetchingMeta ? "⏳ Fetching title, channel and description…" : isYouTube(draft.tag) ? "Paste a YouTube URL — title, channel and description are auto-filled." : "Paste the link to the article, episode, or post."}
-                </p>
-              </div>
-
-              <div>
-                <label style={label}>Type</label>
-                <select style={inp} value={draft.tag} onChange={e => setDraft(d => ({ ...d, tag: e.target.value, videoId: isYouTube(e.target.value) ? d.videoId : "" }))} data-testid="select-tag">
-                  {TAG_OPTIONS.map(t => <option key={t}>{t}</option>)}
-                </select>
-              </div>
-
-              <div>
-                <label style={label}>Title *</label>
-                <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }}
-                  placeholder={isYouTube(draft.tag) ? "Auto-filled from YouTube" : "Title of the article / episode"}
-                  value={draft.title} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} data-testid="input-title" />
-              </div>
-
-              <div style={{ gridColumn: "1 / -1" }}>
-                <label style={label}>Author / Publisher</label>
-                <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }}
-                  placeholder={isYouTube(draft.tag) ? "Auto-filled from YouTube" : "e.g. The Economist, Lenny's Podcast"}
-                  value={draft.author} onChange={e => setDraft(d => ({ ...d, author: e.target.value }))} data-testid="input-author" />
-              </div>
-
-              <div style={{ gridColumn: "1 / -1" }}>
-                <label style={label}>Short description</label>
-                <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }}
-                  placeholder={isYouTube(draft.tag) ? "Auto-filled from YouTube" : "One-line description…"}
-                  value={draft.desc}
-                  onChange={e => setDraft(d => ({ ...d, desc: e.target.value }))} data-testid="input-desc" />
-              </div>
-
-              <div style={{ gridColumn: "1 / -1" }}>
-                <label style={label}>Your commentary (shown to visitors)</label>
-                <textarea style={{ ...inp, minHeight: 80, resize: "vertical" }}
-                  placeholder={`Write something about this ${itemLabel(draft.tag)} — why it's worth your time, what you took from it…`}
-                  value={draft.note} onChange={e => setDraft(d => ({ ...d, note: e.target.value }))} data-testid="input-note" />
-              </div>
-
-              {isYouTube(draft.tag) && (
-                <div>
-                  <label style={label}>Video ID (auto-filled from URL)</label>
-                  <input style={{ ...inp, background: "#f9f9f9", color: "#888" }} placeholder="e.g. dQw4w9WgXcQ"
-                    value={draft.videoId} onChange={e => setDraft(d => ({ ...d, videoId: e.target.value }))} data-testid="input-video-id" />
-                </div>
-              )}
-
-              <div>
-                <label style={label}>Sort order (lower = first)</label>
-                <input type="number" style={inp} value={draft.sortOrder}
-                  onChange={e => setDraft(d => ({ ...d, sortOrder: parseInt(e.target.value) || 0 }))} data-testid="input-sort" />
+            {/* ── Type selector row ── */}
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
+              <h2 style={{ fontSize: 16, fontWeight: 800, margin: 0 }}>
+                {editId === "new" ? "Add Item" : "Edit Item"}
+              </h2>
+              <div style={{ display: "flex", gap: 6 }}>
+                {TAG_OPTIONS.map(t => (
+                  <button key={t}
+                    onClick={() => setDraft(d => ({ ...d, tag: t, videoId: isYouTube(t) ? d.videoId : "" }))}
+                    data-testid={`tag-btn-${t.toLowerCase()}`}
+                    style={{ padding: "5px 12px", borderRadius: 20, fontSize: 12, fontWeight: 600, border: "1px solid", cursor: "pointer", transition: "all .15s",
+                      borderColor: draft.tag === t ? "#111" : "#d1d5db",
+                      background: draft.tag === t ? "#111" : "#fff",
+                      color: draft.tag === t ? "#fff" : "#555",
+                    }}>
+                    {t}
+                  </button>
+                ))}
               </div>
             </div>
 
-            {/* Preview thumbnail */}
-            {draft.videoId && isYouTube(draft.tag) && (
-              <div style={{ marginBottom: 16 }}>
-                <label style={label}>Preview</label>
-                <img src={`https://img.youtube.com/vi/${draft.videoId}/hqdefault.jpg`} alt="thumb"
-                  style={{ width: 200, borderRadius: 8, display: "block", border: "1px solid #e5e7eb" }} />
-              </div>
-            )}
+            {(() => {
+              const cfg = getTypeConfig(draft.tag);
+              return (
+                <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginBottom: 14 }}>
+
+                  {/* URL — always full width */}
+                  <div style={{ gridColumn: "1 / -1" }}>
+                    <label style={label}>URL *</label>
+                    <input style={inp} placeholder={cfg.urlPlaceholder}
+                      value={draft.url} onChange={e => handleUrlChange(e.target.value)} data-testid="input-url" />
+                    <p style={{ fontSize: 11, color: fetchingMeta ? "#6366f1" : "#888", marginTop: 4 }}>
+                      {fetchingMeta ? "⏳ Fetching details…" : cfg.urlHelp}
+                    </p>
+                  </div>
+
+                  {/* Title */}
+                  <div style={{ gridColumn: "1 / -1" }}>
+                    <label style={label}>{cfg.titleLabel} *</label>
+                    <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }}
+                      placeholder={cfg.titlePlaceholder}
+                      value={draft.title} onChange={e => setDraft(d => ({ ...d, title: e.target.value }))} data-testid="input-title" />
+                  </div>
+
+                  {/* Author */}
+                  <div style={{ gridColumn: "1 / -1" }}>
+                    <label style={label}>{cfg.authorLabel}</label>
+                    <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }}
+                      placeholder={cfg.authorPlaceholder}
+                      value={draft.author} onChange={e => setDraft(d => ({ ...d, author: e.target.value }))} data-testid="input-author" />
+                  </div>
+
+                  {/* Description — single line or textarea based on type */}
+                  <div style={{ gridColumn: "1 / -1" }}>
+                    <label style={label}>{cfg.descLabel}</label>
+                    {cfg.descMultiline ? (
+                      <textarea style={{ ...inp, minHeight: 70, resize: "vertical" as const, background: fetchingMeta ? "#f5f5ff" : undefined }}
+                        placeholder={cfg.descPlaceholder}
+                        value={draft.desc} onChange={e => setDraft(d => ({ ...d, desc: e.target.value }))} data-testid="input-desc" />
+                    ) : (
+                      <input style={{ ...inp, background: fetchingMeta ? "#f5f5ff" : undefined }}
+                        placeholder={cfg.descPlaceholder}
+                        value={draft.desc} onChange={e => setDraft(d => ({ ...d, desc: e.target.value }))} data-testid="input-desc" />
+                    )}
+                  </div>
+
+                  {/* Note / Commentary */}
+                  <div style={{ gridColumn: "1 / -1" }}>
+                    <label style={label}>{cfg.noteLabel}</label>
+                    <textarea style={{ ...inp, minHeight: 90, resize: "vertical" as const }}
+                      placeholder={cfg.notePlaceholder}
+                      value={draft.note} onChange={e => setDraft(d => ({ ...d, note: e.target.value }))} data-testid="input-note" />
+                  </div>
+
+                  {/* YouTube thumbnail preview + video ID */}
+                  {cfg.showVideoId && draft.videoId && (
+                    <div style={{ gridColumn: "1 / -1", display: "flex", gap: 16, alignItems: "flex-start" }}>
+                      <img src={`https://img.youtube.com/vi/${draft.videoId}/hqdefault.jpg`} alt="thumb"
+                        style={{ width: 160, borderRadius: 8, border: "1px solid #e5e7eb", flexShrink: 0 }} />
+                      <div style={{ flex: 1 }}>
+                        <label style={label}>Video ID (auto-filled)</label>
+                        <input style={{ ...inp, background: "#f9f9f9", color: "#888" }} placeholder="e.g. dQw4w9WgXcQ"
+                          value={draft.videoId} onChange={e => setDraft(d => ({ ...d, videoId: e.target.value }))} data-testid="input-video-id" />
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Sort order */}
+                  <div>
+                    <label style={label}>Sort order (lower = first)</label>
+                    <input type="number" style={inp} value={draft.sortOrder}
+                      onChange={e => setDraft(d => ({ ...d, sortOrder: parseInt(e.target.value) || 0 }))} data-testid="input-sort" />
+                  </div>
+                </div>
+              );
+            })()}
 
             <div style={{ display: "flex", gap: 10 }}>
               <button onClick={save} disabled={saving} data-testid="button-save"
                 style={{ fontSize: 13, fontWeight: 700, padding: "9px 20px", borderRadius: 9, border: "none", background: "#111", color: "#fff", cursor: "pointer" }}>
-                {saving ? "Saving…" : editId === "new" ? `Add ${draft.tag || "Item"}` : "Save Changes"}
+                {saving ? "Saving…" : editId === "new" ? `Add ${draft.tag}` : "Save Changes"}
               </button>
               <button onClick={() => setEditId(null)} data-testid="button-cancel"
                 style={{ fontSize: 13, fontWeight: 600, padding: "9px 16px", borderRadius: 9, border: "1px solid #d1d5db", background: "#fff", color: "#555", cursor: "pointer" }}>

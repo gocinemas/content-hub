@@ -344,7 +344,9 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
   const [activeIdx, setActiveIdx] = useState(0);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [cinema, setCinema] = useState(false);
+  const [cinemaStart, setCinemaStart] = useState(0);
   const [copied, setCopied] = useState(false);
+  const videoStartedAtRef = useRef<number>(Date.now());
 
   useEffect(() => {
     function loadItems() {
@@ -365,6 +367,10 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
   }, [cinema]);
+
+  useEffect(() => {
+    videoStartedAtRef.current = Date.now();
+  }, [activeIdx]);
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
@@ -418,8 +424,8 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
             {/* Player */}
             <div style={{ borderRadius: 14, overflow: "hidden", background: "#000", boxShadow: "0 24px 80px rgba(0,0,0,.6)", aspectRatio: "16/9" }}>
               <iframe
-                key={`cinema-${embedId}`}
-                src={`https://www.youtube.com/embed/${embedId}?autoplay=1&rel=0`}
+                key={`cinema-${embedId}-${cinemaStart}`}
+                src={`https://www.youtube.com/embed/${embedId}?autoplay=1&rel=0&start=${cinemaStart}`}
                 title={active.title}
                 allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
                 allowFullScreen
@@ -469,7 +475,7 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
                     />
                   </div>
                   {/* Cinema mode button */}
-                  <button onClick={() => setCinema(true)}
+                  <button onClick={() => { setCinemaStart(Math.floor((Date.now() - videoStartedAtRef.current) / 1000)); setCinema(true); }}
                     title="Cinema mode"
                     data-testid="button-cinema"
                     style={{ position: "absolute", bottom: 10, right: 10, background: "rgba(0,0,0,0.6)", border: "none", color: "#fff", borderRadius: 6, padding: "5px 8px", cursor: "pointer", fontSize: 13, display: "flex", alignItems: "center", gap: 5, backdropFilter: "blur(4px)", transition: "background .15s" }}

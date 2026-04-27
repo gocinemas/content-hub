@@ -11,9 +11,10 @@ import {
   type InsertVisitorLocation, type VisitorLocation,
   type WatchItem, type InsertWatchItem,
   type ShazamBookmark, type InsertShazamBookmark,
+  type SpotifyBookmark, type InsertSpotifyBookmark,
   users, leads, articles, caseStudies, knowledgeItems, newsletterSubscribers, newsletters,
   conversations, messages, unansweredQueries, ideas, visitorLocations, aiPeople, watchItems,
-  shazamBookmarks,
+  shazamBookmarks, spotifyBookmarks,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, or, ilike, desc } from "drizzle-orm";
@@ -67,6 +68,10 @@ export interface IStorage {
   deleteNewsletter(id: number): Promise<void>;
   getSubscribers(): Promise<NewsletterSubscriber[]>;
   deleteSubscriber(id: number): Promise<void>;
+  // Spotify Bookmarks
+  getSpotifyBookmarks(): Promise<SpotifyBookmark[]>;
+  createSpotifyBookmark(item: InsertSpotifyBookmark): Promise<SpotifyBookmark>;
+  deleteSpotifyBookmark(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -296,6 +301,19 @@ export class DatabaseStorage implements IStorage {
 
   async deleteSubscriber(id: number): Promise<void> {
     await db.delete(newsletterSubscribers).where(eq(newsletterSubscribers.id, id));
+  }
+
+  async getSpotifyBookmarks(): Promise<SpotifyBookmark[]> {
+    return db.select().from(spotifyBookmarks).orderBy(desc(spotifyBookmarks.savedAt));
+  }
+
+  async createSpotifyBookmark(item: InsertSpotifyBookmark): Promise<SpotifyBookmark> {
+    const [b] = await db.insert(spotifyBookmarks).values(item).returning();
+    return b;
+  }
+
+  async deleteSpotifyBookmark(id: number): Promise<void> {
+    await db.delete(spotifyBookmarks).where(eq(spotifyBookmarks.id, id));
   }
 }
 

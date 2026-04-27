@@ -734,6 +734,135 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
     } catch { res.json({ hints: [] }); }
   });
 
+  /* ── Spotify Charts & Bookmarks ── */
+  const SPOTIFY_HEADERS = {
+    "x-rapidapi-key": process.env.RAPIDAPI_KEY || "",
+    "x-rapidapi-host": "spotify23.p.rapidapi.com",
+  };
+
+  // Country → Spotify Top 50 playlist ID mapping
+  const SPOTIFY_PLAYLISTS: Record<string, string> = {
+    global: "37i9dQZEVXbMDoHDwVN2tF",
+    us:     "37i9dQZEVXbLRQDuF5jeBp",
+    gb:     "37i9dQZEVXbLnolsZ8PSNw",
+    in:     "37i9dQZEVXbLZ52XmnySJg",
+    au:     "37i9dQZEVXbJPgAmwoShbBbxIPkUQOVtd",
+    ca:     "37i9dQZEVXbKj23U1GF4IR",
+    de:     "37i9dQZEVXbJiZcmkrIHGU",
+    fr:     "37i9dQZEVXbIPWwFssbupI",
+    br:     "37i9dQZEVXbMXbN3EUUhlg",
+    mx:     "37i9dQZEVXbO3qyFxbkOE1",
+    ng:     "37i9dQZEVXbKY7jLzlJ11V",
+    za:     "37i9dQZEVXbMH2jvi6jvjk",
+    jp:     "37i9dQZEVXbKXQ4mDTEBXq",
+    kr:     "37i9dQZEVXbNxXF4SkHj9F",
+    ph:     "37i9dQZEVXbMnZEatlMSAQ",
+    id:     "37i9dQZEVXbObFQZ3JLcXt",
+    sg:     "37i9dQZEVXbK4gjvS1FjPY",
+  };
+
+  function parseSpotifyTracks(data: any): any[] {
+    const items = data?.tracks?.items || data?.items || [];
+    return items.slice(0, 20).map((item: any, idx: number) => {
+      const track = item?.track || item;
+      if (!track || !track.name) return null;
+      const artists = (track.artists || []).map((a: any) => a.name).join(", ");
+      const album = track.album?.name || "";
+      const artwork = track.album?.images?.[0]?.url || "";
+      const previewUrl = track.preview_url || "";
+      const spotifyUrl = track.external_urls?.spotify || track.uri || "";
+      return {
+        id: track.id || String(idx),
+        rank: idx + 1,
+        title: track.name,
+        artist: artists,
+        album,
+        artworkUrl: artwork,
+        spotifyUrl,
+        previewUrl,
+        duration: track.duration_ms ? Math.round(track.duration_ms / 1000) : 0,
+        popularity: track.popularity || 0,
+      };
+    }).filter(Boolean);
+  }
+
+  const spotifyChartCache = new Map<string, { tracks: any[]; ts: number }>();
+  const SPOTIFY_TTL = 15 * 60 * 1000; // 15 minutes
+
+  app.get("/api/spotify/charts", async (req, res) => {
+    try {
+      const country = ((req.query.country as string) || "global").toLowerCase();
+      const cacheKey = country;
+      const cached = spotifyChartCache.get(cacheKey);
+      if (cached && Date.now() - cached.ts < SPOTIFY_TTL) return res.json({ tracks: cached.tracks });
+
+      const playlistId = SPOTIFY_PLAYLISTS[country] || SPOTIFY_PLAYLISTS.global;
+      const url = `https://spotify23.p.rapidapi.com/playlist_tracks/?id=${playlistId}&offset=0&limit=20`;
+      const r = await fetch(url, { headers: SPOTIFY_HEADERS });
+      if (!r.ok) {
+        const err = await r.text();
+        console.error("Spotify charts error:", r.status, err);
+        return res.status(r.status).json({ error: `Spotify API error: ${r.status}` });
+      }
+      const data = await r.json();
+      const tracks = parseSpotifyTracks(data);
+      spotifyChartCache.set(cacheKey, { tracks, ts: Date.now() });
+      res.json({ tracks });
+    } catch (e: any) { res.status(500).json({ error: e.message }); }
+  });
+
+  app.get("/api/spotify/search", async (req, res) => {
+    try {
+      const q = (req.query.q as string || "").trim();
+      if (!q) return res.json({ tracks: [] });
+      const url = `https://spotify23.p.rapidapi.com/search/?q=${encodeURIComponent(q)}&type=tracks&offset=0&limit=20&numberOfTopResults=5`;
+      const r = await fetch(url, { headers: SPOTIFY_HEADERS });
+      if (!r.ok) return res.status(r.status).json({ error: "Search failed" });
+      const data = await r.json();
+      const raw = data?.tracks?.items || [];
+      const tracks = raw.slice(0, 20).map((item: any, idx: number) => {
+        const t = item?.data || item;
+        const artists = (t.artists?.items || t.artists || []).map((a: any) => a.profile?.name || a.name || "").join(", ");
+        const album = t.albumOfTrack?.name || t.album?.name || "";
+        const artwork = t.albumOfTrack?.coverArt?.sources?.[0]?.url || t.album?.images?.[0]?.url || "";
+        const previewUrl = t.preview?.audio?.url || t.preview_url || "";
+        const spotifyUrl = `https://open.spotify.com/track/${t.id || ""}`;
+        return {
+          id: t.id || String(idx),
+          rank: idx + 1,
+          title: t.name || "Unknown",
+          artist: artists,
+          album,
+          artworkUrl: artwork,
+          spotifyUrl,
+          previewUrl,
+          duration: t.duration?.totalMilliseconds ? Math.round(t.duration.totalMilliseconds / 1000) : 0,
+          popularity: 0,
+        };
+      }).filter((t: any) => t.title !== "Unknown" || t.artist);
+      res.json({ tracks });
+    } catch (e: any) { res.status(500).json({ error: e.message }); }
+  });
+
+  app.get("/api/spotify/bookmarks", async (_req, res) => {
+    try { res.json(await storage.getSpotifyBookmarks()); }
+    catch (e: any) { res.status(500).json({ error: e.message }); }
+  });
+
+  app.post("/api/spotify/bookmarks", async (req, res) => {
+    try {
+      const b = await storage.createSpotifyBookmark(req.body);
+      res.status(201).json(b);
+    } catch (e: any) { res.status(400).json({ error: e.message }); }
+  });
+
+  app.delete("/api/spotify/bookmarks/:id", async (req, res) => {
+    try {
+      await storage.deleteSpotifyBookmark(parseInt(req.params.id));
+      res.json({ ok: true });
+    } catch (e: any) { res.status(500).json({ error: e.message }); }
+  });
+
   /* ── Algolia Indexing ── */
   async function reindexAlgolia() {
     const APP_ID    = "47MUK51V9Q";

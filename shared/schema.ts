@@ -193,6 +193,23 @@ export const insertVisitorLocationSchema = createInsertSchema(visitorLocations).
 export type InsertVisitorLocation = z.infer<typeof insertVisitorLocationSchema>;
 export type VisitorLocation = typeof visitorLocations.$inferSelect;
 
+export const spotifyBookmarks = pgTable("spotify_bookmarks", {
+  id: serial("id").primaryKey(),
+  title: text("title").notNull(),
+  artist: text("artist").notNull(),
+  album: text("album"),
+  artworkUrl: text("artwork_url"),
+  spotifyUrl: text("spotify_url"),
+  previewUrl: text("preview_url"),
+  spotifyId: text("spotify_id"),
+  country: text("country"),
+  savedAt: timestamp("saved_at").defaultNow(),
+});
+
+export const insertSpotifyBookmarkSchema = createInsertSchema(spotifyBookmarks).omit({ id: true, savedAt: true });
+export type InsertSpotifyBookmark = z.infer<typeof insertSpotifyBookmarkSchema>;
+export type SpotifyBookmark = typeof spotifyBookmarks.$inferSelect;
+
 export const shazamBookmarks = pgTable("shazam_bookmarks", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),

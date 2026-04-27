@@ -346,7 +346,23 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
   const [cinema, setCinema] = useState(false);
   const [cinemaStart, setCinemaStart] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [activeTab, setActiveTab] = useState("All");
   const videoStartedAtRef = useRef<number>(Date.now());
+
+  const TAB_GROUPS = [
+    { id: "All",    label: "All" },
+    { id: "Watch",  label: "Watch",   tags: ["YouTube", "Talk"] },
+    { id: "Listen", label: "Listen",  tags: ["Podcast"] },
+    { id: "Read",   label: "Read",    tags: ["Article", "Blog"] },
+    { id: "Tools",  label: "Tools",   tags: ["Tool"] },
+  ] as const;
+
+  const filteredItems = activeTab === "All"
+    ? items
+    : items.filter(i => {
+        const g = TAB_GROUPS.find(g => g.id === activeTab);
+        return g && "tags" in g && g.tags.includes(i.tag as any);
+      });
 
   useEffect(() => {
     function loadItems() {
@@ -372,12 +388,14 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
     videoStartedAtRef.current = Date.now();
   }, [activeIdx]);
 
+  useEffect(() => { setActiveIdx(0); }, [activeTab]);
+
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (["INPUT", "TEXTAREA", "SELECT"].includes((e.target as HTMLElement)?.tagName)) return;
       if (e.key === "ArrowRight" || e.key === "ArrowDown") {
         e.preventDefault();
-        setActiveIdx(i => Math.min(i + 1, items.length - 1));
+        setActiveIdx(i => Math.min(i + 1, filteredItems.length - 1));
       } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
         e.preventDefault();
         setActiveIdx(i => Math.max(i - 1, 0));
@@ -385,9 +403,9 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
     };
     window.addEventListener("keydown", handler);
     return () => window.removeEventListener("keydown", handler);
-  }, [items.length]);
+  }, [filteredItems.length]);
 
-  const active = items[activeIdx];
+  const active = filteredItems[activeIdx];
   const embedId = active?.videoId;
 
   function handleShare() {
@@ -443,17 +461,37 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
       )}
 
       {/* ── Header ── */}
-      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 20 }}>
-        <SH title="Watch" sub="Interesting things worth your time" />
+      <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 16 }}>
+        <SH title="Inspiration" sub="Things worth your time — videos, reads, listens, tools" />
         <a href="/admin/watch" style={{ fontSize: 12, color: C.faint, textDecoration: "none", marginTop: 2, whiteSpace: "nowrap" as const, flexShrink: 0, marginLeft: 16 }}
           onMouseOver={e => (e.currentTarget.style.color = C.text)}
           onMouseOut={e => (e.currentTarget.style.color = C.faint)}>Manage →</a>
       </div>
 
+      {/* ── Tab filters ── */}
+      {!loading && items.length > 0 && (
+        <div style={{ display: "flex", gap: 6, marginBottom: 20, flexWrap: "wrap" as const }}>
+          {TAB_GROUPS.filter(g => g.id === "All" || items.some(i => "tags" in g && g.tags.includes(i.tag as any))).map(g => (
+            <button key={g.id}
+              onClick={() => setActiveTab(g.id)}
+              data-testid={`tab-${g.id.toLowerCase()}`}
+              style={{ padding: "5px 14px", borderRadius: 20, fontSize: 12, fontWeight: 600, border: "1.5px solid", cursor: "pointer", transition: "all .15s",
+                borderColor: activeTab === g.id ? C.text : C.border,
+                background: activeTab === g.id ? C.text : "transparent",
+                color: activeTab === g.id ? C.bg : C.muted,
+              }}>
+              {g.label}
+            </button>
+          ))}
+        </div>
+      )}
+
       {loading ? (
         <p style={{ fontSize: 13, color: C.faint }}>Loading…</p>
       ) : items.length === 0 ? (
-        <p style={{ fontSize: 13, color: C.faint }}>No videos yet — <a href="/admin/watch" style={{ color: C.accent }}>add one</a>.</p>
+        <p style={{ fontSize: 13, color: C.faint }}>Nothing here yet — <a href="/admin/watch" style={{ color: C.accent }}>add something</a>.</p>
+      ) : filteredItems.length === 0 ? (
+        <p style={{ fontSize: 13, color: C.faint }}>No {activeTab.toLowerCase()} items yet.</p>
       ) : (
         /* ── Two-column layout: player left, sidebar right ── */
         <div style={{ display: "flex", gap: 20, flexDirection: M ? "column" : "row", alignItems: "flex-start" }}>
@@ -570,13 +608,13 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
           </div>
 
           {/* ── RIGHT: Sidebar playlist (only if >1 item) ── */}
-          {items.length > 1 && (
+          {filteredItems.length > 1 && (
             <div style={{ width: M ? "100%" : 260, flexShrink: 0, display: "flex", flexDirection: "column" as const, gap: 8 }}>
               <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", margin: "0 0 4px" }}>
                 <p style={{ fontSize: 11, fontWeight: 700, letterSpacing: ".8px", textTransform: "uppercase" as const, color: C.faint, margin: 0 }}>Up next</p>
                 {!M && <span style={{ fontSize: 10, color: C.faint, opacity: 0.6 }}>← → keys</span>}
               </div>
-              {items.map((item, i) => {
+              {filteredItems.map((item, i) => {
                 const thumb = item.videoId ? `https://img.youtube.com/vi/${item.videoId}/hqdefault.jpg` : "";
                 const isActive = i === activeIdx;
                 const isHover = hoverIdx === i;
@@ -924,7 +962,7 @@ export default function HomePage() {
           {/* desktop nav */}
           {!M && (
             <nav style={{ display: "flex", gap: 2 }}>
-              {[["miru","Miru"],["news","News"],["watch","Watch"],["tweets","Tweets"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
+              {[["miru","Miru"],["news","News"],["watch","Inspiration"],["tweets","Tweets"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
                 <button key={id}
                   onClick={() => scrollToSection(id)}
                   style={{ fontSize: 13, fontWeight: 500, color: C.muted, background: "transparent", border: "none", cursor: "pointer", padding: "5px 10px", borderRadius: 8, transition: "background .12s, color .12s" }}
@@ -959,7 +997,7 @@ export default function HomePage() {
         {M && menuOpen && (
           <div style={{ borderTop: `1px solid ${C.border}`, background: C.header, padding: "8px 16px 16px" }}>
             <nav style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 12 }}>
-              {[["miru","Miru"],["news","News"],["watch","Watch"],["tweets","Tweets"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
+              {[["miru","Miru"],["news","News"],["watch","Inspiration"],["tweets","Tweets"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
                 <button key={id}
                   onClick={() => { setMenuOpen(false); setTimeout(() => scrollToSection(id), 80); }}
                   style={{ fontSize: 15, fontWeight: 500, color: C.muted, background: "none", border: "none", cursor: "pointer", padding: "10px 8px", borderRadius: 8, textAlign: "left" as const }}>{l}</button>

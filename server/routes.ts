@@ -630,7 +630,7 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
     const sections = [
       { id: "miru",      title: "Miru",       desc: "AI-powered local intelligence tools for the UK" },
       { id: "news",      title: "News",        desc: "Latest AI and tech news curated by Kagi" },
-      { id: "watch",     title: "Watch",       desc: "Interesting videos worth your time" },
+      { id: "watch",     title: "Inspiration",  desc: "Videos, articles, podcasts and tools worth your time" },
       { id: "tweets",    title: "Tweets",      desc: "Latest tweets from Human Agency" },
       { id: "ideas",     title: "Ideas",       desc: "Ideas being explored and built" },
       { id: "directory", title: "Directory",   desc: "AI people directory" },

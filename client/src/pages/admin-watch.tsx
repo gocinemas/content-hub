@@ -13,13 +13,25 @@ type WatchItem = {
   createdAt: string;
 };
 
-const TAG_OPTIONS = ["YouTube", "Talk", "Podcast", "Article", "Blog", "Tool"];
+const TAG_OPTIONS = ["YouTube", "Talk", "Podcast", "Article", "Newsletter", "Thread", "Blog", "Book", "Tool"];
 const isYouTube = (tag: string) => tag === "YouTube" || tag === "Talk";
 function actionLabel(tag: string) {
   if (tag === "Podcast") return "Listen";
-  if (tag === "Article" || tag === "Blog") return "Read";
+  if (tag === "Article" || tag === "Blog" || tag === "Newsletter" || tag === "Thread" || tag === "Book") return "Read";
   return "Watch";
 }
+
+const TAG_BADGE_COLOR: Record<string, { bg: string; text: string }> = {
+  YouTube:    { bg: "#fee2e2", text: "#dc2626" },
+  Talk:       { bg: "#ede9fe", text: "#7c3aed" },
+  Podcast:    { bg: "#fef3c7", text: "#d97706" },
+  Article:    { bg: "#dbeafe", text: "#2563eb" },
+  Newsletter: { bg: "#d1fae5", text: "#059669" },
+  Thread:     { bg: "#fce7f3", text: "#be185d" },
+  Blog:       { bg: "#e0f2fe", text: "#0369a1" },
+  Book:       { bg: "#f3e8ff", text: "#7c3aed" },
+  Tool:       { bg: "#d1fae5", text: "#10b981" },
+};
 
 type TypeConfig = {
   urlRequired: boolean;
@@ -72,6 +84,57 @@ function getTypeConfig(tag: string): TypeConfig {
         descMultiline: false,
         noteLabel: "Key points",
         notePlaceholder: "Write your notes, highlights, or key points here…",
+        showVideoId: false,
+      };
+    case "Newsletter":
+      return {
+        urlRequired: true,
+        urlPlaceholder: "https://… (link to the issue or subscription page)",
+        urlHelp: "Paste the newsletter URL (Substack, Beehiiv, etc.).",
+        titleLabel: "Newsletter Name / Issue Title",
+        titlePlaceholder: "e.g. The Rundown AI — Weekly Digest",
+        authorLabel: "Author / Publisher",
+        authorPlaceholder: "e.g. Ben Tossell, Every",
+        showDesc: true,
+        descLabel: "What it covers",
+        descPlaceholder: "What topics or themes does this newsletter focus on?",
+        descMultiline: false,
+        noteLabel: "Why subscribe",
+        notePlaceholder: "What makes this newsletter worth reading? Any standout issues?",
+        showVideoId: false,
+      };
+    case "Thread":
+      return {
+        urlRequired: true,
+        urlPlaceholder: "https://x.com/… or https://twitter.com/…",
+        urlHelp: "Paste the link to the X/Twitter thread.",
+        titleLabel: "Thread topic",
+        titlePlaceholder: "e.g. How I built a RAG pipeline in one weekend",
+        authorLabel: "Author handle",
+        authorPlaceholder: "@username",
+        showDesc: false,
+        descLabel: "",
+        descPlaceholder: "",
+        descMultiline: false,
+        noteLabel: "Key points from the thread",
+        notePlaceholder: "- Point one\n- Point two\n- Point three",
+        showVideoId: false,
+      };
+    case "Book":
+      return {
+        urlRequired: false,
+        urlPlaceholder: "https://… (Goodreads, Amazon, or publisher link — optional)",
+        urlHelp: "Optional — link to where people can find the book.",
+        titleLabel: "Book Title",
+        titlePlaceholder: "e.g. The Lean Startup",
+        authorLabel: "Author",
+        authorPlaceholder: "e.g. Eric Ries",
+        showDesc: true,
+        descLabel: "What it's about",
+        descPlaceholder: "One sentence on the core idea or argument of the book.",
+        descMultiline: false,
+        noteLabel: "Key lessons / your takeaways",
+        notePlaceholder: "- Lesson one\n- Lesson two\n- What changed how you think",
         showVideoId: false,
       };
     case "Blog":
@@ -267,7 +330,7 @@ export default function AdminWatchPage() {
       const method = editId === "new" ? "POST" : "PUT";
       const r = await fetch(url, { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
       if (!r.ok) throw new Error((await r.json()).message || "Failed");
-      flash(editId === "new" ? "Video added!" : "Saved");
+      flash(editId === "new" ? `${draft.tag} added!` : "Saved");
       setEditId(null);
       load();
     } catch (e: any) {
@@ -379,23 +442,29 @@ export default function AdminWatchPage() {
         {editId !== null && (
           <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #e5e7eb", padding: 24, marginBottom: 28 }}>
             {/* ── Type selector row ── */}
-            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 20 }}>
-              <h2 style={{ fontSize: 16, fontWeight: 800, margin: 0 }}>
-                {editId === "new" ? "Add Item" : "Edit Item"}
-              </h2>
-              <div style={{ display: "flex", gap: 6 }}>
-                {TAG_OPTIONS.map(t => (
-                  <button key={t}
-                    onClick={() => setDraft(d => ({ ...d, tag: t, videoId: isYouTube(t) ? d.videoId : "" }))}
-                    data-testid={`tag-btn-${t.toLowerCase()}`}
-                    style={{ padding: "5px 12px", borderRadius: 20, fontSize: 12, fontWeight: 600, border: "1px solid", cursor: "pointer", transition: "all .15s",
-                      borderColor: draft.tag === t ? "#111" : "#d1d5db",
-                      background: draft.tag === t ? "#111" : "#fff",
-                      color: draft.tag === t ? "#fff" : "#555",
-                    }}>
-                    {t}
-                  </button>
-                ))}
+            <div style={{ marginBottom: 20 }}>
+              <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+                <h2 style={{ fontSize: 16, fontWeight: 800, margin: 0 }}>
+                  {editId === "new" ? "Add Item" : "Edit Item"}
+                </h2>
+              </div>
+              <div style={{ display: "flex", gap: 6, flexWrap: "wrap" }}>
+                {TAG_OPTIONS.map(t => {
+                  const badge = TAG_BADGE_COLOR[t] || { bg: "#f3f4f6", text: "#555" };
+                  const active = draft.tag === t;
+                  return (
+                    <button key={t}
+                      onClick={() => setDraft(d => ({ ...d, tag: t, videoId: isYouTube(t) ? d.videoId : "" }))}
+                      data-testid={`tag-btn-${t.toLowerCase()}`}
+                      style={{ padding: "5px 14px", borderRadius: 20, fontSize: 12, fontWeight: 700, border: "1.5px solid", cursor: "pointer", transition: "all .15s",
+                        borderColor: active ? badge.text : "#e5e7eb",
+                        background: active ? badge.bg : "#fff",
+                        color: active ? badge.text : "#888",
+                      }}>
+                      {t}
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -541,8 +610,10 @@ export default function AdminWatchPage() {
                     )}
                     <div style={{ flex: 1, minWidth: 0 }}>
                       <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
-                        <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".5px", textTransform: "uppercase", padding: "2px 7px", borderRadius: 10, background: "#fee2e2", color: "#dc2626" }}>{item.tag}</span>
-                        <span style={{ fontSize: 11, color: "#aaa" }}>Order: {item.sortOrder ?? 0}</span>
+                        {item.tag && (() => { const b = TAG_BADGE_COLOR[item.tag] || { bg: "#f3f4f6", text: "#555" }; return (
+                          <span style={{ fontSize: 10, fontWeight: 700, letterSpacing: ".5px", textTransform: "uppercase", padding: "2px 7px", borderRadius: 10, background: b.bg, color: b.text }}>{item.tag}</span>
+                        ); })()}
+                        <span style={{ fontSize: 11, color: "#aaa" }}>#{item.sortOrder ?? 0}</span>
                       </div>
                       <p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 3px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.title}</p>
                       {item.author && <p style={{ fontSize: 11, fontWeight: 600, color: "#4b5563", margin: "0 0 3px" }}>by {item.author}</p>}

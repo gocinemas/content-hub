@@ -53,3 +53,4 @@ integrations = ["javascript_openai_ai_integrations:2.0.0"]
 VITE_ALGOLIA_APP_ID = "47MUK51V9Q"
 VITE_ALGOLIA_SEARCH_KEY = "07462ed3252870a8ea272f846b979bdd"
 VITE_ALGOLIA_INDEX = "Human Agency"
+ALGOLIA_ADMIN_KEY = "8a11ad3060cd1ccf523851d0a2d30748"

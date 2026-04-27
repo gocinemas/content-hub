@@ -98,6 +98,7 @@ export async function registerRoutes(
       const parsed = insertIdeaSchema.parse(req.body);
       const idea = await storage.createIdea(parsed);
       res.status(201).json(idea);
+      reindexAlgolia().catch(console.error);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }
@@ -110,6 +111,7 @@ export async function registerRoutes(
       const data = insertIdeaSchema.partial().parse(req.body);
       const updated = await storage.updateIdea(id, data);
       res.json(updated);
+      reindexAlgolia().catch(console.error);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }
@@ -121,6 +123,7 @@ export async function registerRoutes(
       if (isNaN(id)) return res.status(400).json({ message: "Invalid id" });
       await storage.deleteIdea(id);
       res.json({ ok: true });
+      reindexAlgolia().catch(console.error);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
@@ -141,6 +144,7 @@ export async function registerRoutes(
       }));
       const created = await storage.bulkCreateIdeas(parsed);
       res.status(201).json({ imported: created.length, ideas: created });
+      reindexAlgolia().catch(console.error);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }
@@ -156,6 +160,7 @@ export async function registerRoutes(
     try {
       const parsed = insertAiPersonSchema.parse(req.body);
       res.status(201).json(await storage.createAiPerson(parsed));
+      reindexAlgolia().catch(console.error);
     } catch (e: any) { res.status(400).json({ message: e.message }); }
   });
 
@@ -165,6 +170,7 @@ export async function registerRoutes(
       if (isNaN(id)) return res.status(400).json({ message: "Invalid id" });
       const data = insertAiPersonSchema.partial().parse(req.body);
       res.json(await storage.updateAiPerson(id, data));
+      reindexAlgolia().catch(console.error);
     } catch (e: any) { res.status(400).json({ message: e.message }); }
   });
 
@@ -174,6 +180,7 @@ export async function registerRoutes(
       if (isNaN(id)) return res.status(400).json({ message: "Invalid id" });
       await storage.deleteAiPerson(id);
       res.json({ ok: true });
+      reindexAlgolia().catch(console.error);
     } catch (e: any) { res.status(500).json({ message: e.message }); }
   });
 
@@ -428,6 +435,7 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
       const parsed = insertWatchItemSchema.parse(req.body);
       const item = await storage.createWatchItem(parsed);
       res.status(201).json(item);
+      reindexAlgolia().catch(console.error);
     } catch (error: any) {
       res.status(400).json({ message: error.message });
     }
@@ -438,6 +446,7 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
       const id = parseInt(req.params.id);
       const updated = await storage.updateWatchItem(id, req.body);
       res.json(updated);
+      reindexAlgolia().catch(console.error);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
@@ -447,6 +456,119 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
     try {
       await storage.deleteWatchItem(parseInt(req.params.id));
       res.json({ ok: true });
+      reindexAlgolia().catch(console.error);
+    } catch (error: any) {
+      res.status(500).json({ message: error.message });
+    }
+  });
+
+  /* ── Algolia Indexing ── */
+  async function reindexAlgolia() {
+    const APP_ID    = "47MUK51V9Q";
+    const ADMIN_KEY = process.env.ALGOLIA_ADMIN_KEY || "";
+    const INDEX     = "Human%20Agency";
+    if (!ADMIN_KEY) return { ok: false, error: "No admin key" };
+
+    const headers = {
+      "X-Algolia-Application-Id": APP_ID,
+      "X-Algolia-API-Key": ADMIN_KEY,
+      "Content-Type": "application/json",
+    };
+    const base = `https://${APP_ID}.algolia.net/1/indexes/${INDEX}`;
+
+    // Gather all content
+    const [watchItems, ideas, aiPeople] = await Promise.all([
+      storage.getWatchItems(),
+      storage.getIdeas(),
+      storage.getAiPeople(),
+    ]);
+
+    const records: object[] = [];
+
+    // Watch videos
+    watchItems.forEach(v => records.push({
+      objectID: `watch-${v.id}`,
+      type: "Video",
+      title: v.title,
+      description: v.desc || "",
+      content: v.note || "",
+      tag: v.tag || "YouTube",
+      url: `/#watch`,
+    }));
+
+    // Ideas
+    ideas.forEach(idea => records.push({
+      objectID: `idea-${idea.id}`,
+      type: "Idea",
+      title: idea.title,
+      description: idea.description || "",
+      content: idea.area || "",
+      tag: idea.status || "",
+      url: `/#ideas`,
+    }));
+
+    // AI People
+    aiPeople.forEach(p => records.push({
+      objectID: `ai-person-${p.id}`,
+      type: "AI Expert",
+      title: (p as any).name || "",
+      description: (p as any).role || "",
+      content: (p as any).company || "",
+      url: `/#directory`,
+    }));
+
+    // Miru tools (static)
+    const miruTools = [
+      { id: "area",      title: "Area Report",        desc: "Property & local intelligence for any UK area", url: "https://miru.humanagency.co/#report" },
+      { id: "company",   title: "Company Intel",       desc: "Research any company — financials, news, rivals", url: "https://miru.humanagency.co/#company" },
+      { id: "library",   title: "My Library",          desc: "Upload docs and PDFs and chat with them", url: "https://miru.humanagency.co/#library" },
+      { id: "fuel",      title: "Fuel Prices",         desc: "Live UK fuel prices near you", url: "https://miru.humanagency.co/#fuel" },
+      { id: "brand",     title: "Brand Intel",         desc: "Brand timeline, rivals and analysis", url: "https://miru.humanagency.co/#brand" },
+      { id: "product",   title: "Product Finder",      desc: "Scan or search any product", url: "https://miru.humanagency.co/#scan" },
+      { id: "elections", title: "Elections",           desc: "Candidates and polling station finder", url: "https://miru.humanagency.co/#elections" },
+      { id: "places",    title: "Interesting Places",  desc: "Cafes, pubs, parks and more nearby", url: "https://miru.humanagency.co/#places" },
+    ];
+    miruTools.forEach(t => records.push({
+      objectID: `miru-${t.id}`,
+      type: "Tool",
+      title: t.title,
+      description: t.desc,
+      url: t.url,
+    }));
+
+    // Page sections
+    const sections = [
+      { id: "miru",      title: "Miru",       desc: "AI-powered local intelligence tools for the UK" },
+      { id: "news",      title: "News",        desc: "Latest AI and tech news curated by Kagi" },
+      { id: "watch",     title: "Watch",       desc: "Interesting videos worth your time" },
+      { id: "tweets",    title: "Tweets",      desc: "Latest tweets from Human Agency" },
+      { id: "ideas",     title: "Ideas",       desc: "Ideas being explored and built" },
+      { id: "directory", title: "Directory",   desc: "AI people directory" },
+      { id: "experts",   title: "AI Experts",  desc: "Leading AI experts and thinkers" },
+    ];
+    sections.forEach(s => records.push({
+      objectID: `section-${s.id}`,
+      type: "Section",
+      title: s.title,
+      description: s.desc,
+      url: `/#${s.id}`,
+    }));
+
+    // Clear and re-push all records
+    await fetch(`${base}/clear`, { method: "POST", headers });
+    const batchRes = await fetch(`${base}/batch`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ requests: records.map(body => ({ action: "addObject", body })) }),
+    });
+    const batchData = await batchRes.json();
+    return { ok: batchRes.ok, records: records.length, data: batchData };
+  }
+
+  app.post("/api/algolia/reindex", async (_req, res) => {
+    try {
+      const result = await reindexAlgolia();
+      res.json(result);
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }

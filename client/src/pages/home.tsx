@@ -344,6 +344,7 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
   const [activeIdx, setActiveIdx] = useState(0);
   const [hoverIdx, setHoverIdx] = useState<number | null>(null);
   const [cinema, setCinema] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     function loadItems() {
@@ -367,6 +368,19 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
 
   const active = items[activeIdx];
   const embedId = active?.videoId;
+
+  function handleShare() {
+    if (!active) return;
+    const text = [active.title, active.url, active.note ? `\n${active.note}` : ""].filter(Boolean).join("\n");
+    if (navigator.share) {
+      navigator.share({ title: active.title, text: active.note || active.desc || "", url: active.url }).catch(() => {});
+    } else {
+      navigator.clipboard.writeText(text).then(() => {
+        setCopied(true);
+        setTimeout(() => setCopied(false), 2000);
+      });
+    }
+  }
 
   return (
     <section id="watch" style={{ ...W, padding: M ? "32px 16px" : "40px 32px" }} data-testid="section-watch">
@@ -449,10 +463,22 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
                 <div style={{ marginTop: 14 }}>
                   <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", gap: 12, marginBottom: 6 }}>
                     <p style={{ fontSize: 15, fontWeight: 700, color: C.text, margin: 0, lineHeight: 1.4 }}>{active.title}</p>
-                    <a href={active.url} target="_blank" rel="noopener noreferrer"
-                      style={{ fontSize: 11, color: C.faint, textDecoration: "none", flexShrink: 0, whiteSpace: "nowrap" as const, marginTop: 2 }}
-                      onMouseOver={e => (e.currentTarget.style.color = C.text)}
-                      onMouseOut={e => (e.currentTarget.style.color = C.faint)}>YouTube ↗</a>
+                    <div style={{ display: "flex", alignItems: "center", gap: 10, flexShrink: 0, marginTop: 2 }}>
+                      <a href={active.url} target="_blank" rel="noopener noreferrer"
+                        style={{ fontSize: 11, color: C.faint, textDecoration: "none", whiteSpace: "nowrap" as const }}
+                        onMouseOver={e => (e.currentTarget.style.color = C.text)}
+                        onMouseOut={e => (e.currentTarget.style.color = C.faint)}>YouTube ↗</a>
+                      <button onClick={handleShare} data-testid="button-share-watch"
+                        title="Share this video"
+                        style={{ display: "flex", alignItems: "center", gap: 5, background: "none", border: `1px solid ${C.border}`, borderRadius: 20, padding: "3px 10px", cursor: "pointer", fontSize: 11, color: copied ? "#22c55e" : C.muted, transition: "all .2s", whiteSpace: "nowrap" as const }}
+                        onMouseOver={e => { e.currentTarget.style.borderColor = C.accent; e.currentTarget.style.color = C.accent; }}
+                        onMouseOut={e => { e.currentTarget.style.borderColor = C.border; e.currentTarget.style.color = copied ? "#22c55e" : C.muted; }}>
+                        {copied
+                          ? <><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5"><polyline points="20 6 9 17 4 12"/></svg> Copied</>
+                          : <><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg> Share</>
+                        }
+                      </button>
+                    </div>
                   </div>
                   {active.desc && <p style={{ fontSize: 13, color: C.muted, margin: "0 0 8px", lineHeight: 1.6 }}>{active.desc}</p>}
                   {active.note && (

@@ -844,14 +844,14 @@ export default function HomePage() {
             </div>
             <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
               {[
-                { icon: "🏠", t: "Area Report",          d: "Property & local intel.",          url: "https://miru.humanagency.co/area" },
-                { icon: "💼", t: "Company Intel",       d: "Research any company.",            url: "https://miru.humanagency.co/company" },
-                { icon: "📚", t: "My Library",          d: "Docs, PDFs & chat.",               url: "https://miru.humanagency.co/library" },
-                { icon: "⛽", t: "Fuel Prices",         d: "Live UK prices near you.",         url: "https://miru.humanagency.co/fuel" },
-                { icon: "🏷️", t: "Brand Intel",         d: "Timeline, rivals & more.",         url: "https://miru.humanagency.co/brand" },
-                { icon: "📦", t: "Product Finder",      d: "Scan or search any product.",      url: "https://miru.humanagency.co/product" },
-                { icon: "🗳️", t: "Elections",           d: "Candidates & polling station.",    url: "https://miru.humanagency.co/elections" },
-                { icon: "📍", t: "Interesting Places",  d: "Cafes, pubs, parks & more nearby.", url: "https://miru.humanagency.co/places" },
+                { icon: "🏠", t: "Area Report",          d: "Property & local intel.",           url: "https://miru.humanagency.co/#report" },
+                { icon: "💼", t: "Company Intel",       d: "Research any company.",             url: "https://miru.humanagency.co/#company" },
+                { icon: "📚", t: "My Library",          d: "Docs, PDFs & chat.",                url: "https://miru.humanagency.co/#library" },
+                { icon: "⛽", t: "Fuel Prices",         d: "Live UK prices near you.",          url: "https://miru.humanagency.co/#fuel" },
+                { icon: "🏷️", t: "Brand Intel",         d: "Timeline, rivals & more.",          url: "https://miru.humanagency.co/#brand" },
+                { icon: "📦", t: "Product Finder",      d: "Scan or search any product.",       url: "https://miru.humanagency.co/#scan" },
+                { icon: "🗳️", t: "Elections",           d: "Candidates & polling station.",     url: "https://miru.humanagency.co/#elections" },
+                { icon: "📍", t: "Interesting Places",  d: "Cafes, pubs, parks & more nearby.", url: "https://miru.humanagency.co/#places" },
               ].map((f, i) => (
                 <a key={i} href={f.url} target="_blank" rel="noopener noreferrer"
                   style={{ background: C.section, borderRadius: 14, padding: M ? "14px 12px" : "16px 14px", textDecoration: "none", border: `1px solid ${C.border}`, transition: "border-color .12s" }}

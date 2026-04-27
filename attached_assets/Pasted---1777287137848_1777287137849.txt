@@ -1,0 +1,22 @@
+  ┌───────────────────────┬───────────────────────────────────────────────────────┐                                                                                                                     
+  │        Screen         │                          URL                          │                                                                                                                     
+  ├───────────────────────┼───────────────────────────────────────────────────────┤                                                                                                                     
+  │ Home                  │ https://web-production-643a.up.railway.app/           │                                                                                                                     
+  ├───────────────────────┼───────────────────────────────────────────────────────┤
+  │ ⛽ Fuel               │ https://web-production-643a.up.railway.app/#fuel      │                                                                                                                     
+  ├───────────────────────┼───────────────────────────────────────────────────────┤                                                                                                                     
+  │ 🏠 Area Report        │ https://web-production-643a.up.railway.app/#report    │                                                                                                                     
+  ├───────────────────────┼───────────────────────────────────────────────────────┤                                                                                                                     
+  │ 📍 Interesting Places │ https://web-production-643a.up.railway.app/#places    │
+  ├───────────────────────┼───────────────────────────────────────────────────────┤                                                                                                                     
+  │ 🏢 Company Research   │ https://web-production-643a.up.railway.app/#company   │
+  ├───────────────────────┼───────────────────────────────────────────────────────┤                                                                                                                     
+  │ 🗳️  Elections          │ https://web-production-643a.up.railway.app/#elections │
+  ├───────────────────────┼───────────────────────────────────────────────────────┤                                                                                                                     
+  │ 🏷️  Brand Intel        │ https://web-production-643a.up.railway.app/#brand     │
+  ├───────────────────────┼───────────────────────────────────────────────────────┤                                                                                                                     
+  │ 📚 Library            │ https://web-production-643a.up.railway.app/#library   │
+  ├───────────────────────┼───────────────────────────────────────────────────────┤                                                                                                                     
+  │ 📷 Product Scanner    │ https://web-production-643a.up.railway.app/#scan      │
+  ├───────────────────────┼───────────────────────────────────────────────────────┤                                                                                                                     
+  │ 🔍 Finder (private)   │ https://web-production-643a.up.railway.app/?finder  

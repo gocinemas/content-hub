@@ -309,7 +309,7 @@ function IdentifyTab({ onBookmark }: { onBookmark: (song: Song) => void }) {
       });
       streamRef.current = stream;
       setState("recording");
-      const RECORD_SECS = 8;
+      const RECORD_SECS = 5;
       setCountdown(RECORD_SECS);
 
       // Pick the best supported MIME type for Shazam compatibility
@@ -405,7 +405,7 @@ function IdentifyTab({ onBookmark }: { onBookmark: (song: Song) => void }) {
       {state === "idle" && (
         <>
           <p style={{ fontSize: 15, color: "rgba(255,255,255,0.45)", marginBottom: 40, textAlign: "center", maxWidth: 340 }}>
-            Hold your phone or computer near the speaker and tap Listen — it records 8 seconds to identify the song
+            Hold your phone or computer near the speaker and tap Listen — it records 5 seconds to identify the song
           </p>
           <button data-testid="button-listen" onClick={startListening}
             style={{ width: 140, height: 140, borderRadius: "50%", border: "none", background: "linear-gradient(135deg,#1a6fff,#7b2fff)", cursor: "pointer", display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 10, color: "#fff", boxShadow: "0 0 40px rgba(100,100,255,0.3)", transition: "transform 0.15s, box-shadow 0.15s" }}

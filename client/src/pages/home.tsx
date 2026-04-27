@@ -466,7 +466,7 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
 
       {/* ── Header ── */}
       <div style={{ display: "flex", alignItems: "flex-start", justifyContent: "space-between", marginBottom: 16 }}>
-        <SH title="Inspiration" sub="Things worth your time — videos, reads, listens, tools" />
+        <SH title="Briefing" sub="Things worth your time — videos, reads, listens, tools" />
         <a href="/admin/watch" style={{ fontSize: 12, color: C.faint, textDecoration: "none", marginTop: 2, whiteSpace: "nowrap" as const, flexShrink: 0, marginLeft: 16 }}
           onMouseOver={e => (e.currentTarget.style.color = C.text)}
           onMouseOut={e => (e.currentTarget.style.color = C.faint)}>Manage →</a>
@@ -1043,7 +1043,7 @@ export default function HomePage() {
           {/* desktop nav */}
           {!M && (
             <nav style={{ display: "flex", gap: 2 }}>
-              {[["miru","Miru"],["news","News"],["watch","Inspiration"],["tweets","Tweets"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
+              {[["miru","Miru"],["news","News"],["watch","Briefing"],["tweets","Tweets"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
                 <button key={id}
                   onClick={() => scrollToSection(id)}
                   style={{ fontSize: 13, fontWeight: 500, color: C.muted, background: "transparent", border: "none", cursor: "pointer", padding: "5px 10px", borderRadius: 8, transition: "background .12s, color .12s" }}
@@ -1078,7 +1078,7 @@ export default function HomePage() {
         {M && menuOpen && (
           <div style={{ borderTop: `1px solid ${C.border}`, background: C.header, padding: "8px 16px 16px" }}>
             <nav style={{ display: "flex", flexDirection: "column", gap: 2, marginBottom: 12 }}>
-              {[["miru","Miru"],["news","News"],["watch","Inspiration"],["tweets","Tweets"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
+              {[["miru","Miru"],["news","News"],["watch","Briefing"],["tweets","Tweets"],["ideas","Ideas"],["directory","Directory"],["experts","Experts"]].map(([id,l]) => (
                 <button key={id}
                   onClick={() => { setMenuOpen(false); setTimeout(() => scrollToSection(id), 80); }}
                   style={{ fontSize: 15, fontWeight: 500, color: C.muted, background: "none", border: "none", cursor: "pointer", padding: "10px 8px", borderRadius: 8, textAlign: "left" as const }}>{l}</button>

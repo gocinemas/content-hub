@@ -421,7 +421,7 @@ export default function AdminWatchPage() {
           Human<span style={{ color: "#dc2626" }}>Agency</span>
         </a>
         <span style={{ color: "#ddd" }}>›</span>
-        <span style={{ fontSize: 14, fontWeight: 600, color: "#444" }}>Inspiration Admin</span>
+        <span style={{ fontSize: 14, fontWeight: 600, color: "#444" }}>Briefing Admin</span>
         <div style={{ marginLeft: "auto", display: "flex", gap: 10, alignItems: "center" }}>
           <a href="/#watch" style={{ fontSize: 12, color: "#666", textDecoration: "none" }}>← View on site</a>
           <button onClick={startNew} data-testid="button-add-video"
@@ -574,7 +574,7 @@ export default function AdminWatchPage() {
         {/* ── List ── */}
         <div style={{ background: "#fff", borderRadius: 14, border: "1px solid #e5e7eb", overflow: "hidden" }}>
           <div style={{ padding: "16px 20px", borderBottom: "1px solid #f3f4f6", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-            <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0 }}>Inspiration ({items.length})</h2>
+            <h2 style={{ fontSize: 15, fontWeight: 800, margin: 0 }}>Briefing ({items.length})</h2>
             {items.some(i => i.videoId && !i.author) && (
               <button onClick={backfillAuthors} disabled={backfilling} data-testid="button-fetch-authors"
                 style={{ fontSize: 12, fontWeight: 600, padding: "6px 14px", borderRadius: 7, border: "1px solid #d1d5db", background: backfilling ? "#f3f4f6" : "#fff", color: "#555", cursor: backfilling ? "default" : "pointer", display: "flex", alignItems: "center", gap: 6 }}>

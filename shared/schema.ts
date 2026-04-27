@@ -112,6 +112,7 @@ export type AiPerson = typeof aiPeople.$inferSelect;
 export const watchItems = pgTable("watch_items", {
   id: serial("id").primaryKey(),
   title: text("title").notNull(),
+  author: text("author"),
   desc: text("desc"),
   url: text("url").notNull(),
   videoId: text("video_id"),

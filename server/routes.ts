@@ -551,6 +551,7 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
       objectID: `watch-${v.id}`,
       type: "Video",
       title: v.title,
+      author: v.author || "",
       description: v.desc || "",
       content: v.note || "",
       tag: v.tag || "YouTube",

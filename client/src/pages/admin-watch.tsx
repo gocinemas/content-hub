@@ -3,6 +3,7 @@ import React, { useState, useEffect } from "react";
 type WatchItem = {
   id: number;
   title: string;
+  author: string | null;
   desc: string | null;
   url: string;
   videoId: string | null;
@@ -25,6 +26,7 @@ function extractVideoId(url: string): string | null {
 
 const BLANK = {
   title: "",
+  author: "",
   desc: "",
   url: "",
   videoId: "",
@@ -69,6 +71,7 @@ export default function AdminWatchPage() {
     setEditId(item.id);
     setDraft({
       title: item.title,
+      author: item.author || "",
       desc: item.desc || "",
       url: item.url,
       videoId: item.videoId || "",
@@ -233,6 +236,12 @@ export default function AdminWatchPage() {
               </div>
 
               <div>
+                <label style={label}>Channel / Author</label>
+                <input style={inp} placeholder="e.g. Lex Fridman, 3Blue1Brown…" value={draft.author}
+                  onChange={e => setDraft(d => ({ ...d, author: e.target.value }))} data-testid="input-author" />
+              </div>
+
+              <div>
                 <label style={label}>Tag</label>
                 <select style={inp} value={draft.tag} onChange={e => setDraft(d => ({ ...d, tag: e.target.value }))} data-testid="select-tag">
                   {TAG_OPTIONS.map(t => <option key={t}>{t}</option>)}
@@ -323,6 +332,7 @@ export default function AdminWatchPage() {
                         <span style={{ fontSize: 11, color: "#aaa" }}>Order: {item.sortOrder ?? 0}</span>
                       </div>
                       <p style={{ fontSize: 14, fontWeight: 700, margin: "0 0 3px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.title}</p>
+                      {item.author && <p style={{ fontSize: 11, fontWeight: 600, color: "#4b5563", margin: "0 0 3px" }}>by {item.author}</p>}
                       {item.desc && <p style={{ fontSize: 12, color: "#777", margin: "0 0 4px" }}>{item.desc}</p>}
                       {item.note && (
                         <p style={{ fontSize: 12, color: "#555", fontStyle: "italic", margin: "0 0 4px", background: "#f9f9f9", padding: "6px 10px", borderRadius: 7, borderLeft: "3px solid #d1d5db" }}>

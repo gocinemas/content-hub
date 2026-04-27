@@ -321,6 +321,7 @@ const ROLE_COLOR: Record<string, string> = {
 type WatchItemDB = {
   id: number;
   title: string;
+  author: string | null;
   desc: string | null;
   url: string;
   videoId: string | null;
@@ -502,6 +503,7 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
                     {/* Text */}
                     <div style={{ flex: 1, minWidth: 0, paddingTop: 1 }}>
                       <p style={{ fontSize: 12, fontWeight: isActive ? 700 : 500, color: isActive ? C.text : C.muted, margin: "0 0 3px", lineHeight: 1.4, overflow: "hidden", display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical" as const }}>{item.title}</p>
+                      {item.author && <span style={{ fontSize: 10, fontWeight: 600, color: C.faint, display: "block", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{item.author}</span>}
                       {item.tag && <span style={{ fontSize: 10, color: C.faint }}>{item.tag}</span>}
                     </div>
                   </button>

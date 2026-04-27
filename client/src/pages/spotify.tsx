@@ -333,7 +333,6 @@ export default function SpotifyPage() {
     setChartsLoading(true);
     setChartsError("");
     setCharts([]);
-    setChartsSource(null);
     try {
       const r = await fetch(`/api/spotify/charts?country=${c}`);
       const data = await r.json();
@@ -412,11 +411,11 @@ export default function SpotifyPage() {
           <span style={{ fontSize: 14, fontWeight: 700, color: "rgba(255,255,255,0.8)" }}>Charts</span>
         </div>
         <div style={{ marginLeft: "auto", display: "flex", gap: 8 }}>
-          <Link href="/shazam" style={{ fontSize: 12, color: "rgba(255,255,255,0.35)", textDecoration: "none", display: "flex", alignItems: "center", gap: 5 }}
+          <a href="https://music.apple.com" target="_blank" rel="noopener noreferrer" style={{ fontSize: 12, color: "rgba(255,255,255,0.35)", textDecoration: "none", display: "flex", alignItems: "center", gap: 5 }}
             onMouseOver={(e: any) => e.currentTarget.style.color = "rgba(255,255,255,0.7)"}
             onMouseOut={(e: any) => e.currentTarget.style.color = "rgba(255,255,255,0.35)"}>
-            🎵 Shazam
-          </Link>
+            🎵 Apple Music
+          </a>
         </div>
       </header>
 

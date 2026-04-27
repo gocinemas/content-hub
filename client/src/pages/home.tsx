@@ -371,11 +371,15 @@ function WatchSection({ C, W, SH, M }: { C: typeof palette["sunny"]; W: React.CS
 
   function handleShare() {
     if (!active) return;
-    const text = [active.title, active.url, active.note ? `\n${active.note}` : ""].filter(Boolean).join("\n");
+    const parts: string[] = [active.title];
+    if (active.note) parts.push(active.note);
+    else if (active.desc) parts.push(active.desc);
+    parts.push(active.url);
+    const shareText = parts.join("\n\n");
     if (navigator.share) {
-      navigator.share({ title: active.title, text: active.note || active.desc || "", url: active.url }).catch(() => {});
+      navigator.share({ text: shareText }).catch(() => {});
     } else {
-      navigator.clipboard.writeText(text).then(() => {
+      navigator.clipboard.writeText(shareText).then(() => {
         setCopied(true);
         setTimeout(() => setCopied(false), 2000);
       });

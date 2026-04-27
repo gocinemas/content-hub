@@ -387,8 +387,8 @@ export default function AdminWatchPage() {
                       {item.author && <p style={{ fontSize: 11, fontWeight: 600, color: "#4b5563", margin: "0 0 3px" }}>by {item.author}</p>}
                       {item.desc && <p style={{ fontSize: 12, color: "#777", margin: "0 0 4px" }}>{item.desc}</p>}
                       {item.note && (
-                        <p style={{ fontSize: 12, color: "#555", fontStyle: "italic", margin: "0 0 4px", background: "#f9f9f9", padding: "6px 10px", borderRadius: 7, borderLeft: "3px solid #d1d5db" }}>
-                          "{item.note}"
+                        <p style={{ fontSize: 12, color: "#555", fontStyle: "italic", margin: "0 0 4px", background: "#f9f9f9", padding: "6px 10px", borderRadius: 7, borderLeft: "3px solid #d1d5db", whiteSpace: "pre-wrap" }}>
+                          {item.note}
                         </p>
                       )}
                       <a href={item.url} target="_blank" rel="noopener noreferrer" style={{ fontSize: 11, color: "#888", textDecoration: "none" }}>{item.url.slice(0, 60)}{item.url.length > 60 ? "…" : ""}</a>

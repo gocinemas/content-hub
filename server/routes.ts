@@ -714,13 +714,16 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
     try {
       const { audio } = req.body as { audio: string };
       if (!audio) return res.status(400).json({ message: "audio (base64) required" });
+      console.log(`[Shazam detect] audio base64 length: ${audio.length}, key set: ${!!process.env.RAPIDAPI_KEY}`);
       const r = await fetch("https://shazam.p.rapidapi.com/songs/detect", {
         method: "POST",
         headers: { ...SHAZAM_HEADERS, "Content-Type": "text/plain" },
         body: audio,
       });
-      if (!r.ok) return res.status(r.status).json({ message: "Shazam detect error" });
-      res.json(await r.json());
+      const responseText = await r.text();
+      console.log(`[Shazam detect] status: ${r.status}, response: ${responseText.slice(0, 300)}`);
+      if (!r.ok) return res.status(r.status).json({ message: "Shazam detect error", detail: responseText });
+      res.json(JSON.parse(responseText));
     } catch (e: any) { res.status(500).json({ message: e.message }); }
   });
 

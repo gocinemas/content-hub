@@ -169,7 +169,6 @@ async function blobToWavBase64(blob: Blob): Promise<string> {
   const ctx = new AudioContext({ sampleRate: 44100 });
   try {
     const decoded = await ctx.decodeAudioData(arrayBuffer);
-    // Mix down to mono
     const length = decoded.length;
     const mono = new Float32Array(length);
     for (let ch = 0; ch < decoded.numberOfChannels; ch++) {
@@ -177,8 +176,14 @@ async function blobToWavBase64(blob: Blob): Promise<string> {
       for (let i = 0; i < length; i++) mono[i] += channelData[i];
     }
     for (let i = 0; i < length; i++) mono[i] /= decoded.numberOfChannels;
-    const wavBuffer = encodeWAV(mono, decoded.sampleRate);
-    const bytes = new Uint8Array(wavBuffer);
+    // Shazam expects raw PCM Int16 samples — no WAV/RIFF header
+    const pcmBuffer = new ArrayBuffer(length * 2);
+    const view = new DataView(pcmBuffer);
+    for (let i = 0; i < length; i++) {
+      const s = Math.max(-1, Math.min(1, mono[i]));
+      view.setInt16(i * 2, s < 0 ? s * 0x8000 : s * 0x7fff, true);
+    }
+    const bytes = new Uint8Array(pcmBuffer);
     let binary = "";
     for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]);
     return btoa(binary);
@@ -392,7 +397,9 @@ function IdentifyTab({ onBookmark, onRelated, onArtistClick, player, onPlay, onP
         setState("identifying");
         try {
           const blob = new Blob(chunks, { type: recorder.mimeType || "audio/webm" });
+          console.log(`[Shazam] blob size: ${blob.size} bytes, type: ${blob.type}`);
           const base64 = await blobToWavBase64(blob);
+          console.log(`[Shazam] base64 length: ${base64.length}`);
           const res = await fetch("/api/shazam/detect", {
             method: "POST",
             headers: { "Content-Type": "application/json" },

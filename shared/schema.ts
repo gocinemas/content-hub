@@ -254,3 +254,15 @@ export const shazamBookmarks = pgTable("shazam_bookmarks", {
 export const insertShazamBookmarkSchema = createInsertSchema(shazamBookmarks).omit({ id: true, identifiedAt: true });
 export type InsertShazamBookmark = z.infer<typeof insertShazamBookmarkSchema>;
 export type ShazamBookmark = typeof shazamBookmarks.$inferSelect;
+
+export const jargonTerms = pgTable("jargon_terms", {
+  id: serial("id").primaryKey(),
+  term: text("term").notNull(),
+  definition: text("definition").notNull(),
+  category: text("category"),   // e.g. "Model", "Technique", "Company", "Framework"
+  aliases: text("aliases"),     // comma-separated alternative names, e.g. "GPT-4,o1"
+  createdAt: timestamp("created_at").defaultNow(),
+});
+export const insertJargonTermSchema = createInsertSchema(jargonTerms).omit({ id: true, createdAt: true });
+export type InsertJargonTerm = z.infer<typeof insertJargonTermSchema>;
+export type JargonTerm = typeof jargonTerms.$inferSelect;

@@ -8,6 +8,7 @@ import {
   insertAiPersonSchema,
   insertWatchItemSchema,
   insertShazamBookmarkSchema,
+  insertJargonTermSchema,
 } from "@shared/schema";
 import OpenAI from "openai";
 import multer from "multer";
@@ -152,6 +153,8 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+
+  app.get("/api/health", (_req, res) => res.json({ ok: true }));
 
   app.post("/api/visit", async (req, res) => {
     try {
@@ -681,6 +684,41 @@ ${contextBlock ? "Here is relevant content from our site that may help answer th
     } catch (error: any) {
       res.status(500).json({ message: error.message });
     }
+  });
+
+  /* ── Jargon Terms ── */
+  app.get("/api/jargon", async (_req, res) => {
+    try {
+      const terms = await storage.getJargonTerms();
+      res.json(terms);
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
+  });
+
+  app.post("/api/jargon", async (req, res) => {
+    try {
+      const parsed = insertJargonTermSchema.parse(req.body);
+      const term = await storage.createJargonTerm(parsed);
+      res.status(201).json(term);
+    } catch (e: any) { res.status(400).json({ message: e.message }); }
+  });
+
+  app.put("/api/jargon/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) return res.status(400).json({ message: "Invalid id" });
+      const data = insertJargonTermSchema.partial().parse(req.body);
+      const updated = await storage.updateJargonTerm(id, data);
+      res.json(updated);
+    } catch (e: any) { res.status(400).json({ message: e.message }); }
+  });
+
+  app.delete("/api/jargon/:id", async (req, res) => {
+    try {
+      const id = parseInt(req.params.id);
+      if (isNaN(id)) return res.status(400).json({ message: "Invalid id" });
+      await storage.deleteJargonTerm(id);
+      res.json({ ok: true });
+    } catch (e: any) { res.status(500).json({ message: e.message }); }
   });
 
   /* ── Shazam ── */

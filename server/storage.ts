@@ -14,12 +14,13 @@ import {
   type SpotifyBookmark, type InsertSpotifyBookmark,
   type Book, type InsertBook,
   type BookMessage,
+  type JargonTerm, type InsertJargonTerm,
   users, leads, articles, caseStudies, knowledgeItems, newsletterSubscribers, newsletters,
   conversations, messages, unansweredQueries, ideas, visitorLocations, aiPeople, watchItems,
-  shazamBookmarks, spotifyBookmarks, books, bookMessages,
+  shazamBookmarks, spotifyBookmarks, books, bookMessages, jargonTerms,
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, or, ilike, desc } from "drizzle-orm";
+import { eq, or, ilike, desc, asc } from "drizzle-orm";
 
 export interface IStorage {
   getUser(id: string): Promise<User | undefined>;
@@ -82,6 +83,11 @@ export interface IStorage {
   getBookMessages(bookId: number): Promise<BookMessage[]>;
   createBookMessage(bookId: number, role: string, content: string): Promise<BookMessage>;
   clearBookMessages(bookId: number): Promise<void>;
+  // Jargon
+  getJargonTerms(): Promise<JargonTerm[]>;
+  createJargonTerm(term: InsertJargonTerm): Promise<JargonTerm>;
+  updateJargonTerm(id: number, data: Partial<InsertJargonTerm>): Promise<JargonTerm>;
+  deleteJargonTerm(id: number): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -362,6 +368,24 @@ export class DatabaseStorage implements IStorage {
 
   async clearBookMessages(bookId: number): Promise<void> {
     await db.delete(bookMessages).where(eq(bookMessages.bookId, bookId));
+  }
+
+  async getJargonTerms(): Promise<JargonTerm[]> {
+    return db.select().from(jargonTerms).orderBy(asc(jargonTerms.term));
+  }
+
+  async createJargonTerm(term: InsertJargonTerm): Promise<JargonTerm> {
+    const [created] = await db.insert(jargonTerms).values(term).returning();
+    return created;
+  }
+
+  async updateJargonTerm(id: number, data: Partial<InsertJargonTerm>): Promise<JargonTerm> {
+    const [updated] = await db.update(jargonTerms).set(data).where(eq(jargonTerms.id, id)).returning();
+    return updated;
+  }
+
+  async deleteJargonTerm(id: number): Promise<void> {
+    await db.delete(jargonTerms).where(eq(jargonTerms.id, id));
   }
 }
 

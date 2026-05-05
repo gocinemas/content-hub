@@ -23,6 +23,8 @@ import VisitorsPage from "@/pages/visitors";
 import ShazamPage from "@/pages/shazam";
 import SpotifyPage from "@/pages/spotify";
 import BooksPage from "@/pages/books";
+import JargonPage from "@/pages/jargon";
+import AdminJargonPage from "@/pages/admin-jargon";
 
 function Router() {
   return (
@@ -45,6 +47,8 @@ function Router() {
       <Route path="/shazam" component={ShazamPage} />
       <Route path="/spotify" component={SpotifyPage} />
       <Route path="/books" component={BooksPage} />
+      <Route path="/jargon" component={JargonPage} />
+      <Route path="/admin/jargon" component={AdminJargonPage} />
       <Route component={NotFound} />
     </Switch>
   );
